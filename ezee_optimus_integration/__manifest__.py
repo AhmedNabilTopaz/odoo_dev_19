@@ -8,6 +8,7 @@
     'depends': ['account', 'accountant'],
     'data': [
         'security/ezee_optimus_groups.xml',
+        'security/record_rules.xml',
         'security/ir.model.access.csv',
         'data/demo_data.xml',
         'views/account_move_views.xml',
@@ -20,7 +21,7 @@
         'wizards/ezee_optimus_manual_sync_wizard_views.xml',
         'views/ezee_optimus_sync_views.xml',
         'data/ir_cron_data.xml',
-    ],
+],
     'installable': True,
     'application': True,
     'license': 'LGPL-3',

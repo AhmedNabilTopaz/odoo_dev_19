@@ -1,10 +1,12 @@
 from odoo import api, fields, models
+from odoo.fields import Domain
 
 
 class EzeeOptimusTaxMapping(models.Model):
     _name = 'ezee.optimus.tax.mapping'
     _description = 'eZee Optimus Tax Mapping'
     _rec_name = 'tax_name'
+    _check_company_auto = False
 
     hotel_id = fields.Many2one(
         'ezee.optimus.fas.config',
@@ -17,7 +19,6 @@ class EzeeOptimusTaxMapping(models.Model):
     odoo_tax_id = fields.Many2one(
         'account.tax',
         string='Odoo Tax'
-        # domain="[('company_id', 'in', [False/, company_id])]",
     )
     company_id = fields.Many2one(
         'res.company',
@@ -38,3 +39,13 @@ class EzeeOptimusTaxMapping(models.Model):
     def _onchange_hotel_id(self):
         if self.hotel_id:
             self.company_id = self.hotel_id.company_id
+
+    @api.model
+    def _search(self, domain, offset=0, limit=None, order=None, **kwargs):
+        domain = Domain(domain)
+        domain = domain.map_conditions(
+            lambda cond: Domain.TRUE
+            if cond.field_expr == 'company_id' and cond.operator == 'in'
+            else cond
+        )
+        return super()._search(domain, offset=offset, limit=limit, order=order, **kwargs)

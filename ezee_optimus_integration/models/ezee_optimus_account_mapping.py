@@ -1,4 +1,4 @@
-from odoo import fields, models
+from odoo import fields, models, api
 
 
 class EzeeOptimusAccountMapping(models.Model):
@@ -41,6 +41,17 @@ class EzeeOptimusAccountMapping(models.Model):
         ('unique_header_per_hotel', 'UNIQUE(header_id, hotel_id)',
          'Each eZee account header can only be mapped once per hotel.')
     ]
+
+    @api.model
+    def _search(self, domain, offset=0, limit=None, order=None, **kwargs):
+        domain = [
+            leaf for leaf in domain
+            if not (isinstance(leaf, (list, tuple))
+                    and len(leaf) == 3
+                    and leaf[0] == 'company_id'
+                    and leaf[1] == 'in')
+        ]
+        return super()._search(domain, offset=offset, limit=limit, order=order, **kwargs)
 
 
 class EzeeOptimusAccountMappingLine(models.Model):
@@ -91,3 +102,15 @@ class EzeeOptimusAccountMappingLine(models.Model):
         ('unique_desc_per_mapping', 'UNIQUE(mapping_id, ezee_desc_unk_id)',
          'Each description ID must be unique per account mapping.')
     ]
+
+    @api.model
+    def _search(self, domain, offset=0, limit=None, order=None, **kwargs):
+        domain = [
+            leaf for leaf in domain
+            if not (isinstance(leaf, (list, tuple))
+                    and len(leaf) == 3
+                    and leaf[0] == 'company_id'
+                    and leaf[1] == 'in')
+        ]
+        return super()._search(domain, offset=offset, limit=limit, order=order, **kwargs)
+

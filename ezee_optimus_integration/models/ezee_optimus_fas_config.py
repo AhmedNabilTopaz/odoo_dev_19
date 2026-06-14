@@ -1,6 +1,6 @@
 import logging
 
-from odoo import fields, models
+from odoo import fields, models, api
 
 _logger = logging.getLogger(__name__)
 
@@ -9,13 +9,30 @@ class EzeeOptimusFASConfig(models.Model):
     _name = 'ezee.optimus.fas.config'
     _description = 'eZee Optimus FAS Configuration'
     _rec_name = 'name'
+    _check_company_auto = False
+
+    @classmethod
+    def _get_default_company_rule(cls):
+        return False
+
+    @api.model
+    def _search(self, domain, offset=0, limit=None, order=None, **kwargs):
+        # Strip auto-injected company filter — all configs visible across companies
+        domain = [
+            leaf for leaf in domain
+            if not (isinstance(leaf, (list, tuple))
+                    and len(leaf) == 3
+                    and leaf[0] == 'company_id'
+                    and leaf[1] == 'in')
+        ]
+        return super()._search(domain, offset=offset, limit=limit, order=order, **kwargs)
 
     name = fields.Char(string='Hotel Name', required=True)
     company_id = fields.Many2one(
         'res.company',
         string='Company',
-        required=True,
-        default=lambda self: self.env.company,
+        # required=True,
+        # default=lambda self: self.env.company,
     )
     optimus_company_id = fields.Char(string='Company ID', required=True)
     auth_code = fields.Char(string='Auth Code', required=True)
