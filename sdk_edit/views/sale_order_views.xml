@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_order_form_inherit_sdk" model="ir.ui.view">
+        <field name="name">sale.order.form.inherit.sdk</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='payment_term_id']" position="after">
+                <field name="project_id"/>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+
+                <page string="Terms &amp; Conditions">
+
+                    <field name="term_line_ids" nolabel="1">
+                        <list editable="bottom" create="1" class="tc-tree">
+                            <field name="description" widget="html"/>
+                            <field name="percentage"/>
+                            <field name="amount" readonly="1"/>
+
+                        </list>
+                    </field>
+
+                    <separator string="Totals"/>
+
+                    <group class="tc-totals" col="2">
+                        <field name="term_percentage_total" readonly="1"/>
+                        <field name="term_total" readonly="1"/>
+                    </group>
+
+                </page>
+
+            </xpath>
+
+        </field>
+    </record>
+</odoo>

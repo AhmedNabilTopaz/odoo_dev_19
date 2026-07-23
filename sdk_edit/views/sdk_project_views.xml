@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Form View for Project (popup when creating) -->
+    <record id="view_sdk_project_form" model="ir.ui.view">
+        <field name="name">sdk.project.form</field>
+        <field name="model">sdk.project</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="location"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Tree View for Project (for list/search) -->
+    <record id="view_sdk_project_tree" model="ir.ui.view">
+        <field name="name">sdk.project.tree</field>
+        <field name="model">sdk.project</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="location"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Action to Open Projects -->
+    <record id="action_sdk_project" model="ir.actions.act_window">
+        <field name="name">Projects</field>
+        <field name="res_model">sdk.project</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Menu Item (optional, under Sales > Configuration) -->
+    <menuitem id="menu_sdk_project" name="Projects" parent="sale.menu_sale_config" action="action_sdk_project"
+              sequence="10" groups="base.group_user"/>
+</odoo>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--Apply the watermark to the pdf report with mentioned specifications-->
+<odoo>
+    <template id="pdf_watermark_report"
+              inherit_id="sdk_edit.new_external_layout_standard">
+
+        <xpath expr="//div[hasclass('row')][last()]" position="after">
+            <t>
+                <div class="row"
+                     style="height:200px!important; width:400px!important;margin-top:30%; border: none !important; outline: none !important;">
+                    <div class="col-6" name="watermark">
+                        <span t-attf-style="text-align:center;position:absolute;text-align:center;opacity:0.10; border: none !important; outline: none !important;">
+                            <img
+                                    t-att-src="'/sdk_edit/static/src/img/watermark.png'"
+                                    style="position:absolute;height:1000px!important; width:1300px!important; opacity: 1.4; border: none !important; outline: none !important;"/>
+                        </span>
+                    </div>
+                </div>
+            </t>
+        </xpath>
+    </template>
+</odoo>

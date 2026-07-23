@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+project_model,project.model,sdk_edit.model_sdk_project,base.group_user,1,1,1,1
+access_sale_order_term_line,sale.order.term.line,model_sale_order_term_line,base.group_user,1,1,1,1
