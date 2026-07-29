@@ -1,0 +1,22 @@
+/* print_fix.css - Fix for wkhtmltopdf on Windows */
+@page {
+    margin: 10mm 15mm;
+    size: A4;
+}
+
+/* Fix for wkhtmltopdf font rendering */
+body {
+    font-family: 'Noto Sans Arabic', 'Segoe UI', 'Tahoma', 'Arial', 'Traditional Arabic', sans-serif !important;
+    font-size: 11px;
+}
+
+/* Force text rendering for Arabic */
+* {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+/* Ensure wkhtmltopdf respects UTF-8 encoding via CSS content-type hint */
+html {
+    -webkit-locale: 'ar_SA';
+}

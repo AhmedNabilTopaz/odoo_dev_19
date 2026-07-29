@@ -1,0 +1,217 @@
+/* hroof_invoice.css - Force Arabic Support */
+@charset "UTF-8";
+
+.hroof_invoice {
+    font-family: 'Noto Sans Arabic', 'Segoe UI', 'Tahoma', 'Arial', 'Traditional Arabic', 'Microsoft Sans Serif', sans-serif;
+    color: #333333;
+    font-size: 11px;
+    direction: rtl;
+    text-align: right;
+    padding: 20px;
+    background: white;
+    line-height: 1.6;
+}
+
+/* Force ALL elements to use the same font */
+.hroof_invoice,
+.hroof_invoice *,
+.hroof_invoice div,
+.hroof_invoice span,
+.hroof_invoice table,
+.hroof_invoice td,
+.hroof_invoice th,
+.hroof_invoice tr,
+.hroof_invoice p,
+.hroof_invoice h1,
+.hroof_invoice h2,
+.hroof_invoice h3 {
+    font-family: 'Noto Sans Arabic', 'Segoe UI', 'Tahoma', 'Arial', 'Traditional Arabic', 'Microsoft Sans Serif', sans-serif !important;
+}
+
+.hroof_invoice table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+/* ---- HEADER ---- */
+.hroof-header-table {
+    margin-bottom: 15px;
+    border-bottom: 2px solid #2E9E6B;
+    padding-bottom: 10px;
+}
+.hroof-header-cell {
+    vertical-align: middle;
+    padding: 5px;
+}
+.hroof-logo {
+    max-height: 60px;
+}
+.hroof-title-badge {
+    display: inline-block;
+    background-color: #2E9E6B;
+    color: white;
+    padding: 8px 40px;
+    font-weight: bold;
+    font-size: 18px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+}
+.hroof-qr {
+    width: 80px;
+    height: 80px;
+}
+
+/* ---- DATE & SERIAL ---- */
+.hroof-info-row-table {
+    margin-bottom: 15px;
+}
+.hroof-info-cell {
+    padding: 5px;
+    text-align: right;
+}
+.hroof-info-label {
+    font-weight: bold;
+    color: #2E9E6B;
+    margin-left: 8px;
+    font-size: 12px;
+}
+.hroof-info-value {
+    font-weight: bold;
+    font-size: 12px;
+}
+
+/* ---- BUYER/SELLER BOXES ---- */
+.hroof-info-boxes-table {
+    margin-bottom: 20px;
+}
+.hroof-info-box-cell {
+    width: 48%;
+    border: 2px solid #2E9E6B;
+    border-radius: 6px;
+    padding: 12px 15px;
+    vertical-align: top;
+    background: #fafafa;
+}
+.hroof-info-box-spacer {
+    width: 4%;
+}
+.hroof-info-box-title {
+    font-size: 14px;
+    font-weight: bold;
+    color: #000;
+    margin-bottom: 10px;
+    padding-bottom: 5px;
+    border-bottom: 2px solid #2E9E6B;
+}
+.hroof-info-box-content {
+    font-size: 10px;
+}
+.hroof-info-box-content .hroof-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 4px 0;
+    border-bottom: 1px solid #eee;
+}
+.hroof-info-box-content .hroof-row:last-child {
+    border-bottom: none;
+}
+.hroof-info-box-content .hroof-row .hroof-label {
+    font-weight: bold;
+    color: #555;
+    min-width: 80px;
+    font-size: 10px;
+}
+.hroof-info-box-content .hroof-row .hroof-value {
+    text-align: left;
+    direction: ltr;
+    flex: 1;
+}
+.hroof-info-box-content .hroof-row .hroof-value-ar {
+    text-align: right;
+    flex: 1;
+}
+
+/* ---- PRODUCT TABLE ---- */
+.hroof-table-wrap {
+    margin-bottom: 20px;
+}
+.hroof-table th {
+    background-color: #2E9E6B;
+    color: white;
+    padding: 8px 6px;
+    text-align: center;
+    font-weight: bold;
+    font-size: 11px;
+}
+.hroof-table td {
+    border: 1px solid #ddd;
+    padding: 6px;
+    text-align: center;
+    font-size: 10px;
+}
+.hroof-td-product {
+    text-align: right;
+}
+.hroof-td-number {
+    direction: ltr;
+    text-align: center;
+}
+
+/* ---- TOTALS TABLE ---- */
+.hroof-totals-container {
+    width: 100%;
+    margin-top: 15px;
+}
+.hroof-totals-table {
+    width: 50%;
+    float: left;
+    border-collapse: collapse;
+}
+.hroof-totals-table tr {
+    border-bottom: 1px solid #eee;
+}
+.hroof-total-label-cell {
+    padding: 8px 12px;
+    font-weight: bold;
+    color: #333;
+    font-size: 12px;
+    text-align: right;
+    width: 60%;
+}
+.hroof-total-amount-cell {
+    padding: 8px 12px;
+    font-weight: bold;
+    color: #2E9E6B;
+    font-size: 13px;
+    text-align: left;
+    direction: ltr;
+    width: 40%;
+}
+.hroof-total-final {
+    font-size: 16px;
+    color: #000;
+    border-top: 3px double #2E9E6B;
+}
+.hroof-total-label-cell.hroof-total-final {
+    color: #000;
+}
+.hroof-total-amount-cell.hroof-total-final {
+    color: #2E9E6B;
+    font-size: 18px;
+}
+
+/* Print optimization */
+@media print {
+    .hroof_invoice {
+        padding: 10px 15px;
+    }
+    .hroof-info-box-cell {
+        border-color: #2E9E6B;
+        background: #fff;
+    }
+    .hroof-table th {
+        background-color: #2E9E6B !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+}

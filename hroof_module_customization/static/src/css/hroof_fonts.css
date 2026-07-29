@@ -1,0 +1,28 @@
+/* hroof_fonts.css - Arabic font loading with local fallbacks */
+
+/* Google Fonts CDN - primary Arabic font */
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;600;700&display=swap');
+
+/* Local @font-face fallback if CDN is unreachable by wkhtmltopdf.
+   wkhtmltopdf on Windows may not fetch remote fonts reliably.
+   These map the same font-family name to locally installed fonts
+   that ship with Windows and support Arabic (U+0600-U+06FF). */
+@font-face {
+    font-family: 'Noto Sans Arabic';
+    font-weight: 400;
+    font-style: normal;
+    src: local('Noto Sans Arabic'), local('NotoSansArabic');
+}
+
+@font-face {
+    font-family: 'Noto Sans Arabic';
+    font-weight: 700;
+    font-style: normal;
+    src: local('Noto Sans Arabic Bold'), local('NotoSansArabic Bold'), local('Noto Sans Arabic'), local('NotoSansArabic');
+}
+
+/* Apply the Arabic-first font stack to the invoice container and ALL children */
+.hroof_invoice,
+.hroof_invoice * {
+    font-family: 'Noto Sans Arabic', 'Segoe UI', 'Tahoma', 'Arial', 'Traditional Arabic', 'Microsoft Sans Serif', sans-serif !important;
+}
