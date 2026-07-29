@@ -13,6 +13,7 @@ Leaves the default Odoo invoice report untouched.
         'l10n_sa',
     ],
     'data': [
+        'views/account_move.xml',
         'report/report_paperformat.xml',
         'report/hroof_invoice_report.xml',
         'report/hroof_invoice_templates.xml',

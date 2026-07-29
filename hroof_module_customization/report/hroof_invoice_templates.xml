@@ -165,13 +165,13 @@
                     display: block;
                     font-size: 25px;
                     color: #000000;
-                    font-weight: 300;
+                    font-weight: 340;
                     margin-bottom: 2px;
                     }
                     .hroof-info-row-value {
                     display: block;
-                    font-weight: 250;
-                    font-size: 22px;
+                    font-weight: 290;
+                    font-size: 19px;
                     color: #000000;
                     direction: ltr;
                     unicode-bidi: embed;
@@ -399,11 +399,9 @@
                                     </td>
                                     <td class="hroof-qr-td">
                                         <div class="hroof-qr-box" style="position: relative; right: 15px;">
-                                            <t t-if="'l10n_sa_qr_code_str' in o._fields and o.l10n_sa_qr_code_str">
-                                                <img class="hroof-qr"
-                                                     t-att-src="'/report/barcode/?barcode_type=%s&amp;value=%s&amp;width=%s&amp;height=%s'%('QR', quote_plus(o.l10n_sa_qr_code_str), 200, 200)"
-                                                     alt="Zatca QR"/>
-                                            </t>
+                                            <span t-if="o.einv_sa_qr_code_str"
+                                                  t-field="o.einv_sa_qr_code_str"
+                                                  t-options='{"widget": "barcode", "symbology": "QR", "width": 69, "height": 69, "quiet": 0, "img_class": "hroof-qr"}'/>
                                         </div>
                                     </td>
                                 </tr>
@@ -594,7 +592,7 @@
                                             </t>
                                         </td>
                                         <td class="hroof-td-number">
-                                            <span t-field="line.hroof_tax_amount"
+                                            <span t-field="line.einv_amount_tax"
                                                   t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
                                         </td>
                                         <td class="hroof-td-number">
