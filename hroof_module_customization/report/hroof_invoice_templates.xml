@@ -330,7 +330,7 @@
                     border-bottom: 0 !important;
                     }
                     .hroof-watermark {
-                    position: absolute;
+                    position: fixed;
                     z-index: 0;
                     left: 10%;
                     top: 40%;
@@ -605,7 +605,7 @@
                         </table>
                     </div>
 
-                    <img t-if="background_image_b64"
+                    <img t-if="background_image_b64 and report_type != 'pdf'"
                          class="hroof-watermark"
                          t-att-src="'data:image/png;base64,%s' % background_image_b64"
                          alt="Watermark"/>
@@ -664,6 +664,44 @@
                                 </tr>
                             </table>
                         </div>
+                    </div>
+
+                    <!-- ===== PART F: BANK TRANSFER INFO ===== -->
+                    <div class="hroof-total-box" style="margin-top: 20px;">
+                        <div style="border-bottom: 2px solid #57C37A; padding-bottom: 10px; margin-bottom: 14px;">
+                            <span class="hroof-bullet">
+                                <span class="hroof-bullet-inner"/>
+                            </span>
+                            <span style="font-size: 35px; font-weight: 400; color: #222;">معلومات التحويل البنكي</span>
+                        </div>
+                        <table class="hroof-fields-row">
+                            <tr>
+                                <td style="width: 28%; vertical-align: top; padding: 0 10px; text-align: right;">
+                                    <div class="hroof-field-label">البنك</div>
+                                    <div class="hroof-field-value">Riyadh Bank</div>
+                                </td>
+                                <td class="hroof-field-divider" style="width: 44%;">
+                                    <div class="hroof-field-label">اسم الحساب</div>
+                                    <div class="hroof-field-value">شركة حواس المعرفة للتجارة المحدودة</div>
+                                </td>
+                                <td class="hroof-field-divider" style="width: 28%;">
+                                    <div class="hroof-field-label">رقم الحساب</div>
+                                    <div class="hroof-field-value hroof-field-value-ltr">2582140899940</div>
+                                </td>
+                            </tr>
+                        </table>
+                        <table class="hroof-fields-row" style="margin-top: 14px;">
+                            <tr>
+                                <td style="width: 50%; vertical-align: top; padding: 0 10px; text-align: right;">
+                                    <div class="hroof-field-label">Swift Code</div>
+                                    <div class="hroof-field-value hroof-field-value-ltr">RIBLSARIXXX</div>
+                                </td>
+                                <td class="hroof-field-divider" style="width: 50%;">
+                                    <div class="hroof-field-label">IBAN</div>
+                                    <div class="hroof-field-value hroof-field-value-ltr">SA8520000002582140899940</div>
+                                </td>
+                            </tr>
+                        </table>
                     </div>
 
                 </div>
