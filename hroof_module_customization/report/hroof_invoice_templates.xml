@@ -38,10 +38,10 @@
                     .hroof_invoice {
                     font-family: 'Sarmady', sans-serif;
                     color: #333333;
-                    font-size: 16.5px;
+                    font-size: 12.5px;
                     direction: rtl;
                     text-align: right;
-                    padding: 10px 15px 15px 15px;
+                    padding: 6px 10px 10px 10px;
                     background: white;
                     line-height: 1.6;
                     position: relative;
@@ -101,7 +101,7 @@
                     width: 26%;
                     white-space: nowrap;
                     text-align: left;
-                    padding-right: 15px !important;
+                    padding-right: 8px !important;
                     }
                     .hroof-badge-td {
                     width: 74%;
@@ -127,7 +127,7 @@
                     border: 2px solid #57C37A;
                     border-radius: 10px 1px 10px 1px;
                     text-align: center;
-                    padding: 13px 18px;
+                    padding: 8px 12px;
                     line-height: 1;
                     margin-left: 0;
                     }
@@ -142,12 +142,12 @@
                     .hroof-info-box {
                     border: 2px solid #57C37A;
                     border-radius: 10px 1px 10px 1px;
-                    margin-top: 10px;
+                    margin-top: 6px;
                     }
                     .hroof-header-sep {
                     border-top: 1px solid #333333;
-                    margin: 28px 0 28px 0;
-                    clear: both; /* ensures the line sits below the floated header columns */
+                    margin: 4px 0 6px 0;
+                    clear: both;
                     }
 
                     /* ============ PART B: SERIAL / DATE (inside header-right) ============ */
@@ -158,7 +158,7 @@
                     }
                     .hroof-info-row-table td {
                     width: 50%;
-                    padding: 10px 20px;
+                    padding: 6px 12px;
                     text-align: left;
                     }
                     .hroof-info-row-label {
@@ -184,46 +184,46 @@
                     /* ============ PART C: SELLER / BUYER CARDS (table-based — wkhtmltopdf does not support flexbox)
                     ============ */
                     .hroof-party-block {
-                    margin-bottom: 24px;
+                    margin-bottom: 12px;
                     }
                     .hroof-party-title {
                     font-size: 50px;
                     font-weight: 450;
                     color: #222222;
                     line-height: 1.2;
-                    margin: 0 0 8px 0;
+                    margin: 0 0 4px 0;
                     text-align: right;
                     }
                     .hroof-bullet {
                     display: inline-block;
-                    width: 20px;
-                    height: 20px;
+                    width: 14px;
+                    height: 14px;
                     background: #57C37A;
-                    margin-left: 10px;
+                    margin-left: 6px;
                     vertical-align: middle;
                     position: relative;
                     top: -2px;
                     }
                     .hroof-bullet-inner {
                     display: block;
-                    width: 6px;
-                    height: 6px;
+                    width: 4px;
+                    height: 4px;
                     background: #fff;
                     position: absolute;
-                    top: 7px;
-                    left: 7px;
+                    top: 5px;
+                    left: 5px;
                     }
                     /* Outer row: two table cells side by side, equal height by default table behavior */
                     .hroof-party-row {
                     width: 100%;
                     border-collapse: separate;
-                    border-spacing: 16px 0;
+                    border-spacing: 8px 0;
                     direction: rtl;
                     table-layout: fixed;
                     }
                     .hroof_invoice .hroof-party-row {
                     border-collapse: separate !important;
-                    border-spacing: 16px 0;
+                    border-spacing: 8px 0;
                     }
                     .hroof-party-wide {
                     width: 78%;
@@ -237,7 +237,7 @@
                     .hroof-cr-card {
                     border: 2px solid #57C37A;
                     border-radius: 10px 1px 10px 1px;
-                    padding: 14px;
+                    padding: 8px;
                     direction: rtl;
                     box-sizing: border-box;
                     }
@@ -249,7 +249,7 @@
                     }
                     .hroof-fields-row td {
                     vertical-align: top;
-                    padding: 0 10px;
+                    padding: 0 6px;
                     text-align: right;
                     box-sizing: border-box;
                     position: relative;
@@ -259,18 +259,18 @@
                     border-left: 0;
                     }
                     .hroof-cr-card table.hroof-fields-row {
-                    margin-top: 70px;
+                    margin-top: 35px;
                     }
                     .hroof-field-label {
                     font-weight: 300;
                     color: #000000;
                     font-size: 30px;
-                    margin-bottom: 10px;
+                    margin-bottom: 4px;
                     white-space: nowrap;
                     }
                     .hroof-field-value {
                     font-weight: 250;
-                    font-size: 22px;
+                    font-size: 18px;
                     color: #000000;
                     word-break: break-word;
                     }
@@ -280,7 +280,7 @@
 
                     /* ============ PART D: PRODUCT TABLE ============ */
                     .hroof-table-wrap {
-                    margin-bottom: 18px;
+                    margin-bottom: 4px;
                     border: 2px solid #57C37A !important;
                     border-radius: 10px 1px 10px 1px !important;
                     overflow: hidden;
@@ -299,17 +299,17 @@
                     border: 0 !important;
                     border-left: 2px solid #57C37A !important;
                     border-bottom: 2px solid #57C37A !important;
-                    padding: 20px 10px;
+                    padding: 10px 6px;
                     text-align: center;
-                    font-size: 29px;
+                    font-size: 25px;
                     color: #222222;
                     }
 
                     .hroof-table thead th {
                     font-weight: 300;
-                    font-size: 29px;
+                    font-size: 25px;
                     color: #111111;
-                    padding: 16px 10px;
+                    padding: 8px 6px;
                     }
 
                     .hroof-td-product {
@@ -343,8 +343,8 @@
                     .hroof-total-box {
                     border: 2px solid #57C37A;
                     border-radius: 10px 1px 10px 1px;
-                    padding: 12px 20px;
-                    margin-bottom: 14px;
+                    padding: 8px 14px;
+                    margin-bottom: 8px;
                     direction: rtl;
                     page-break-inside: avoid;
                     }
@@ -357,7 +357,7 @@
                     direction: rtl;
                     font-weight: 300;
                     color: #222222;
-                    font-size: 40px;
+                    font-size: 35px;
                     }
                     .hroof-total-amount-cell {
                     width: 40%;
@@ -365,14 +365,14 @@
                     direction: ltr;
                     font-weight: 350;
                     color: #000000;
-                    font-size: 40px;
+                    font-size: 35px;
                     }
                     .hroof-total-final {
                     border-width: 3px;
                     }
                     .hroof-total-final .hroof-total-label-cell,
                     .hroof-total-final .hroof-total-amount-cell {
-                    font-size: 40px;
+                    font-size: 35px;
                     }
                 </style>
 
@@ -437,7 +437,7 @@
 
                     <!-- ===== PART C: SELLER ===== -->
                     <div class="hroof-party-block">
-                        <table class="hroof-party-row">
+                        <table class="hroof-party-row" style="table-layout: fixed; width: 100%;">
                             <tr>
                                 <td class="hroof-party-wide hroof-info-card">
                                     <div class="hroof-party-title">
@@ -454,14 +454,19 @@
                                                     <span t-field="o.company_id.display_name"/>
                                                 </div>
                                             </td>
-                                            <td class="hroof-field-divider" style="width: 33%;">
+                                            <td class="hroof-field-divider" style="width: 60%;">
                                                 <div class="hroof-field-label">عنوان البائع</div>
                                                 <div class="hroof-field-value">
-                                                    <span t-field="o.company_id.partner_id"
-                                                          t-options='{"widget": "contact", "fields": ["address"], "no_marker": True}'/>
+                                                    <span t-esc="', '.join(filter(None, [
+        o.company_id.street,
+        o.company_id.street2,
+        (o.company_id.city or '') + (' ' + o.company_id.zip if o.company_id.zip else ''),
+        o.company_id.state_id.name,
+        o.company_id.country_id.name
+    ]))"/>
                                                 </div>
                                             </td>
-                                            <td class="hroof-field-divider" style="width: 33%;">
+                                            <td class="hroof-field-divider" style="width: 15%;">
                                                 <div class="hroof-field-label">رقم تسجيل ضريبة القيمة المضافة للبائع
                                                 </div>
                                                 <div class="hroof-field-value hroof-field-value-ltr">
@@ -494,7 +499,7 @@
 
                     <!-- ===== PART C: BUYER ===== -->
                     <div class="hroof-party-block">
-                        <table class="hroof-party-row">
+                        <table class="hroof-party-row" style="table-layout: fixed; width: 100%;">
                             <tr>
                                 <td class="hroof-party-wide hroof-info-card">
                                     <div class="hroof-party-title">
@@ -511,14 +516,19 @@
                                                     <span t-field="o.partner_id.display_name"/>
                                                 </div>
                                             </td>
-                                            <td class="hroof-field-divider" style="width: 33%;">
+                                            <td class="hroof-field-divider" style="width: 60%;">
                                                 <div class="hroof-field-label">عنوان المشتري</div>
                                                 <div class="hroof-field-value">
-                                                    <span t-field="o.partner_id"
-                                                          t-options='{"widget": "contact", "fields": ["address"], "no_marker": True}'/>
+                                                    <span t-esc="', '.join(filter(None, [
+                                o.partner_id.street,
+                                o.partner_id.street2,
+                                (o.partner_id.city or '') + (' ' + o.partner_id.zip if o.partner_id.zip else ''),
+                                o.partner_id.state_id.name,
+                                o.partner_id.country_id.name
+                            ]))"/>
                                                 </div>
                                             </td>
-                                            <td class="hroof-field-divider" style="width: 33%;">
+                                            <td class="hroof-field-divider" style="width: 15%;">
                                                 <div class="hroof-field-label">رقم تسجيل ضريبة القيمة المضافة للمشتري
                                                 </div>
                                                 <div class="hroof-field-value hroof-field-value-ltr">
@@ -667,8 +677,8 @@
                     </div>
 
                     <!-- ===== PART F: BANK TRANSFER INFO ===== -->
-                    <div class="hroof-total-box" style="margin-top: 20px;">
-                        <div style="border-bottom: 2px solid #57C37A; padding-bottom: 10px; margin-bottom: 14px;">
+                    <div class="hroof-total-box" style="margin-top: 10px;">
+                        <div style="border-bottom: 2px solid #57C37A; padding-bottom: 6px; margin-bottom: 8px;">
                             <span class="hroof-bullet">
                                 <span class="hroof-bullet-inner"/>
                             </span>
@@ -676,7 +686,8 @@
                         </div>
                         <table class="hroof-fields-row">
                             <tr>
-                                <td style="width: 28%; vertical-align: top; padding: 0 10px; text-align: right;">
+                                <td class="hroof-field-divider"
+                                    style="width: 28%; vertical-align: top; padding: 0 10px; text-align: right;">
                                     <div class="hroof-field-label">البنك</div>
                                     <div class="hroof-field-value">Riyadh Bank</div>
                                 </td>
@@ -690,9 +701,10 @@
                                 </td>
                             </tr>
                         </table>
-                        <table class="hroof-fields-row" style="margin-top: 14px;">
+                        <table class="hroof-fields-row" style="margin-top: 8px;">
                             <tr>
-                                <td style="width: 50%; vertical-align: top; padding: 0 10px; text-align: right;">
+                                <td class="hroof-field-divider"
+                                    style="width: 50%; vertical-align: top; padding: 0 10px; text-align: right;">
                                     <div class="hroof-field-label">Swift Code</div>
                                     <div class="hroof-field-value hroof-field-value-ltr">RIBLSARIXXX</div>
                                 </td>
