@@ -1,0 +1,62 @@
+<odoo>
+    <record id="view_product_analysis_report_tree" model="ir.ui.view">
+        <field name="name">product.analysis.report.tree</field>
+        <field name="model">product.analysis.report</field>
+        <field name="arch" type="xml">
+            <tree string="Product Analysis Report">
+                <field name="location_id"/>
+                <field name="product_id"/>
+<!--                <field name="default_code"/>-->
+                <field name="barcode"/>
+<!--                <field name="first_transfer_date"/>-->
+<!--                <field name="last_transfer_date"/>-->
+                <field name="days_since_first_receiving"/>
+                <field name="days_since_last_receiving"/>
+                <field name="sold_qty_1_28"/>
+                <field name="sold_qty_29_59"/>
+                <field name="sold_qty_60_90"/>
+                <field name="avail_percent_1_28"/>
+                <field name="avail_percent_29_59"/>
+                <field name="avail_percent_60_90"/>
+                <field name="current_stock_qty"/>
+                <field name="wac"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_product_analysis_report_search" model="ir.ui.view">
+        <field name="name">product.analysis.report.search</field>
+        <field name="model">product.analysis.report</field>
+        <field name="arch" type="xml">
+            <search string="Product Analysis Report">
+
+                <!-- Quick search -->
+                <field name="product_id"/>
+<!--                <field name="default_code"/>-->
+                <field name="barcode"/>
+
+                <!-- Group By -->
+                <group expand="0" string="Group By">
+                    <filter string="Location" name="group_by_location"
+                            context="{'group_by':'location_id'}"/>
+                    <filter string="Product" name="group_by_product"
+                            context="{'group_by':'product_id'}"/>
+                </group>
+
+            </search>
+        </field>
+    </record>
+
+    <record id="action_product_analysis_report" model="ir.actions.act_window">
+        <field name="name">Product Analysis Report</field>
+        <field name="res_model">product.analysis.report</field>
+        <field name="view_mode">tree</field>
+    </record>
+
+    <menuitem id="menu_product_analysis_report"
+              name="Product Analysis Report"
+              parent="stock.menu_stock_inventory_control"
+              action="action_product_analysis_report"
+              sequence="99"
+    />
+</odoo>

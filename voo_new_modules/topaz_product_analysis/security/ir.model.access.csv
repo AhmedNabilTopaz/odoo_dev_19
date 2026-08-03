@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+product.analysis.security,product_analysis_security,model_product_analysis_report,,1,1,1,1
+product.availabiblity.security,product_availability_security,model_product_availability_daily,,1,0,0,0
+access.product.availability.summary,access_product_availability_summary,model_product_availability_summary,,1,0,0,0

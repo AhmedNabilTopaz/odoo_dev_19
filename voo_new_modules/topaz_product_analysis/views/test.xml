@@ -1,0 +1,59 @@
+<form string="Stock Location" create="false">
+    <field name="company_id" on_change="1" modifiers="{&quot;invisible&quot;: true}" can_create="true"
+           can_write="true"/>
+    <sheet>
+        <div class="oe_button_box" name="button_box">
+            <button string="Putaway Rules" class="oe_stat_button" icon="fa-random" name="425" type="action"
+                    context="{'default_company_id': company_id}"/>
+            <button string="Current Stock" class="oe_stat_button" icon="fa-cubes" name="433" type="action"/>
+        </div>
+        <widget name="web_ribbon" title="Archived" bg_color="bg-danger"
+                modifiers="{&quot;invisible&quot;: [[&quot;active&quot;, &quot;=&quot;, true]]}"/>
+        <label for="name"/>
+        <h1>
+            <field name="name" placeholder="e.g. Spare Stock" modifiers="{&quot;required&quot;: true}"/>
+        </h1>
+        <label for="location_id"/>
+        <h2>
+            <field name="location_id" placeholder="e.g. Physical Locations" options="{'no_create': True}"
+                   can_create="true" can_write="true"/>
+        </h2>
+
+        <group>
+            <group string="Additional Information" name="additional_info">
+                <field name="active" modifiers="{&quot;invisible&quot;: true}"/>
+                <field name="usage" on_change="1" modifiers="{&quot;required&quot;: true}"/>
+                <field name="storage_category_id"
+                       modifiers="{&quot;invisible&quot;: [[&quot;usage&quot;, &quot;!=&quot;, &quot;internal&quot;]]}"
+                       can_create="true" can_write="true"/>
+                <field name="company_id" options="{'no_create': True}" on_change="1" can_create="true"
+                       can_write="true"/>
+                <field name="scrap_location"
+                       modifiers="{&quot;invisible&quot;: [[&quot;usage&quot;, &quot;not in&quot;, [&quot;inventory&quot;, &quot;internal&quot;]]]}"/>
+                <field name="return_location"/>
+                <field name="is_subcontracting_location"
+                       modifiers="{&quot;invisible&quot;: [[&quot;usage&quot;, &quot;!=&quot;, &quot;internal&quot;]]}"/>
+                <field name="barcode"/>
+                <field name="replenish_location"
+                       modifiers="{&quot;invisible&quot;: [[&quot;usage&quot;, &quot;!=&quot;, &quot;internal&quot;]]}"/>
+            </group>
+            <group string="Accounting Information"
+                   modifiers="{&quot;invisible&quot;: [[&quot;usage&quot;, &quot;not in&quot;, [&quot;inventory&quot;, &quot;production&quot;]]]}">
+                <field name="valuation_in_account_id" options="{'no_create': True}" can_create="true" can_write="true"/>
+                <field name="valuation_out_account_id" options="{'no_create': True}" can_create="true"
+                       can_write="true"/>
+            </group>
+            <group string="Cyclic Counting"
+                   modifiers="{&quot;invisible&quot;: [&quot;|&quot;, [&quot;usage&quot;, &quot;not in&quot;, [&quot;internal&quot;, &quot;transit&quot;]], [&quot;company_id&quot;, &quot;=&quot;, false]]}">
+                <field name="cyclic_inventory_frequency" on_change="1"/>
+                <field name="last_inventory_date" on_change="1" modifiers="{&quot;readonly&quot;: true}"/>
+                <field name="next_inventory_date"
+                       modifiers="{&quot;invisible&quot;: [[&quot;active&quot;, &quot;=&quot;, false]], &quot;readonly&quot;: true}"/>
+            </group>
+            <group string="Logistics">
+                <field name="removal_strategy_id" options="{'no_create': True}" can_create="false" can_write="false"/>
+            </group>
+        </group>
+        <field name="comment" placeholder="External note..."/>
+    </sheet>
+</form>

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- Optional: Add purchase_id field to stock.picking if you want to see it in other views -->
+        <record id="view_picking_form_inherit_vendor_info" model="ir.ui.view">
+            <field name="name">stock.picking.form.inherit.vendor.info</field>
+            <field name="model">stock.picking</field>
+            <field name="inherit_id" ref="stock.view_picking_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='origin']" position="after">
+                    <field name="purchase_id" invisible="not purchase_id" readonly="1"/>
+                </xpath>
+            </field>
+        </record>
+
+        <!-- Optional: Extend kanban view to show vendor info on cards -->
+        <record id="stock_picking_kanban_inherit_vendor" model="ir.ui.view">
+            <field name="name">stock.picking.kanban.inherit.vendor</field>
+            <field name="model">stock.picking</field>
+            <field name="inherit_id" ref="stock.stock_picking_kanban"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='partner_id']" position="after">
+                    <div t-if="record.purchase_id.raw_value" class="text-muted">
+                        <i class="fa fa-file-text-o"/> PO: <field name="purchase_id"/>
+                    </div>
+                </xpath>
+            </field>
+        </record>
+
+    </data>
+</odoo>

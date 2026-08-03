@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Top Level Menu -->
+    <menuitem
+            id="menu_encopedia_rsms_root"
+            name="RSMS API"
+            sequence="99"
+            groups="base.group_system"/>
+
+    <!-- Sub Menus -->
+    <menuitem
+            id="menu_encopedia_rsms_tokens"
+            name="API Tokens"
+            parent="menu_encopedia_rsms_root"
+            action="action_api_access_token"
+            sequence="1"
+            groups="base.group_system"/>
+
+    <menuitem
+            id="menu_encopedia_rsms_logs"
+            name="Access Logs"
+            parent="menu_encopedia_rsms_root"
+            action="action_api_access_log"
+            sequence="2"
+            groups="base.group_system"/>
+    <!-- RSMS Branch MENU -->
+    <menuitem
+            id="menu_rsms_root"
+            name="API"
+            parent="base.menu_custom"
+            sequence="90"
+            groups="base.group_system"/>
+
+    <!-- Child Menu -->
+    <menuitem
+            id="menu_rsms_branch_mapping"
+            name="RSMS Branch Mappings"
+            parent="menu_rsms_root"
+            action="action_rsms_branch_mapping"
+            sequence="1"
+            groups="base.group_system"/>
+
+</odoo>

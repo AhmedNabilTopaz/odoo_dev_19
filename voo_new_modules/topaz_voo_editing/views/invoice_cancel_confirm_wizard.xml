@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="invoice_cancel_confirm_wizard_form" model="ir.ui.view">
+        <field name="name">invoice.cancel.confirm.wizard.form</field>
+        <field name="model">invoice.cancel.confirm.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Cancel Invoice">
+                <p>This invoice has a registered payment linked to it. Do you want to cancel the payment as well?</p>
+                <field name="shared_payment_warning" invisible="not shared_payment_warning" class="text-warning"/>
+                <footer>
+                    <button name="action_cancel_invoice_and_payment" string="Yes, Cancel Both" type="object" class="btn-primary"/>
+                    <button name="action_cancel_invoice_only" string="No, Invoice Only" type="object" class="btn-secondary"/>
+                    <button string="Back" special="cancel" class="btn-default"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_invoice_cancel_confirm_wizard" model="ir.actions.act_window">
+        <field name="name">Cancel Invoice</field>
+        <field name="res_model">invoice.cancel.confirm.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="binding_model_id" ref="account.model_account_move"/>
+        <field name="binding_type">action</field>
+        <field name="binding_view_types">form</field>
+    </record>
+</odoo>

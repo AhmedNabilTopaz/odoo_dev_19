@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_magento_source_user,Magento Source User,model_magento_source,bridge_skeleton.group_connector_user,1,0,1,0
+access_magento_source_manager,Magento Source Manager,model_magento_source,bridge_skeleton.group_connector_manager,1,1,1,1

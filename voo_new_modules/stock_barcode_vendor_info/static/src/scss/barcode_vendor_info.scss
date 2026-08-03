@@ -1,0 +1,76 @@
+/* Styles for vendor and purchase order information in barcode interface */
+
+.o_barcode_vendor_info {
+    padding: 12px 16px;
+    background: #17a2b8; /* Bootstrap info color - cyan/blue */
+    border-bottom: 2px solid #138496;
+    margin: 0;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.o_vendor_po_container {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.o_vendor_info_item {
+    display: flex;
+    align-items: center;
+    font-size: 15px;
+    color: #ffffff;
+    gap: 6px;
+    
+    i {
+        color: #ffffff;
+        font-size: 16px;
+    }
+    
+    strong {
+        color: #ffffff;
+        font-weight: 600;
+    }
+    
+    span {
+        color: #ffffff;
+        font-weight: 500;
+    }
+}
+
+/* Responsive design for mobile devices */
+@media (max-width: 768px) {
+    .o_vendor_po_container {
+        flex-direction: column;
+        gap: 12px;
+        align-items: flex-start;
+    }
+    
+    .o_vendor_info_item {
+        width: 100%;
+    }
+}
+
+/* Dark mode support (if needed) */
+.o_dark_mode {
+    .o_barcode_vendor_info {
+        background: linear-gradient(135deg, #2d3748 0%, #1a202c 100%);
+        border-bottom-color: #4a5568;
+    }
+    
+    .o_vendor_info_item {
+        color: #e2e8f0;
+        
+        i {
+            color: #a0aec0;
+        }
+        
+        strong {
+            color: #cbd5e0;
+        }
+        
+        span {
+            color: #f7fafc;
+        }
+    }
+}

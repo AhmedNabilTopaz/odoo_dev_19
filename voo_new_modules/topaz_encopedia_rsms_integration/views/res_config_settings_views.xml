@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_res_config_settings_rsms_form" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.rsms.api</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[hasclass('settings')]" position="inside">
+                <div class="app_settings_block" data-string="RSMS API" string="RSMS API" data-key="rsms_api">
+                    <h2>RSMS API</h2>
+                    <div class="row mt16 o_settings_container" name="rsms_api_setting_container">
+                        <div class="col-12 col-lg-6 o_setting_box" id="rsms_integration_user_setting">
+                            <div class="o_setting_right_pane">
+                                <label for="rsms_integration_user_id" string="Integration User"/>
+                                <div class="text-muted">
+                                    Portal users who request RSMS tokens will receive a token linked to this user.
+                                </div>
+                                <div class="mt16">
+                                    <field name="rsms_integration_user_id" domain="[('share', '=', False)]"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

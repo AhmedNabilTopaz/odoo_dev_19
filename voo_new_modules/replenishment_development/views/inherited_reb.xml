@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <data>
+        <record id="Reblenishment_new_fields" model="ir.ui.view">
+        <field name="name">Replenishment.new.fields</field>
+        <field name="model">stock.warehouse.orderpoint</field>
+        <field name="inherit_id" ref="stock.view_warehouse_orderpoint_tree_editable"/>
+        <field name="arch" type="xml">
+            <field name="route_id" position="after">
+                <field name="quant_on_hand" readonly="1"/>
+                <field name="quant_forecast" readonly="1" />
+            </field>
+        </field>
+    </record>
+    </data>
+</odoo>

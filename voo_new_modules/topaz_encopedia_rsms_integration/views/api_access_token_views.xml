@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- List View -->
+    <record id="view_api_access_token_tree" model="ir.ui.view">
+        <field name="name">api.access.token.tree</field>
+        <field name="model">api.access.token</field>
+        <field name="arch" type="xml">
+            <list string="API Access Tokens" decoration-danger="not is_active" decoration-success="is_active">
+                <field name="name"/>
+                <field name="user_id"/>
+                <field name="allowed_endpoints"/>
+                <field name="is_active" widget="boolean_toggle"/>
+                <field name="last_used"/>
+                <field name="log_count" string="Total Calls"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record id="view_api_access_token_form" model="ir.ui.view">
+        <field name="name">api.access.token.form</field>
+        <field name="model">api.access.token</field>
+        <field name="arch" type="xml">
+            <form string="API Access Token">
+                <header>
+                    <button name="action_regenerate_token"
+                            string="Regenerate Token"
+                            type="object"
+                            class="btn-warning"
+                            confirm="Are you sure? The old token will stop working immediately."/>
+                    <button name="action_revoke"
+                            string="Revoke Access"
+                            type="object"
+                            class="btn-danger"
+                            invisible="not is_active"
+                            confirm="This will disable API access for this token."/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_logs"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-list">
+                            <field name="log_count" widget="statinfo" string="API Calls"/>
+                        </button>
+                    </div>
+
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1>
+                            <field name="name" placeholder="e.g. RSMS Integration"/>
+                        </h1>
+                    </div>
+
+                    <group>
+                        <group string="Token Info">
+                            <field name="token" widget="CopyClipboardChar"/>
+                            <field name="is_active" widget="boolean_toggle"/>
+                            <field name="last_used"/>
+                        </group>
+                        <group string="Access Control">
+                            <field name="user_id"/>
+                            <field name="allowed_endpoints"/>
+                        </group>
+                    </group>
+
+                    <group string="Notes">
+                        <field name="note" nolabel="1" placeholder="Internal notes about this token..."/>
+                    </group>
+
+                    <notebook>
+                        <page string="Access Logs">
+                            <field name="log_ids" readonly="1">
+                                <list decoration-danger="status == 'failed'" decoration-success="status == 'success'">
+                                    <field name="access_date"/>
+                                    <field name="endpoint"/>
+                                    <field name="ip_address"/>
+                                    <field name="records_returned"/>
+                                    <field name="status" widget="badge"
+                                           decoration-success="status == 'success'"
+                                           decoration-danger="status == 'failed'"/>
+                                    <field name="error_code"/>
+                                    <field name="error_message"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_api_access_token" model="ir.actions.act_window">
+        <field name="name">API Tokens</field>
+        <field name="res_model">api.access.token</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+</odoo>

@@ -1,0 +1,78 @@
+<odoo>
+
+    <record id="print_inv_current_stock_report_xlsx" model="ir.actions.report">
+        <field name="name">Inv Current Report</field>
+        <field name="model">sale.order</field>
+        <field name="report_type">xlsx</field>
+        <field name="report_name">inv_current_stock_report_xlsx</field>
+        <field name="report_file">inv_current_stock_report_xlsx</field>
+        <field name="attachment_use">False</field>
+        <field name="binding_model_id" ref="sale.model_sale_order"/>
+    </record>
+
+    <record id="print_sale_report_xlsx" model="ir.actions.report">
+        <field name="name">Sale Report</field>
+        <field name="model">sale.order</field>
+        <field name="report_type">xlsx</field>
+        <field name="report_name">sales_order_report_xlsx</field>
+        <field name="report_file">sales_order_report_xlsx</field>
+        <field name="attachment_use">False</field>
+        <field name="binding_model_id" ref="sale.model_sale_order"/>
+    </record>
+
+    <record id="print_purchase_report_xlsx" model="ir.actions.report">
+        <field name="name">Purchase Report</field>
+        <field name="model">sale.order</field>
+        <field name="report_type">xlsx</field>
+        <field name="report_name">purchase_order_report_xlsx</field>
+        <field name="report_file">purchase_order_report_xlsx</field>
+        <field name="attachment_use">False</field>
+        <field name="binding_model_id" ref="sale.model_sale_order"/>
+    </record>
+
+    <record id="print_po_returns_without_credit_note_xlsx" model="ir.actions.report">
+        <field name="name">PO Returns Without Credit Note</field>
+        <field name="model">sale.order</field>
+        <field name="report_type">xlsx</field>
+        <field name="report_name">po_returns_without_credit_note_xlsx</field>
+        <field name="report_file">po_returns_without_credit_note_xlsx</field>
+        <field name="attachment_use">False</field>
+    </record>
+
+    <record id="print_received_po_without_vendor_bill_xlsx" model="ir.actions.report">
+        <field name="name">Received PO Without Vendor Bill</field>
+        <field name="model">sale.order</field>
+        <field name="report_type">xlsx</field>
+        <field name="report_name">received_po_without_vendor_bill_xlsx</field>
+        <field name="report_file">received_po_without_vendor_bill_xlsx</field>
+        <field name="attachment_use">False</field>
+    </record>
+
+    <record id="print_return_report_xlsx" model="ir.actions.report">
+        <field name="name">Return Report</field>
+        <field name="model">sale.order</field>
+        <field name="report_type">xlsx</field>
+        <field name="report_name">return_report_xlsx</field>
+        <field name="report_file">return_report_xlsx</field>
+        <field name="attachment_use">False</field>
+    </record>
+
+    <record id="print_expiry_report_xlsx" model="ir.actions.report">
+        <field name="name">Expiry Report</field>
+        <field name="model">sale.order</field>
+        <field name="report_type">xlsx</field>
+        <field name="report_name">expiry_report_xlsx</field>
+        <field name="report_file">expiry_report_xlsx</field>
+        <field name="attachment_use">False</field>
+    </record>
+
+    <record id="print_scrap_report_xlsx" model="ir.actions.report">
+        <field name="name">Scrap Report</field>
+        <field name="model">sale.order</field>
+        <field name="report_type">xlsx</field>
+        <field name="report_name">scrap_report_xlsx</field>
+        <field name="report_file">scrap_report_xlsx</field>
+        <field name="attachment_use">False</field>
+    </record>
+
+</odoo>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <!-- Inherit the Line component template to add vendor info -->
+    <t t-inherit="stock_barcode.LineComponent" t-inherit-mode="extension">
+
+        <!-- Add vendor info right after the LineTitle (product name) -->
+        <xpath expr="//t[@t-call='stock_barcode.LineTitle']" position="after">
+            <div t-if="props.line.vendor_name"
+                 class="o_line_vendor_name"
+                 style="padding-left: 20px; margin-top: 2px; margin-bottom: 4px;">
+                <i class="fa fa-fw fa-building" style="color: #17a2b8; font-size: 12px;"/>
+                <span style="font-size: 12px; color: #17a2b8; font-weight: 500;" t-esc="props.line.vendor_name"/>
+            </div>
+<!--            <div t-if="props.line.purchase_order"-->
+<!--                 class="o_line_vendor_name"-->
+<!--                 style="padding-left: 20px; margin-top: 2px; margin-bottom: 4px;">-->
+<!--                <i class="fa fa-fw fa-shopping-cart" style="color: #17a2b8; font-size: 12px;"/>-->
+<!--                <span style="font-size: 12px; color: #17a2b8; font-weight: 500;" t-esc="props.line.purchase_order"/>-->
+<!--            </div>-->
+            <div t-if="props.line.product_barcode"
+                 class="o_line_product_barcode"
+                 style="padding-left: 20px; margin-top: 2px; margin-bottom: 4px;">
+                <i class="fa fa-fw fa-barcode" style="color: #6c757d; font-size: 12px;"/>
+                <span style="font-size: 12px; color: #6c757d; font-weight: 500;" t-esc="props.line.product_barcode"/>
+            </div>
+        </xpath>
+
+    </t>
+
+</templates>
