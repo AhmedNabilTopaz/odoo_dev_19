@@ -19,6 +19,11 @@
                 </button>
             </xpath>
 
+            <xpath expr="//field[@name='qty_available']" position="attributes">
+                <attribute name="readonly">1</attribute>
+                <attribute name="disabled">1</attribute>
+            </xpath>
+
         </field>
     </record>
 
