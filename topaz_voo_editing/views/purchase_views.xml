@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!--    <data>-->
+    <!--<data>-->
     <record id="purchase_order_form_inherit_topaz" model="ir.ui.view">
         <field name="name">purchase_order_form_inherit</field>
         <field name="model">purchase.order</field>
@@ -12,6 +12,23 @@
                        domain="[('code','=','incoming'), '|', ('warehouse_id', '=', False), ('warehouse_id.company_id', '=', company_id)]"
                        options="{'no_create': True}"
                        groups="stock.group_stock_multi_locations"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="purchase_order_form_inherit_topaz_withholding" model="ir.ui.view">
+        <field name="name">purchase.order.form.inherit.topaz.withholding</field>
+        <field name="model">purchase.order</field>
+        <field name="priority">1</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@class='clearfix']" position="before">
+                <group class="oe_subtotal_footer d-flex justify-content-end">
+                    <label for="withholding_tax" string="Withholding Tax"/>
+                    <field name="withholding_tax" widget="monetary" nolabel="1" readonly="1" class="text-end"/>
+                    <label for="discount_amount" string="Discount Amount"/>
+                    <field name="discount_amount" widget="monetary" nolabel="1" readonly="1" class="text-end"/>
+                </group>
             </xpath>
         </field>
     </record>
@@ -47,7 +64,7 @@
         <field name="priority">1</field>
         <field name="inherit_id" ref="product.product_template_only_form_view"/>
         <field name="arch" type="xml">
-            <xpath expr="//field[@name='product_tag_ids']" position="after">
+            <xpath expr="//page[@name='general_information']//field[@name='categ_id']" position="after">
                 <field name="status_topaz"/>
             </xpath>
         </field>
@@ -61,8 +78,37 @@
         <field name="arch" type="xml">
             <xpath expr="//field[@name='uom_id']" position="after">
                 <field name="sale_ok"/>
+                <field name="status_topaz" optional="show"/>
             </xpath>
         </field>
     </record>
-    <!--    </data>-->
+
+    <record id="purchase_order_kpis_tree_inherit_topaz" model="ir.ui.view">
+        <field name="name">purchase.order.kpis.tree.inherit.topaz</field>
+        <field name="model">purchase.order</field>
+        <field name="priority">1</field>
+        <field name="inherit_id" ref="purchase.purchase_order_kpis_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list/field[@name='origin']" position="after">
+                <!-- <field name="date_approve" optional="show"/> -->
+                <!-- <field name="effective_date" optional="show"/> -->
+                <!-- <field name="picking_type_id" optional="show"/> -->
+            </xpath>
+        </field>
+    </record>
+
+    <record id="purchase_order_form_inherit_topaz_analytic" model="ir.ui.view">
+        <field name="name">purchase.order.form.inherit.topaz.analytic</field>
+        <field name="model">purchase.order</field>
+        <field name="priority">1</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='order_line']/list/field[@name='analytic_distribution']" position="attributes">
+                <attribute name="optional">show</attribute>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='analytic_distribution']" position="after">
+                <field name="product_barcode_voo" optional="show"/>
+            </xpath>
+        </field>
+    </record>
 </odoo>

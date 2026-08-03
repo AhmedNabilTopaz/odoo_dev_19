@@ -69,4 +69,25 @@
         </field>
     </record>
     <!--    </data>-->
+
+    <record id="view_picking_form_inherit_hide_buttons" model="ir.ui.view">
+        <field name="name">view.picking.form.inherit.hide.buttons</field>
+        <field name="model">stock.picking</field>
+        <field name="priority">1</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <field name="origin" position="before">
+                <field name="is_fc_group_user" invisible="1"/>
+            </field>
+            <xpath expr="//header/button[@name='button_validate' and contains(@class, 'oe_highlight')]" position="attributes">
+                <attribute name="invisible">is_fc_group_user</attribute>
+            </xpath>
+            <xpath expr="//header/button[@name='button_validate' and contains(@class, 'o_btn_validate')]" position="attributes">
+                <attribute name="invisible">is_fc_group_user</attribute>
+            </xpath>
+            <xpath expr="//header/button[@name='action_confirm']" position="attributes">
+                <attribute name="invisible">is_fc_group_user</attribute>
+            </xpath>
+        </field>
+    </record>
 </odoo>

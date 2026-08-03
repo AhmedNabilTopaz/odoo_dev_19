@@ -41,4 +41,15 @@
             </t>
         </t>
     </template>
+    <!--
+<record id="action_report_purchase_order_xlsx" model="ir.actions.report">
+    <field name="name">Purchase Order Excel</field>
+    <field name="model">purchase.order</field>
+    <field name="report_type">xlsx</field>
+    <field name="report_name">topaz_voo_editing.purchase_order_xlsx</field>
+    <field name="report_file">topaz_voo_editing.purchase_order_xlsx</field>
+    <field name="binding_model_id" ref="purchase.model_purchase_order"/>
+    <field name="binding_type">report</field>
+</record>
+-->
 </odoo>

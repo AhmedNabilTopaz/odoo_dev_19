@@ -38,6 +38,16 @@ class StockPicking(models.Model):
             is_return = rec.name and "RTN" in rec.name.upper()
             rec.show_po_field = bool(is_return and rec.purchase_order_id)
 
+    is_fc_group_user = fields.Boolean(
+        compute='_compute_is_fc_group_user',
+        store=False,
+    )
+
+    def _compute_is_fc_group_user(self):
+        fc_group = self.env['res.groups'].browse(85)
+        for record in self:
+            record.is_fc_group_user = fc_group.exists() and fc_group in self.env.user.group_ids
+
     def button_validate(self):
         res = super().button_validate()
 

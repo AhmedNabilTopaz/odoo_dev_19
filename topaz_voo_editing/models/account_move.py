@@ -14,13 +14,34 @@ class AccountMove(models.Model):
     tax_14 = fields.Float(string="VAT", default=0.0, compute="taxes_compute", store=False, )
     table_rate = fields.Float(string="Table Tax", default=0.0, compute="taxes_compute", store=False, )
     withholding_tax = fields.Float(string="Withholding", default=0.0, compute="taxes_compute", store=False, )
+
     location_id = fields.Many2one(comodel_name="stock.location", string="Source Location",
-        compute="_compute_source_location", readonly=True, store=False, )
+                                  compute="_compute_source_location", readonly=True, store=False, )
     expense_location_id = fields.Many2one(comodel_name="stock.location", string="Expense Location",
-        compute="_compute_source_location", readonly=True, store=False, )
+                                          compute="_compute_source_location", readonly=True, store=False, )
     picking_source_doc = fields.Char(string="Source Document", compute="_compute_source_location", readonly=True,
-        store=False, )
+                                     store=False, )
     notes = fields.Html(string="Note", compute="_compute_source_location", readonly=True, store=False, )
+
+    ref_doc = fields.Reference(
+        selection=[('purchase.order', 'Purchase Order'), ('sale.order', 'Sales Order')],
+        string="Ref Doc",
+        compute="_compute_ref_doc",
+        store=False,
+        readonly=True,
+    )
+
+    @api.depends('move_type', 'line_ids.purchase_line_id', 'line_ids.sale_line_ids')
+    def _compute_ref_doc(self):
+        for move in self:
+            ref_doc = False
+            if move.move_type in ('in_invoice', 'in_refund', 'in_receipt'):
+                po = move.line_ids.purchase_line_id.order_id
+                ref_doc = po[:1] if po else False
+            elif move.move_type in ('out_invoice', 'out_refund', 'out_receipt'):
+                so = move.line_ids.sale_line_ids.order_id
+                ref_doc = so[:1] if so else False
+            move.ref_doc = ref_doc
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -70,27 +91,32 @@ class AccountMove(models.Model):
         """)
 
         journal_entries_channel.message_post(body=Markup(message), message_type='comment',
-            subtype_xmlid='mail.mt_comment', )
+                                             subtype_xmlid='mail.mt_comment', )
 
-    # FIX: stock_move_id only exists when stock_account is installed.
-    # Using empty @api.depends() and checking field existence at runtime avoids
-    # "Dependency field not found" errors when stock_account is not yet loaded.
     @api.depends()
     def _compute_source_location(self):
-        has_stock_move = 'stock_move_id' in self._fields
+        Picking = self.env['stock.picking']
         for move in self:
             move.location_id = False
             move.expense_location_id = False
             move.picking_source_doc = False
             move.notes = False
-            if has_stock_move:
-                stock_move = move.stock_move_id
-                if stock_move:
-                    move.location_id = stock_move.location_id
-                    move.expense_location_id = stock_move.picking_id.expense_location_id
-                    move.picking_source_doc = stock_move.picking_id.origin
-                    move.notes = stock_move.picking_id.note
 
+            picking = False
+            if 'stock_move_ids' in move._fields and move.stock_move_ids:
+                picking = move.stock_move_ids[:1].picking_id
+            elif move.ref:
+                picking_name = move.ref.split(' - ')[0].strip()
+                picking = Picking.search([('name', '=', picking_name)], limit=1)
+
+            if not picking:
+                continue
+
+            move.location_id = picking.move_ids[:1].location_id
+            move.expense_location_id = picking.expense_location_id
+            move.picking_source_doc = picking.origin
+            move.notes = picking.note
+            
     # FIX: @api.onchange is wrong on a compute method — replaced with @api.depends
     @api.depends('show_reset_to_draft_button', 'move_type')
     def calculate_r_button(self):
@@ -98,6 +124,7 @@ class AccountMove(models.Model):
             move.show_r_button = bool(
                 move.show_reset_to_draft_button and move.move_type in ('out_invoice', 'out_refund'))
 
+    @api.depends('invoice_line_ids.tax_ids', 'invoice_line_ids.tax_ids.amount', 'invoice_line_ids.price_subtotal')
     def taxes_compute(self):
         for move in self:
             move.tax_14 = 0.0
@@ -105,14 +132,14 @@ class AccountMove(models.Model):
             move.withholding_tax = 0.0
             for line in move.invoice_line_ids:
                 for tax in line.tax_ids:
-                    if 'T-VAT' in tax.name:
-                        move.table_rate += line.price_subtotal * (tax.amount / 100)
-                    elif 'VAT' in tax.name:
-                        move.tax_14 += line.price_subtotal * (tax.amount / 100)
-                    elif 'Withholding' in tax.name:
-                        move.withholding_tax += line.price_subtotal * (tax.amount / 100)
-                    # FIX: removed print() debug statements — use _logger instead
-                    _logger.debug("Tax: %s, Applied Amount: %.2f", tax.name, line.price_subtotal * (tax.amount / 100), )
+                    tax_name = (tax.name or '').lower()
+                    tax_amount = line.price_subtotal * (tax.amount / 100)
+                    if 't-vat' in tax_name:
+                        move.table_rate += tax_amount
+                    elif 'withholding' in tax_name:
+                        move.withholding_tax += tax_amount
+                    elif 'vat' in tax_name:
+                        move.tax_14 += tax_amount
 
     def _fix_wrong_sales_accounts(self):
         """Fix wrong account assignments and preserve payment reconciliation."""
@@ -139,7 +166,7 @@ class AccountMove(models.Model):
                         counterpart_lines |= partial.credit_move_id
                 if counterpart_lines:
                     reconciliation_data[line.id] = {'counterpart_ids': counterpart_lines.ids,
-                        'account_id': line.account_id.id, }
+                                                    'account_id': line.account_id.id, }
 
         if self.state == 'posted':
             self.button_draft()
@@ -200,12 +227,64 @@ class AccountMove(models.Model):
             return []
         return super().get_extra_print_items()
 
+    def _get_reconciled_payments(self):
+        payments = super()._get_reconciled_payments()
+        return payments.filtered(lambda p: p.state != 'canceled')
+
+    def _get_cancel_wizard_moves(self):
+        if not self.env.user.has_group('account.group_account_user'):
+            return self.env['account.move']
+        return self.filtered(
+            lambda m: m.move_type == 'out_invoice' and m._get_reconciled_payments()
+        )
+
+    def button_cancel(self):
+        if not self.env.context.get('skip_payment_cancel_check'):
+            wizard_moves = self._get_cancel_wizard_moves()
+            immediate_moves = self - wizard_moves
+            if immediate_moves:
+                immediate_moves.with_context(skip_payment_cancel_check=True).button_cancel()
+            if wizard_moves:
+                return {
+                    'type': 'ir.actions.act_window',
+                    'name': _('Cancel Invoice'),
+                    'res_model': 'invoice.cancel.confirm.wizard',
+                    'view_mode': 'form',
+                    'target': 'new',
+                    'context': {
+                        'default_move_ids': wizard_moves.ids,
+                    },
+                }
+            return True
+        return super(AccountMove, self).button_cancel()
+
+
 class AccountMoveLine(models.Model):
     _inherit = "account.move.line"
 
+    tax_14 = fields.Float(string="VAT", compute="_compute_line_taxes", store=False, default=0.0)
+    table_rate = fields.Float(string="Table Tax", compute="_compute_line_taxes", store=False, default=0.0)
+    withholding_tax = fields.Float(string="Withholding", compute="_compute_line_taxes", store=False, default=0.0)
+
     location_id = fields.Many2one(comodel_name="stock.location", string="Source Location",
-        related="move_id.location_id", readonly=True, )
+                                  related="move_id.location_id", readonly=True, )
     expense_location_id = fields.Many2one(comodel_name="stock.location", string="Expense Location",
-        related="move_id.expense_location_id", readonly=True, )
+                                          related="move_id.expense_location_id", readonly=True, )
 
     # def test(self):  #     """Server action to fix account issues on selected journal entry lines."""  #     _logger.info("=== START Fix Account Issues Server Action ===")  #     moves = self.mapped('move_id')  #     fixed_count = 0  #     error_count = 0  #  #     for move in moves:  #         try:  #             move._fix_wrong_sales_accounts()  #             fixed_count += 1  #         except Exception as e:  #             _logger.error("ERROR processing move %s: %s", move.name, str(e))  #             error_count += 1  #  #     _logger.info("=== END: processed %s, errors %s ===", fixed_count, error_count)  #  #     message = (  #         f'Successfully fixed {fixed_count} journal entry(ies).'  #         if error_count == 0  #         else f'Processed {fixed_count} entry(ies), but {error_count} had errors. Check logs.'  #     )  #     return {  #         'type': 'ir.actions.client',  #         'tag': 'display_notification',  #         'params': {  #             'title': 'Account Fix Completed',  #             'message': message,  #             'type': 'success' if error_count == 0 else 'warning',  #             'sticky': False,  #         },  #     }
+
+    @api.onchange('tax_ids', 'price_subtotal')
+    def _compute_line_taxes(self):
+        for line in self:
+            line.tax_14 = 0.0
+            line.table_rate = 0.0
+            line.withholding_tax = 0.0
+            for tax in line.tax_ids:
+                tax_name = (tax.name or '').lower()
+                tax_amount = line.price_subtotal * (tax.amount / 100)
+                if 't-vat' in tax_name:
+                    line.table_rate += tax_amount
+                elif 'withholding' in tax_name:
+                    line.withholding_tax += tax_amount
+                elif 'vat' in tax_name:
+                    line.tax_14 += tax_amount
