@@ -64,7 +64,7 @@
         <field name="priority">1</field>
         <field name="inherit_id" ref="product.product_template_only_form_view"/>
         <field name="arch" type="xml">
-            <xpath expr="//field[@name='product_tag_ids']" position="after">
+            <xpath expr="//page[@name='general_information']//field[@name='categ_id']" position="after">
                 <field name="status_topaz"/>
             </xpath>
         </field>
@@ -78,6 +78,7 @@
         <field name="arch" type="xml">
             <xpath expr="//field[@name='uom_id']" position="after">
                 <field name="sale_ok"/>
+                <field name="status_topaz" optional="show"/>
             </xpath>
         </field>
     </record>

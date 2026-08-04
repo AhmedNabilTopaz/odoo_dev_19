@@ -5,8 +5,11 @@
         <field name="model">stock.move.line</field>
         <field name="inherit_id" ref="stock.stock_move_line_view_search"/>
         <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <field name="vendor_ids" string="Vendor"/>
+            </xpath>
             <xpath expr="//group[@name='groupby']" position="inside">
-                <!-- <filter string="Vendor" name="by_vendor" context="{'group_by': 'vendor_ids'}"/> -->
+                <filter string="Vendor" name="by_vendor" context="{'group_by': 'vendor_ids'}"/>
                 <separator/>
                 <filter string="To Customer" name="filter_to_customer" domain="[('move_id.picking_type_id.code', '=', 'outgoing')]"/>
                 <filter string="Return" name="filter_return" domain="[('move_id.to_refund', '=', True)]"/>

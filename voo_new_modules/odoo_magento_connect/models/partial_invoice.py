@@ -52,6 +52,10 @@ class WkSkeleton(models.TransientModel):
                 invoiceObj = self.env[
                     'account.move'].browse(invoiceId).action_post()
             if invoiceId:
+
+                store_credit_amount = paymentData.get('store_credit_amount', 0.0)
+                if store_credit_amount > 0.0:
+                    self._register_store_credit_payment(store_credit_amount, invoiceId)
                 # Setting Context for Payment Wizard
                 register_wizard = self.env['account.payment.register'].with_context(**{
                     'active_model': 'account.move',
@@ -72,6 +76,23 @@ class WkSkeleton(models.TransientModel):
                 'status_message': statusMessage,
                 'status': status
             }
+        
+    def _register_store_credit_payment(self, store_credit_amount, invoiceId):
+        sc_journal_id = False
+        instance_id = self.env.context.get('instance_id')
+        if store_credit_amount and instance_id:
+            instance = self.env['connector.instance'].browse(instance_id)
+            sc_journal_id = instance.store_credit_journal_id.id if instance.store_credit_journal_id else False
+
+        if store_credit_amount and sc_journal_id:
+            self.env['account.payment.register'].with_context(**{
+                'active_model': 'account.move',
+                'active_ids': [invoiceId]
+            }).create({
+                'journal_id': sc_journal_id,
+                'amount': store_credit_amount,
+            }).action_create_payments()
+
 
     @api.model
     def create_order_partial_invoice(self, orderId, prodData, ecommerceInvoiceId=False):
@@ -124,7 +145,7 @@ class WkSkeleton(models.TransientModel):
                         discount_price.pop(invoice_line.sale_line_ids.name)
                     elif invoice_line.sale_line_ids.is_delivery and invoice_line.price_unit == shipping_price:
                         pass
-                    elif invoice_line.sale_line_ids.is_extra_fee and extra_fee:
+                    elif invoice_line.sale_line_ids.is_extra_fee and invoice_line.price_unit == extra_fee:
                         pass
                     else:
                         invoice_line.with_context(

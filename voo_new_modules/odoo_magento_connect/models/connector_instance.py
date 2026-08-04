@@ -39,6 +39,13 @@ class ConnectorInstance(models.Model):
          ('admin', 'Admin Token')],
         default='admin',
         string='Magento Authentication Method')
+    store_credit_journal_id = fields.Many2one(
+        'account.journal',
+        string='Store Credit Journal',
+        tracking=1,
+        help="Journal used to record store credit payments from Magento."
+             " If set, store credit amounts are registered in this journal"
+             " separately from the main payment method journal.")
 
     def test_magento2_connection(self):
         token = 0

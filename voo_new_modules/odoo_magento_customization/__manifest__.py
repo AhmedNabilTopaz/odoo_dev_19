@@ -13,8 +13,7 @@
     'category': 'Bridge Module',
     'author': 'Webkul Software Pvt. Ltd.',
     'website': 'https://store.webkul.com/Magento-OpenERP-Bridge.html',
-    "license": "Other proprietary",
-    'version': '1.0',
+    "license":  "Other proprietary",
     'description': """
         syncs the Extra Fee when the order is synched from magento to odoo and it contains the extra field .
     """,
@@ -23,7 +22,7 @@
         'odoo_magento_connect'
             ],
     'data': [
-        'views/sale_order.xml'
+        
     ],
     'installable': True,
     'auto_install': False,

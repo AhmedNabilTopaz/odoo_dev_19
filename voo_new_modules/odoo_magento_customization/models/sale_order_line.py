@@ -18,8 +18,6 @@ class SaleOrderLine(models.Model):
 class SaleOrder(models.Model):
     _inherit = 'sale.order'
 
-    magento_payment_method = fields.Char("Magento Payment")
-
     @api.depends('state', 'order_line.invoice_status')
     def _compute_invoice_status(self):
         super()._compute_invoice_status()

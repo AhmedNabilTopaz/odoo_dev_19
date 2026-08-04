@@ -544,7 +544,12 @@ class AllPurchaseProductMovesReportXlsx(models.AbstractModel):
 
         product_data = product_obj.search(domain=[])
         stock_location_data = stock_location_obj.search(
-            domain=[('usage', '=', 'internal')])
+            domain=[
+                ('usage', '=', 'internal'),
+                '|',
+                ('complete_name', 'ilike', 'fc/stock'),
+                ('complete_name', 'ilike', 'DC/DC-WEST-GCC'),
+            ])
 
         left_format = workbook.add_format({
             'align': 'left',
@@ -575,8 +580,8 @@ class AllPurchaseProductMovesReportXlsx(models.AbstractModel):
         stock_columns = 13
         stock_list = {}
         for stock in stock_location_data:
-            sheet.write(0, stock_columns, stock.name + "  Received QTY", left_format)
-            stock_list[stock.name] = stock_columns
+            sheet.write(0, stock_columns, stock.complete_name + "  Received QTY", left_format)
+            stock_list[stock.complete_name] = stock_columns
             stock_columns += 1
 
         # Query optimization: pre-fetch purchase orders and pickings
@@ -594,7 +599,7 @@ class AllPurchaseProductMovesReportXlsx(models.AbstractModel):
                     ('product_id', 'in', product_data.ids)
                 ])
                 for line in move_lines:
-                    loc = line.picking_id.location_dest_id.name
+                    loc = line.picking_id.location_dest_id.complete_name
                     key = (line.product_id.id, loc)
                     purchase_stock_map[key] = purchase_stock_map.get(key, 0.0) + line.qty_done
 
