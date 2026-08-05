@@ -48,6 +48,13 @@
         'views/invoice_cancel_confirm_wizard.xml',
         'data/custom_aged_payable_report.xml',
     ],
+    'assets': {
+            'web.assets_backend': [
+                # Ensure this path perfectly matches the folders inside your module!
+                'topaz_voo_editing/static/src/po_form_controller_patch.js',
+            ],
+        },
+
     'installable': True,
     'auto_install': False,
     'images': ['static/description/Banner.png'],
