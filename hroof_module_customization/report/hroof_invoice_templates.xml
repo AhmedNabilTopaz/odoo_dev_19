@@ -38,7 +38,7 @@
                     .hroof_invoice {
                     font-family: 'Sarmady', sans-serif;
                     color: #333333;
-                    font-size: 12.5px;
+                    font-size: 10.5px;
                     direction: rtl;
                     text-align: right;
                     padding: 6px 10px 10px 10px;
@@ -77,7 +77,7 @@
                     .hroof-company-name {
                     direction: rtl;
                     text-align: right;
-                    font-size: 16.5px;
+                    font-size: 14.5px;
                     color: #555555;
                     margin-top: 4px;
                     font-weight: 500;
@@ -133,7 +133,7 @@
                     }
                     .hroof-invoice-title {
                     font-family: 'Sarmady', sans-serif;
-                    font-size: 58px;
+                    font-size: 56px;
                     font-weight: 900;
                     color: #57C37A;
                     line-height: 1;
@@ -163,7 +163,7 @@
                     }
                     .hroof-info-row-label {
                     display: block;
-                    font-size: 25px;
+                    font-size: 23px;
                     color: #000000;
                     font-weight: 340;
                     margin-bottom: 2px;
@@ -171,7 +171,7 @@
                     .hroof-info-row-value {
                     display: block;
                     font-weight: 290;
-                    font-size: 19px;
+                    font-size: 17px;
                     color: #000000;
                     direction: ltr;
                     unicode-bidi: embed;
@@ -187,7 +187,7 @@
                     margin-bottom: 12px;
                     }
                     .hroof-party-title {
-                    font-size: 50px;
+                    font-size: 48px;
                     font-weight: 450;
                     color: #222222;
                     line-height: 1.2;
@@ -264,13 +264,13 @@
                     .hroof-field-label {
                     font-weight: 300;
                     color: #000000;
-                    font-size: 30px;
+                    font-size: 28px;
                     margin-bottom: 4px;
                     white-space: nowrap;
                     }
                     .hroof-field-value {
                     font-weight: 250;
-                    font-size: 18px;
+                    font-size: 16px;
                     color: #000000;
                     word-break: break-word;
                     }
@@ -301,13 +301,13 @@
                     border-bottom: 2px solid #57C37A !important;
                     padding: 10px 6px;
                     text-align: center;
-                    font-size: 25px;
+                    font-size: 23px;
                     color: #222222;
                     }
 
                     .hroof-table thead th {
                     font-weight: 300;
-                    font-size: 25px;
+                    font-size: 23px;
                     color: #111111;
                     padding: 8px 6px;
                     }
@@ -357,7 +357,7 @@
                     direction: rtl;
                     font-weight: 300;
                     color: #222222;
-                    font-size: 35px;
+                    font-size: 33px;
                     }
                     .hroof-total-amount-cell {
                     width: 40%;
@@ -365,14 +365,14 @@
                     direction: ltr;
                     font-weight: 350;
                     color: #000000;
-                    font-size: 35px;
+                    font-size: 33px;
                     }
                     .hroof-total-final {
                     border-width: 3px;
                     }
                     .hroof-total-final .hroof-total-label-cell,
                     .hroof-total-final .hroof-total-amount-cell {
-                    font-size: 35px;
+                    font-size: 33px;
                     }
                 </style>
 
@@ -682,7 +682,7 @@
                             <span class="hroof-bullet">
                                 <span class="hroof-bullet-inner"/>
                             </span>
-                            <span style="font-size: 35px; font-weight: 400; color: #222;">معلومات التحويل البنكي</span>
+                            <span style="font-size: 33px; font-weight: 400; color: #222;">معلومات التحويل البنكي</span>
                         </div>
                         <table class="hroof-fields-row">
                             <tr>
