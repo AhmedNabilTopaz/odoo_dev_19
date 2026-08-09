@@ -71,23 +71,58 @@
     <!--    </data>-->
 
     <record id="view_picking_form_inherit_hide_buttons" model="ir.ui.view">
-        <field name="name">view.picking.form.inherit.hide.buttons</field>
-        <field name="model">stock.picking</field>
-        <field name="priority">1</field>
-        <field name="inherit_id" ref="stock.view_picking_form"/>
-        <field name="arch" type="xml">
-            <field name="origin" position="before">
-                <field name="is_fc_group_user" invisible="1"/>
-            </field>
-            <xpath expr="//header/button[@name='button_validate' and contains(@class, 'oe_highlight')]" position="attributes">
-                <attribute name="invisible">is_fc_group_user</attribute>
-            </xpath>
-            <xpath expr="//header/button[@name='button_validate' and contains(@class, 'o_btn_validate')]" position="attributes">
-                <attribute name="invisible">is_fc_group_user</attribute>
-            </xpath>
-            <xpath expr="//header/button[@name='action_confirm']" position="attributes">
-                <attribute name="invisible">is_fc_group_user</attribute>
-            </xpath>
+    <field name="name">view.picking.form.inherit.hide.buttons</field>
+    <field name="model">stock.picking</field>
+    <field name="priority">1</field>
+    <field name="inherit_id" ref="stock.view_picking_form"/>
+    <field name="arch" type="xml">
+        <field name="origin" position="before">
+            <field name="is_fc_group_user" invisible="1"/>
         </field>
-    </record>
+
+        <!-- Hides if the user is in FC group, OR if the transfer is already processed/done -->
+        <xpath expr="//header/button[@name='button_validate' and contains(@class, 'oe_highlight')]" position="attributes">
+            <attribute name="invisible">is_fc_group_user or state != 'assigned'</attribute>
+        </xpath>
+
+        <!-- Hides if the user is in FC group, OR if the transfer is no longer in draft -->
+        <xpath expr="//header/button[@name='action_confirm']" position="attributes">
+            <attribute name="invisible">is_fc_group_user or state != 'draft'</attribute>
+        </xpath>
+    </field>
+</record>
+
+<!--    <record id="view_picking_form_inherit_hide_buttons" model="ir.ui.view">-->
+<!--        <field name="name">stock.picking.form.hide.buttons</field>-->
+<!--        <field name="model">stock.picking</field>-->
+<!--        <field name="inherit_id" ref="stock.view_picking_form"/>-->
+<!--        <field name="arch" type="xml">-->
+
+<!--            &lt;!&ndash; 1. Add our compute field silently to the view &ndash;&gt;-->
+<!--            <xpath expr="//field[@name='state']" position="after">-->
+<!--                <field name="hide_operation_buttons" invisible="1"/>-->
+<!--            </xpath>-->
+
+<!--            &lt;!&ndash; 2. Hide 'Mark as Todo' (action_confirm) &ndash;&gt;-->
+<!--            &lt;!&ndash; Odoo's default condition is usually: state != 'draft' &ndash;&gt;-->
+<!--            <xpath expr="//button[@name='action_confirm']" position="attributes">-->
+<!--                <attribute name="invisible">hide_operation_buttons or state != 'draft'</attribute>-->
+<!--            </xpath>-->
+
+<!--            &lt;!&ndash; 3. Hide 'Validate' (button_validate) &ndash;&gt;-->
+<!--            &lt;!&ndash; Note: Odoo 19.0 usually has two 'button_validate' buttons in the header for different states &ndash;&gt;-->
+
+<!--            &lt;!&ndash; Hide the first Validate button (usually for draft/waiting states) &ndash;&gt;-->
+<!--            <xpath expr="//button[@name='button_validate'][1]" position="attributes">-->
+<!--                <attribute name="invisible">hide_operation_buttons or state in ('draft', 'confirmed', 'done', 'cancel')</attribute>-->
+<!--            </xpath>-->
+
+<!--            &lt;!&ndash; Hide the second Validate button (usually for the 'assigned' / Ready state) &ndash;&gt;-->
+<!--            <xpath expr="//button[@name='button_validate'][2]" position="attributes">-->
+<!--                <attribute name="invisible">hide_operation_buttons or state not in ('assigned')</attribute>-->
+<!--            </xpath>-->
+
+<!--        </field>-->
+<!--    </record>-->
+
 </odoo>

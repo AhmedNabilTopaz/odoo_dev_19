@@ -53,7 +53,6 @@
                 # Ensure this path perfectly matches the folders inside your module!
                 'topaz_voo_editing/static/src/po_form_controller_patch.js',
                 'topaz_voo_editing/static/src/list_controller_patch.js',
-
             ],
         },
 

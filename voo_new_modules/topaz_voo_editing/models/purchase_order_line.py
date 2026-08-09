@@ -10,16 +10,3 @@ class PurchaseOrderLine(models.Model):
         store=True,
         readonly=True,
     )
-
-    def write(self, vals):
-        if 'price_unit' in vals:
-            for line in self:
-                old_price = line.price_unit
-                new_price = vals['price_unit']
-                if old_price != new_price:
-                    line.order_id.message_post(
-                        body=(
-                            f"{old_price} → {new_price} (unit price)"
-                        )
-                    )
-        return super().write(vals)
