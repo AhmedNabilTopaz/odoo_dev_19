@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_bol_cost_suggestion_wizard_form" model="ir.ui.view">
+        <field name="name">bol.cost.suggestion.wizard.form</field>
+        <field name="model">bol.cost.suggestion.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Capture Remaining Balance">
+                <sheet>
+                    <field name="has_currency_warning" invisible="1"/>
+
+                    <div class="alert alert-warning" role="alert"
+                         invisible="not has_currency_warning">
+                        ⚠️ GL entries contain multiple currencies. Totals shown
+                        in company currency. Please review carefully.
+                    </div>
+
+                    <group>
+                        <group string="Source">
+                            <field name="landed_cost_line_id"
+                                   readonly="1"/>
+                            <field name="bol_value"/>
+                            <field name="account_id"/>
+                            <field name="current_cost"/>
+                        </group>
+                        <group string="Computed Totals">
+                            <field name="total_debit"/>
+                            <field name="total_credit"/>
+                            <field name="net_balance"
+                                   widget="monetary"
+                                   class="o_field_highlight"/>
+                        </group>
+                    </group>
+
+                    <field name="line_ids">
+                        <list decoration-danger="balance &lt; 0">
+                            <field name="date"/>
+                            <field name="move_name"/>
+                            <field name="partner_name"/>
+                            <field name="label"/>
+                            <field name="debit"/>
+                            <field name="credit"/>
+                            <field name="balance"/>
+                            <field name="currency_id" optional="hide"/>
+                        </list>
+                    </field>
+                </sheet>
+
+                <footer>
+                    <button name="action_refresh"
+                            string="🔄 Compute Remaining Balance"
+                            type="object"
+                            class="btn-secondary"/>
+                    <button name="action_apply"
+                            string="✅ Apply Net Balance to Cost"
+                            type="object"
+                            class="btn-primary"
+                            confirm="This will overwrite the current cost on this line. Are you sure?"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

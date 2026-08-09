@@ -11,19 +11,19 @@ class StockPicking(models.Model):
     x_studio_customer = fields.Many2one('res.partner', string='Customer')
 
     def button_validate(self):
-        if self.picking_type_id.code == 'incoming':  # Only apply to receipts
-            for move in self.move_ids_without_package:
-                if move.purchase_line_id:  # Check if it's related to a Purchase Order
-                    purchase_order = move.purchase_line_id.order_id
-                    # Check if the related bill is created and validated
-                    bills = self.env['account.move'].search([
-                        ('purchase_id', '=', purchase_order.id),
-                        ('move_type', '=', 'in_invoice'),
-                        ('state', '=', 'posted')
-                    ])
-                    if not bills:
-                        raise UserError(
-                            _('You cannot validate this transfer because the bill for the related Purchase Order is not created and validated.'))
+        # Bill-validation constraint disabled: allow validating a transfer even
+        # if the related Purchase Order's vendor bill has not been created/validated.
+        # if self.picking_type_id.code == 'incoming':  # Only apply to receipts
+        #     for move in self.move_ids:
+        #         if move.purchase_line_id:  # Check if it's related to a Purchase Order
+        #             purchase_order = move.purchase_line_id.order_id
+        #             # Check if the related bill is created and validated
+        #             bills = purchase_order.invoice_ids.filtered(
+        #                 lambda inv: inv.move_type == 'in_invoice' and inv.state == 'posted'
+        #             )
+        #             if not bills:
+        #                 raise UserError(
+        #                     _('You cannot validate this transfer because the bill for the related Purchase Order is not created and validated.'))
 
         return super(StockPicking, self).button_validate()
     # @api.model

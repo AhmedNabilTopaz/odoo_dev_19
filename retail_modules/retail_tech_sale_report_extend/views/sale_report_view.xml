@@ -5,12 +5,10 @@
         <field name="inherit_id" ref="sale.sale_report_view_tree"/>
         <field name="arch" type="xml">
             <xpath expr="//list" position="inside">
-                <field name="categ_id"/>
-                <field name="product_uom_qty"/>
-                <field name="qty_delivered"/>
-                <field name="qty_invoiced"/>
-                <field name="pricelist_id"/>
-                <field name="invoice_status"/>
+                <field name="categ_id" optional="show"/>
+                <field name="qty_delivered" optional="show"/>
+                <field name="qty_invoiced" optional="show"/>
+                <field name="invoice_status" optional="show"/>
             </xpath>
         </field>
     </record>

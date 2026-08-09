@@ -103,10 +103,10 @@
                                         </td>
                                         <td style="font-weight: normal;">
                                             <t t-if="doc.state == 'done'">
-                                                <t t-esc="line.quantity_done"/>
+                                                <t t-esc="line.quantity"/>
                                             </t>
                                             <t t-else="">
-                                                <t t-esc="line.reserved_availability"/>
+                                                <t t-esc="line.quantity"/>
                                             </t>
                                         </td>
                                         <td style="font-weight: normal;">
@@ -117,7 +117,7 @@
                                             <img t-att-src="'/report/barcode/Code128/%s' % line.product_id.barcode" height="50" width="150"/>
 
                                             <!-- Table to display lot/serial numbers and their quantities -->
-                                            <t t-if="line.product_id.tracking != 'none' and line.move_line_nosuggest_ids">
+                                            <t t-if="line.product_id.tracking != 'none' and line.move_line_ids">
                                                 <table class="table table-borderless">
                                                     <thead>
                                                         <tr style="border-bottom: 2px solid black;">
@@ -126,7 +126,7 @@
                                                         </tr>
                                                     </thead>
                                                     <tbody>
-                                                        <t t-foreach="line.move_line_nosuggest_ids" t-as="move_line">
+                                                        <t t-foreach="line.move_line_ids" t-as="move_line">
                                                             <tr style="border-bottom: 2px solid black;">
                                                                 <td>
                                                                     <t t-esc="move_line.lot_id.name or ''"/>
@@ -137,12 +137,12 @@
                                                                         1.0
                                                                     </t>
                                                                     <t t-else="">
-                                                                        <t t-if="doc.state == 'done'">
-                                                                            <t t-esc="move_line.qty_done"/>
-                                                                        </t>
-                                                                        <t t-else="">
-                                                                            <t t-esc="move_line.reserved_qty"/>
-                                                                        </t>
+                                                                    <t t-if="doc.state == 'done'">
+                                                                        <t t-esc="move_line.quantity"/>
+                                                                    </t>
+                                                                    <t t-else="">
+                                                                        <t t-esc="move_line.quantity"/>
+                                                                    </t>
                                                                     </t>
                                                                 </td>
                                                             </tr>

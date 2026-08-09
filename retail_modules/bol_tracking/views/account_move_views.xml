@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+<!--    <record id="account_move_form_bol" model="ir.ui.view">-->
+<!--        <field name="name">account.move.form.bol</field>-->
+<!--        <field name="model">account.move</field>-->
+<!--        <field name="inherit_id" ref="account.view_move_form"/>-->
+<!--        <field name="arch" type="xml">-->
+<!--            <xpath expr="//field[@name='ref']" position="after">-->
+<!--                <field name="landed_cost_id" string="Landed Cost" readonly="1"-->
+<!--                    attrs="{'invisible': [('landed_cost_id', '=', False)]}"/>-->
+<!--            </xpath>-->
+<!--        </field>-->
+<!--    </record>-->
+
+    <record id="account_move_line_tree_bol" model="ir.ui.view">
+        <field name="name">account.move.line.tree.bol</field>
+        <field name="model">account.move.line</field>
+        <field name="inherit_id" ref="account.view_move_line_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='move_name']" position="after">
+                <field name="bill_of_lading" string="Bill of Lading" optional="show" readonly="1"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="account_move_line_search_bol" model="ir.ui.view">
+        <field name="name">account.move.line.search.bol</field>
+        <field name="model">account.move.line</field>
+        <field name="inherit_id" ref="account.view_account_move_line_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search/field[last()]" position="after">
+                <field name="bill_of_lading" string="Bill of Lading"
+                    filter_domain="[('bill_of_lading', 'ilike', self)]"/>
+            </xpath>
+            <xpath expr="//search/filter[last()]" position="after">
+                <separator/>
+                <filter name="filter_has_bol" string="Has Bill of Lading"
+                    domain="[('bill_of_lading', '!=', False)]"/>
+                <separator/>
+                <filter name="groupby_bol" string="Bill of Lading"
+                    context="{'group_by': 'bill_of_lading'}"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

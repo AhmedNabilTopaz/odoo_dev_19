@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="stock_picking_revalidate_form_view" model="ir.ui.view">
+        <field name="name">stock.picking.revalidate.form</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+
+            <!-- Re-validate button — only shown on done transfers, only for stock managers -->
+            <xpath expr="//header/button[@name='action_cancel']" position="after">
+                <button
+                    name="action_revalidate"
+                    string="Re-validate"
+                    type="object"
+                    class="btn-warning"
+                    invisible="state != 'done'"
+                    groups="stock.group_stock_manager"
+                    confirm="This will update all journal entries and valuation layers to use the current Effective Date. Continue?"
+                    icon="fa-refresh"
+                />
+            </xpath>
+
+            <!-- Make date_done editable so user can set it before AND after validation -->
+            <xpath expr="//field[@name='date_done']" position="attributes">
+                <attribute name="readonly">False</attribute>
+                <attribute name="help">
+                    Set this before validating to use a custom accounting date.
+                    After validation, change it and click Re-validate to update all entries.
+                </attribute>
+            </xpath>
+
+        </field>
+    </record>
+
+</odoo>

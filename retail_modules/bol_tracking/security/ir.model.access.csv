@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_bol_gl_handler,access.bol.gl.handler,model_account_general_ledger_bol_handler,base.group_user,1,0,0,0
+access_bol_wizard,bol.cost.suggestion.wizard,model_bol_cost_suggestion_wizard,base.group_user,1,1,1,1
+access_bol_wizard_line,bol.cost.suggestion.wizard.line,model_bol_cost_suggestion_wizard_line,base.group_user,1,1,1,1

@@ -2,7 +2,8 @@
     'name': 'Sale Report Extra Fields',
     'author': 'Topaz',
     'category': 'Sales',
-    'depends': ['sale','base'],
+    'version': '19.0.1',
+    'depends': ['sale', 'base'],
     'data': [
         'views/sale_report_view.xml',
     ],

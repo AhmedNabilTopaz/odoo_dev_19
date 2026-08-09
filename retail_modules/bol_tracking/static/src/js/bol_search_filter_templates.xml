@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+
+    <!--
+        Patch the AccountReportFilters template.
+
+        We inject:
+          1. A "Bill of Lading" toggle button in the existing filters row.
+          2. A collapsible input panel that appears below the filters row
+             when the button is active.
+
+        The ``t-if="hasBolSearch"`` guard means this renders only for reports
+        that have ``filter_bol_search = True`` on their account.report record.
+    -->
+    <t t-inherit="account_reports.AccountReportFilters" t-inherit-mode="extension">
+
+        <!--
+            1. Inject the BOL button into the filters row.
+               We place it after the last existing filter button by targeting
+               the closing of the filters-container div.
+        -->
+        <xpath expr="//div[hasclass('o_account_reports_filter_buttons')]" position="inside">
+            <t t-if="hasBolSearch">
+                <button
+                    t-on-click="onBolButtonClick"
+                    t-attf-class="btn btn-sm {{ bolIsActive ? 'btn-primary' : 'btn-secondary' }} o_account_reports_filter_btn_bol ms-1"
+                    title="Filter by Bill of Lading"
+                >
+                    <i class="fa fa-barcode me-1"/>
+                    Bill of Lading
+                    <t t-if="bolIsActive">
+                        <!-- Show the active search term as a small badge -->
+                        <span class="badge bg-light text-dark ms-1 small">
+                            <t t-esc="props.options.bol_search"/>
+                        </span>
+                    </t>
+                </button>
+            </t>
+        </xpath>
+
+        <!--
+            2. Inject the collapsible input panel.
+               We place it after the entire filters row so it appears as a
+               second row below — same visual pattern as Odoo's analytic filter.
+        -->
+        <xpath expr="//div[hasclass('o_account_reports_filter_buttons')]" position="after">
+            <t t-if="hasBolSearch and bolState.inputVisible">
+                <div class="o_account_reports_bol_search_panel d-flex align-items-center gap-2 mt-1 p-2 border rounded bg-light">
+                    <i class="fa fa-barcode text-muted"/>
+                    <input
+                        type="text"
+                        class="form-control form-control-sm o_account_reports_bol_input"
+                        placeholder="Search Bill of Lading…"
+                        t-att-value="bolState.inputValue"
+                        t-on-input="onBolInput"
+                        t-on-keydown="onBolKeydown"
+                        style="max-width: 300px;"
+                    />
+                    <t t-if="bolIsActive">
+                        <span class="text-muted small">
+                            Filtering:
+                            <strong t-esc="props.options.bol_search"/>
+                        </span>
+                    </t>
+                    <button
+                        class="btn btn-sm btn-link text-muted p-0"
+                        title="Clear BOL filter"
+                        t-on-click="onBolClear"
+                    >
+                        <i class="fa fa-times"/>
+                    </button>
+                </div>
+            </t>
+        </xpath>
+
+    </t>
+
+</templates>

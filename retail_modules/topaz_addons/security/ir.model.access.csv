@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_amr_customer_user,UserCustomers,model_amr_customer,group_user,1,0,0,0
+access_amr_customer_manager,ManagerCustomers,model_amr_customer,group_manager,1,1,1,1
+access_amr_child_customer_user,User Child Customers,model_amr_customer_child,group_user,1,0,0,0
+access_amr_child_customer_manager,Manager Child Customers,model_amr_customer_child,group_manager,1,1,1,1

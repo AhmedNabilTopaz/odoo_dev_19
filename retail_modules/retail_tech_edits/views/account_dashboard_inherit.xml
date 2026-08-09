@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="account_journal_dashboard_kanban_ledger_balance" model="ir.ui.view">
+        <field name="name">account.journal.dashboard.kanban.ledger.balance</field>
+        <field name="model">account.journal</field>
+        <field name="inherit_id" ref="account.account_journal_dashboard_kanban_view"/>
+        <field name="arch" type="xml">
+
+            <!-- Add field to fetch -->
+            <xpath expr="//field[@name='kanban_dashboard']" position="after">
+                <field name="kanban_dashboard_ledger"/>
+            </xpath>
+
+            <!-- Inject in Bank/Cash card after Running Balance row -->
+            <xpath expr="//div[@id='dashboard_bank_cash_right']" position="inside">
+                <t t-set="ledger" t-value="JSON.parse(record.kanban_dashboard_ledger.raw_value)"/>
+                <div class="row">
+                    <div class="col overflow-hidden text-start">
+                        <span>Ledger Balance</span>
+                    </div>
+                    <div class="col-auto text-end">
+                        <span class="o_kanban_monetary">
+                            <t t-esc="ledger.ledger_balance_formatted"/>
+                        </span>
+                    </div>
+                </div>
+            </xpath>
+
+        </field>
+    </record>
+</odoo>
