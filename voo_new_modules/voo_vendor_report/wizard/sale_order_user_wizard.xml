@@ -8,8 +8,8 @@
                 <group>
                     <group>
                         <field name="product_filter" widget="radio"/>
-                        <field name="date_from" invisible="product_filter not in ('sale', 'purchase', 'return', 'expiry', 'scrap')"/>
-                        <field name="date_to" invisible="product_filter not in ('sale', 'purchase', 'return', 'expiry', 'scrap')"/>
+                        <field name="date_from" invisible="product_filter not in ('sale', 'purchase', 'return', 'expiry', 'scrap','TV')"/>
+                        <field name="date_to" invisible="product_filter not in ('sale', 'purchase', 'return', 'expiry', 'scrap','TV')"/>
                     </group>
                 </group>
                 <footer>

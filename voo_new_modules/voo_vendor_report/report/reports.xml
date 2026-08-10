@@ -75,4 +75,18 @@
         <field name="attachment_use">False</field>
     </record>
 
+    <record id="print_tv_transit_report_xlsx" model="ir.actions.report">
+    <field name="name">TV Transient Report</field>
+
+    <!-- Changed model to match your wizard -->
+    <field name="model">inv.current.report.wizard</field>
+
+    <field name="report_type">xlsx</field>
+
+    <!-- MATCHED THESE EXACTLY TO YOUR PYTHON FILES -->
+    <field name="report_name">tv_transit_report_xlsx</field>
+    <field name="report_file">tv_transit_report_xlsx</field>
+
+    <field name="attachment_use">False</field>
+</record>
 </odoo>
