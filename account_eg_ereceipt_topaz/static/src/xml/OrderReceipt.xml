@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="OrderEReceiptInherit" t-inherit="point_of_sale.OrderReceipt" t-inherit-mode="extension" owl="1">
+        <xpath expr="//div[hasclass('before-footer')]" position="before">
+
+            <div style="border-top: 2px dashed;margin-top:15px;" t-if="receipt.ereceipt_qr_code" class="text-center">
+                <img id="ereceipt_qr_code"  t-att-src="'/pos/qr_code/' + receipt.name"  style="width:230px;height:230px;display:block;margin:auto;margin-top:20px;"/>
+            </div>
+
+        </xpath>
+    </t>
+
+</templates>

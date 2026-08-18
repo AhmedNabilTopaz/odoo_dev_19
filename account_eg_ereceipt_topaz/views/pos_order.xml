@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        
+        <record id="view_pos_order_form_inherit" model="ir.ui.view">
+            <field name="name">pos.order.form.inherit</field>
+            <field name="model">pos.order</field>
+            <field name="inherit_id" ref="point_of_sale.view_pos_pos_form"/>
+            <field name="arch" type="xml">
+                
+                <xpath expr="//header" position="inside">
+                    <button name="send_single_receipt" string="Send Receipt Etax" type="object"
+                        attrs="{'invisible':[('state','=','draft')]}"/>
+                    <button name="action_get_json" string="Get Receipt Json" type="object"
+                        attrs="{'invisible':[('state','=','draft')]}"/>
+                </xpath>
+                <xpath expr="//notebook" position="inside">
+                    <page name="erceipt" string="Ereceipt">
+                        <group>
+                            <field name="ereceipt_uuid" />
+                            <field name="submission_uuid" />
+                            <field name="long_uuid" />
+                            <field name="ereceipt_status" />
+                            <field name="erceipt_url" widget="url"/>
+                        </group>
+                        <field name="erceipt_log_ids" readonly="1">
+                            <tree>
+                                <field name="create_date" />
+                                <field name="description" />
+                            </tree>
+                        </field>
+                    </page>
+                </xpath>
+                
+            </field>
+        </record>
+    
+    </data>
+</odoo>

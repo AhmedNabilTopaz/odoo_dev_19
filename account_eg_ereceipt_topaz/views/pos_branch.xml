@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        
+        <record id="view_pos_branch_form_inherit" model="ir.ui.view">
+            <field name="name">pos.branch.form.inherit</field>
+            <field name="model">pos.branch</field>
+            <field name="inherit_id" ref="pos_branches.view_pos_branch_form"/>
+            <field name="arch" type="xml">
+                
+                <xpath expr="//field[@name='name']" position="after">
+                     <field name="street" />
+                     <field name="zip" />
+                     <field name="city" />
+                     <field name="state_id" />
+                     <field name="country_id" />
+                     <field name="building_number" />
+                     <field name="region_city" />
+                     <field name="floor" />
+                     <field name="room" />
+                     <field name="landmark" />
+                     <field name="additional_information" />
+                     <field name="activity_code" />
+                     <field name="branch_code" />
+                </xpath>
+                
+            </field>
+        </record>
+    
+    </data>
+</odoo>

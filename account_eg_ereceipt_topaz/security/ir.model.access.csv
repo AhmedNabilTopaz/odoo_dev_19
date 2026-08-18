@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_account_move_erceipt_log,access.account.move.erceipt.log,model_account_move_erceipt_log,,1,1,1,1
+access_pos_order_receipt_json_wizard,pos_order_receipt_json_wizard,model_pos_order_receipt_json_wizard,,1,1,1,1
+access_custom_location_line,custom.location.line,model_custom_location_line,base.group_user,1,1,1,1
