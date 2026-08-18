@@ -971,3 +971,115 @@ class ScrapReportXlsx(models.AbstractModel):
                     sheet.write(row, col_idx, qty)
 
             row += 1
+
+
+class TvScrapReportXlsx(models.AbstractModel):
+    """Scrap Report filtered for TV Transit Locations"""
+    _name = 'report.tv_transit_report_xlsx'
+    _inherit = 'report.report_xlsx.abstract'
+
+    def generate_xlsx_report(self, workbook, data, objects):
+        stock_location_obj = self.env['stock.location']
+        stock_scrap_obj = self.env['stock.scrap']
+        product_obj = self.env['product.product']
+
+        date_from = fields.Datetime.from_string(data['form']['date_from'])
+        date_to = fields.Datetime.from_string(data['form']['date_to'])
+        date_to = date_to + timedelta(hours=23, minutes=59, seconds=59)
+
+        product_data = product_obj.search([])
+
+        # --- TV TRANSIT LOCATION FILTER ---
+        stock_location_data = stock_location_obj.search([
+            ('name', 'ilike', 'tv-'),
+            ('name', 'not ilike', 'old')
+            # ('usage', '=', 'transit')
+        ])
+
+        left_format = workbook.add_format({
+            'align': 'left',
+            'valign': 'vcenter',
+            'bold': 1,
+            'border': 2,
+            'bg_color': 'gray',
+        })
+
+        sheet = workbook.add_worksheet('sheet' + '/' + str(1))
+        sheet.set_column('A:A', 25)
+        sheet.set_column('B:M', 20)
+
+        sheet.write("A1", "Category", left_format)
+        sheet.write("B1", "Vendor Name", left_format)
+        sheet.write("C1", "Barcode", left_format)
+        sheet.write("D1", "Product Name", left_format)
+        sheet.write("E1", "Internal Reference", left_format)
+        sheet.write("F1", "Status", left_format)
+        sheet.write("G1", "UOM", left_format)
+        sheet.write("H1", "Cost price", left_format)
+        sheet.write("I1", "VAT", left_format)
+        sheet.write("J1", "Selling price", left_format)
+
+        stock_columns = 10
+        stock_list = {}
+        for stock in stock_location_data:
+            sheet.write(0, stock_columns, stock.name + "  Transient Qty", left_format)
+            stock_list[stock.name] = stock_columns
+            stock_columns += 1
+
+        scrap_map = {}
+        if product_data and stock_location_data:
+            scraps = stock_scrap_obj.search([
+                ('product_id', 'in', product_data.ids),
+                # Using location_id (source) because items are usually scrapped FROM transit, not TO it.
+                ('location_id', 'in', stock_location_data.ids),
+                ('date_done', '>=', date_from),
+                ('date_done', '<=', date_to),
+                ('state', '=', 'done'),
+            ])
+            for s in scraps:
+                # Group by the source location name
+                key = (s.product_id.id, s.location_id.name)
+                scrap_map[key] = scrap_map.get(key, 0.0) + s.scrap_qty
+
+        row = 1
+        for product in product_data:
+            sheet.write(row, 0, product.categ_id.name or '')
+            sheet.write(row, 1, ", ".join(
+                s.partner_id.name or '' for s in product.seller_ids))
+            sheet.write(row, 2, product.barcode or '')
+            sheet.write(row, 3, product.name or '')
+            sheet.write(row, 4, product.default_code or '')
+
+            if 'status_topaz' in product._fields:
+                sheet.write(row, 5, product.status_topaz or '')
+            else:
+                sheet.write(row, 5, '')
+
+            sheet.write(row, 6, product.uom_id.display_name or '')
+            sheet.write(row, 7, product.product_tmpl_id.standard_price or 0.0)
+
+            tax_name = ""
+            for tax in product.taxes_id:
+                if tax_name:
+                    tax_name = tax_name + "," + tax.display_name
+                else:
+                    tax_name = tax.display_name
+            sheet.write(row, 8, tax_name)
+            sheet.write(row, 9, product.lst_price or 0.0)
+
+            for stock_name, col_idx in stock_list.items():
+                qty = scrap_map.get((product.id, stock_name), 0.0)
+                if qty:
+                    sheet.write(row, col_idx, qty)
+
+            row += 1
+
+
+
+
+
+
+
+
+
+

@@ -20,6 +20,7 @@ class INVCurrentReportWizard(models.TransientModel):
             ('return', 'Return Report'),
             ('expiry', 'Expiry Report'),
             ('scrap', 'Scrap Report'),
+            ('TV','Transient Report'),
         ],
         required=True,
         default='inv'
@@ -63,7 +64,9 @@ class INVCurrentReportWizard(models.TransientModel):
             report = self.env['ir.actions.report']._get_report_from_name('expiry_report_xlsx')
         elif self.product_filter == 'scrap':
             report = self.env['ir.actions.report']._get_report_from_name('scrap_report_xlsx')
-
+        elif self.product_filter == 'TV':
+            # Make sure this exact string matches the report_name in your XML action
+            report = self.env['ir.actions.report']._get_report_from_name('tv_transit_report_xlsx')
         return {
             'data': data,
             'type': 'ir.actions.report',
