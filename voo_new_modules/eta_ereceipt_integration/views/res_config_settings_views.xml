@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_company_form_inherit_eta" model="ir.ui.view">
+        <field name="name">res.company.form.inherit.eta</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="base.view_company_form"/>
+        <field name="arch" type="xml">
+
+            <!-- Targets the "General Information" tab and places our tab right after it -->
+            <xpath expr="//page[@name='general_info']" position="after">
+                <page string="ETA e-Receipt Integration" name="eta_ereceipt_settings">
+                    <group>
+                        <group string="Address &amp; Tax Info">
+                            <field name="activity_code" required="1"/>
+                            <field name="region_city" required="1"/>
+                            <field name="building_number" required="1"/>
+                            <field name="floor"/>
+                            <field name="room"/>
+                            <field name="landmark"/>
+                            <field name="additional_information"/>
+                        </group>
+                        <group string="API Credentials">
+                            <field name="is_etax_production" widget="boolean_toggle"/>
+                            <field name="document_type_version"/>
+                            <field name="client_id"/>
+                            <field name="client_password" password="True"/>
+                            <button name="get_access_token" type="object" string="Test Connection &amp; Get Token" class="btn-secondary"/>
+                        </group>
+                    </group>
+                    <group string="API URLs">
+                        <field name="testing_token_access_url" invisible="is_etax_production"/>
+                        <field name="testing_api_url" invisible="is_etax_production"/>
+                        <field name="production_token_access_url" invisible="not is_etax_production"/>
+                        <field name="production_api_url" invisible="not is_etax_production"/>
+                    </group>
+                </page>
+            </xpath>
+
+        </field>
+    </record>
+</odoo>
