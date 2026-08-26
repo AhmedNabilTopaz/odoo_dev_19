@@ -11,3 +11,10 @@ class ResConfigSettings(models.TransientModel):
         related='pos_config_id.vending_machine_id',
         readonly=False,
     )
+    pos_analytic_account_id = fields.Many2one(
+        comodel_name='account.analytic.account',
+        string='Analytic Account',
+        related='pos_config_id.analytic_account_id',
+        readonly=False,
+        help='Default analytic account for invoice lines created from this POS.',
+    )

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="topaz_voo_editing.stock_barcode_main_override" t-inherit="stock_barcode.MainComponent" t-inherit-mode="extension">
+        <xpath expr="//button[hasclass('o_title')]" position="replace">
+            <div class="o_title p-0">
+                <div t-esc="env.model.name"/>
+                <div t-if="env.model.record.partner_id" class="o_barcode_partner text-muted">
+                    <i class="fa fa-user-circle-o me-1"/>
+                    <t t-esc="env.model.record.partner_id.display_name"/>
+                </div>
+            </div>
+        </xpath>
+    </t>
+
+</templates>

@@ -10,6 +10,11 @@ class InvoiceCancelConfirmWizard(models.TransientModel):
         string='Invoices to Cancel',
         required=True,
     )
+    is_reset_to_draft = fields.Boolean(
+        string='Reset to Draft Mode',
+        default=False,
+        help="Whether this wizard is triggered by Reset to Draft instead of Cancel.",
+    )
     shared_payment_warning = fields.Text(
         string='Warning',
         compute='_compute_shared_payment_warning',
@@ -46,3 +51,15 @@ class InvoiceCancelConfirmWizard(models.TransientModel):
     def action_cancel_invoice_only(self):
         self.ensure_one()
         self.move_ids.with_context(skip_payment_cancel_check=True).button_cancel()
+
+    def action_reset_to_draft_and_cancel_payment(self):
+        self.ensure_one()
+        moves = self.move_ids
+        payments = moves._get_reconciled_payments()
+        if payments:
+            payments.action_cancel()
+        moves.with_context(skip_payment_cancel_check=True).button_draft()
+
+    def action_reset_to_draft_only(self):
+        self.ensure_one()
+        self.move_ids.with_context(skip_payment_cancel_check=True).button_draft()

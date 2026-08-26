@@ -8,8 +8,10 @@
                 <p>This invoice has a registered payment linked to it. Do you want to cancel the payment as well?</p>
                 <field name="shared_payment_warning" invisible="not shared_payment_warning" class="text-warning"/>
                 <footer>
-                    <button name="action_cancel_invoice_and_payment" string="Yes, Cancel Both" type="object" class="btn-primary"/>
-                    <button name="action_cancel_invoice_only" string="No, Invoice Only" type="object" class="btn-secondary"/>
+                    <button name="action_cancel_invoice_and_payment" string="Yes, Cancel Both" type="object" class="btn-primary" invisible="is_reset_to_draft"/>
+                    <button name="action_cancel_invoice_only" string="No, Invoice Only" type="object" class="btn-secondary" invisible="is_reset_to_draft"/>
+                    <button name="action_reset_to_draft_and_cancel_payment" string="Yes, Cancel Both" type="object" class="btn-primary" invisible="not is_reset_to_draft"/>
+                    <button name="action_reset_to_draft_only" string="No, Invoice Only" type="object" class="btn-secondary" invisible="not is_reset_to_draft"/>
                     <button string="Back" special="cancel" class="btn-default"/>
                 </footer>
             </form>

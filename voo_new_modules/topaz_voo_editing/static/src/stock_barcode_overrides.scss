@@ -1,0 +1,7 @@
+.o_barcode_client_action .o_barcode_lines::-webkit-scrollbar {
+    display: block;
+}
+.o_barcode_client_action .o_barcode_lines {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(128, 128, 128, 0.6) transparent;
+}

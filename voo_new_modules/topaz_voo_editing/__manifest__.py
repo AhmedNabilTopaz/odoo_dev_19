@@ -21,12 +21,15 @@
         'account',
         'stock',
         'stock_account',
+        'stock_barcode',
         'purchase',
         'mail',
         'auth_api_key',
         'account_accountant',
         'report_xlsx',
         'account_reports',
+        'point_of_sale',
+        'analytic',
     ],
     'data': [
         'security/groups.xml',
@@ -36,7 +39,7 @@
         'report/purchase_reports.xml',
         'report/report_delivery_slip.xml',
         'views/purchase_views.xml',
-        # 'views/res.config.settings_view.xml',
+        'views/res.config.settings_view.xml',
         'views/account_move_views.xml',
         'views/product_template.xml',
         'views/stock_picking.xml',
@@ -52,6 +55,8 @@
             'web.assets_backend': [
                 # Ensure this path perfectly matches the folders inside your module!
                 'topaz_voo_editing/static/src/po_form_controller_patch.js',
+                'topaz_voo_editing/static/src/stock_barcode_overrides.scss',
+                'topaz_voo_editing/static/src/stock_barcode_overrides.xml',
                 'topaz_voo_editing/static/src/list_controller_patch.js',
             ],
         },

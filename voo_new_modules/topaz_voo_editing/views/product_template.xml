@@ -27,6 +27,22 @@
         </field>
     </record>
 
+    <record id="product_template_kanban_inherit_topaz" model="ir.ui.view">
+        <field name="name">product.template.kanban.inherit.topaz</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_kanban_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//t[@t-name='card']//span[field[@name='list_price']]" position="after">
+                <div class="mt-1">
+                    <field name="status_topaz"
+                           widget="badge"
+                           decoration-success="status_topaz == 'enabled'"
+                           decoration-danger="status_topaz == 'disabled'"/>
+                </div>
+            </xpath>
+        </field>
+    </record>
+
     <record id="view_target_page_readonly" model="ir.ui.view">
         <field name="name">target.model.tree.readonly</field>
         <field name="model">stock.quant</field> <!-- e.g., stock.quant -->

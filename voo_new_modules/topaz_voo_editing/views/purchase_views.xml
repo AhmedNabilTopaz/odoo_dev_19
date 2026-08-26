@@ -109,6 +109,15 @@
             <xpath expr="//field[@name='order_line']/list/field[@name='analytic_distribution']" position="after">
                 <field name="product_barcode_voo" optional="show"/>
             </xpath>
+            <xpath expr="//field[@name='order_line']" position="attributes">
+                <attribute name="widget"></attribute>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='sequence']" position="replace"/>
+            <xpath expr="//field[@name='order_line']/list/field[@name='name']" position="attributes">
+                <attribute name="widget"></attribute>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/control/create[@name='add_section_control']" position="replace"/>
+            <xpath expr="//field[@name='order_line']/list/control/create[@name='add_note_control']" position="replace"/>
         </field>
     </record>
 </odoo>

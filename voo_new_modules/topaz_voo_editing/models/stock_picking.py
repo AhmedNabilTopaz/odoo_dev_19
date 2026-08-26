@@ -74,12 +74,3 @@ class StockPicking(models.Model):
     def select_all_todelete(self):
         for line in self.move_ids_without_package:
             line.to_delete = True
-
-    # @api.depends_context('uid')
-    # def _compute_hide_operation_buttons(self):
-    #     for record in self:
-    #         # BEST PRACTICE: Use the External XML ID of the group
-    #         # record.hide_operation_buttons = self.env.user.has_group('your_module.your_group_xml_id')
-    #
-    #         # IF YOU ABSOLUTELY MUST USE ID 85:
-    #         record.hide_operation_buttons = 85 in self.env.user.groups_id.ids

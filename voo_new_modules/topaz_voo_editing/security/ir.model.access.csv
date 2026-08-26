@@ -1,2 +1,6 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
-access_invoice_cancel_confirm_wizard,invoice.cancel.confirm.wizard,model_invoice_cancel_confirm_wizard,account.group_account_user,1,1,1,1
+access_invoice_cancel_confirm_wizard,invoice.cancel.confirm.wizard,model_invoice_cancel_confirm_wizard,topaz_voo_editing.invoice_cancel_confirmation_group,1,1,1,1
+access_account_move_reset_to_draft,account.move,model_account_move,topaz_voo_editing.bill_reset_to_draft_group,1,1,0,0
+access_account_move_line_reset_to_draft,account.move.line,model_account_move_line,topaz_voo_editing.bill_reset_to_draft_group,1,1,0,0
+access_account_move_cancel_confirmation,account.move,model_account_move,topaz_voo_editing.invoice_cancel_confirmation_group,1,1,0,0
+access_account_move_line_cancel_confirmation,account.move.line,model_account_move_line,topaz_voo_editing.invoice_cancel_confirmation_group,1,1,0,0

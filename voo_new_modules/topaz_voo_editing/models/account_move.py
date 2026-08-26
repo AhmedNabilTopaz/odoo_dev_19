@@ -10,10 +10,15 @@ _logger = logging.getLogger(__name__)
 class AccountMove(models.Model):
     _inherit = "account.move"
 
-    show_r_button = fields.Boolean(default=False, compute='calculate_r_button', store=False, )
     tax_14 = fields.Float(string="VAT", default=0.0, compute="taxes_compute", store=False, )
     table_rate = fields.Float(string="Table Tax", default=0.0, compute="taxes_compute", store=False, )
     withholding_tax = fields.Float(string="Withholding", default=0.0, compute="taxes_compute", store=False, )
+    discount_amount = fields.Float(
+        string="Discount Amount",
+        compute='_compute_discount_amount',
+        store=False,
+        default=0.0,
+    )
 
     location_id = fields.Many2one(comodel_name="stock.location", string="Source Location",
                                   compute="_compute_source_location", readonly=True, store=False, )
@@ -117,19 +122,13 @@ class AccountMove(models.Model):
             move.picking_source_doc = picking.origin
             move.notes = picking.note
             
-    # FIX: @api.onchange is wrong on a compute method — replaced with @api.depends
-    @api.depends('show_reset_to_draft_button', 'move_type')
-    def calculate_r_button(self):
-        for move in self:
-            move.show_r_button = bool(
-                move.show_reset_to_draft_button and move.move_type in ('out_invoice', 'out_refund'))
-
     @api.depends('invoice_line_ids.tax_ids', 'invoice_line_ids.tax_ids.amount', 'invoice_line_ids.price_subtotal')
     def taxes_compute(self):
         for move in self:
             move.tax_14 = 0.0
             move.table_rate = 0.0
             move.withholding_tax = 0.0
+            withholding_total = 0.0
             for line in move.invoice_line_ids:
                 for tax in line.tax_ids:
                     tax_name = (tax.name or '').lower()
@@ -137,9 +136,22 @@ class AccountMove(models.Model):
                     if 't-vat' in tax_name:
                         move.table_rate += tax_amount
                     elif 'withholding' in tax_name:
-                        move.withholding_tax += tax_amount
+                        withholding_total += tax_amount
                     elif 'vat' in tax_name:
                         move.tax_14 += tax_amount
+            move.withholding_tax = -withholding_total
+
+    @api.depends(
+        'invoice_line_ids.price_unit',
+        'invoice_line_ids.quantity',
+        'invoice_line_ids.discount',
+    )
+    def _compute_discount_amount(self):
+        for move in self:
+            total = 0.0
+            for line in move.invoice_line_ids:
+                total += line.price_unit * line.quantity * line.discount / 100
+            move.discount_amount = -total
 
     def _fix_wrong_sales_accounts(self):
         """Fix wrong account assignments and preserve payment reconciliation."""
@@ -169,7 +181,7 @@ class AccountMove(models.Model):
                                                     'account_id': line.account_id.id, }
 
         if self.state == 'posted':
-            self.button_draft()
+            self.with_context(skip_payment_cancel_check=True).button_draft()
 
         lines_to_fix = []
         for line in self.line_ids:
@@ -231,8 +243,14 @@ class AccountMove(models.Model):
         payments = super()._get_reconciled_payments()
         return payments.filtered(lambda p: p.state != 'canceled')
 
+    def _is_user_able_to_review(self):
+        if (self.env.user.has_group('topaz_voo_editing.bill_reset_to_draft_group')
+                or self.env.user.has_group('topaz_voo_editing.invoice_cancel_confirmation_group')):
+            return True
+        return super()._is_user_able_to_review()
+
     def _get_cancel_wizard_moves(self):
-        if not self.env.user.has_group('account.group_account_user'):
+        if not self.env.user.has_group('topaz_voo_editing.invoice_cancel_confirmation_group'):
             return self.env['account.move']
         return self.filtered(
             lambda m: m.move_type == 'out_invoice' and m._get_reconciled_payments()
@@ -258,6 +276,30 @@ class AccountMove(models.Model):
             return True
         return super(AccountMove, self).button_cancel()
 
+    def button_draft(self):
+        if (
+            not self.env.context.get('skip_payment_cancel_check')
+            and self.env.user.has_group('topaz_voo_editing.invoice_cancel_confirmation_group')
+        ):
+            wizard_moves = self.filtered(lambda m: m.state == 'posted' and m._get_reconciled_payments())
+            immediate_moves = self - wizard_moves
+            if immediate_moves:
+                immediate_moves.with_context(skip_payment_cancel_check=True).button_draft()
+            if wizard_moves:
+                return {
+                    'type': 'ir.actions.act_window',
+                    'name': _('Reset to Draft'),
+                    'res_model': 'invoice.cancel.confirm.wizard',
+                    'view_mode': 'form',
+                    'target': 'new',
+                    'context': {
+                        'default_move_ids': wizard_moves.ids,
+                        'default_is_reset_to_draft': True,
+                    },
+                }
+            return True
+        return super(AccountMove, self).button_draft()
+
 
 class AccountMoveLine(models.Model):
     _inherit = "account.move.line"
@@ -279,12 +321,14 @@ class AccountMoveLine(models.Model):
             line.tax_14 = 0.0
             line.table_rate = 0.0
             line.withholding_tax = 0.0
+            withholding_total = 0.0
             for tax in line.tax_ids:
                 tax_name = (tax.name or '').lower()
                 tax_amount = line.price_subtotal * (tax.amount / 100)
                 if 't-vat' in tax_name:
                     line.table_rate += tax_amount
                 elif 'withholding' in tax_name:
-                    line.withholding_tax += tax_amount
+                    withholding_total += tax_amount
                 elif 'vat' in tax_name:
                     line.tax_14 += tax_amount
+            line.withholding_tax = -withholding_total
