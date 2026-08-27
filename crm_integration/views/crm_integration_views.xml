@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Inherit the standard Partner form view -->
+    <record id="view_partner_form_inherit_crm_api" model="ir.ui.view">
+        <field name="name">res.partner.form.inherit.crm.api</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+
+            <!-- We will place our custom field right after the 'category_id' (Tags) field -->
+            <xpath expr="//page[@name='sales_purchases']//group[@name='misc']" position="inside">
+                <field name="created_via_api"/>
+                <field name="crm_customer_code"/>
+            </xpath>
+
+        </field>
+    </record>
+</odoo>

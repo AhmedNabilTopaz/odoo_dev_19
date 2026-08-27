@@ -1,0 +1,9 @@
+POST http://localhost:8019/api/v1/create_customer
+Content-Type: application/json
+
+{
+    "name": "Omar Tariq",
+    "phone": "+20 100 123 4567",
+    "email": "omar.tariq@example.com",
+    "address": "45 Cairo Tech Park"
+}
