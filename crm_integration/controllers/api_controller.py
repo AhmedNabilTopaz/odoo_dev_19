@@ -66,7 +66,6 @@ class CrmIntegrationAPI(http.Controller):
             username = payload.get('username', '').strip()
             password = payload.get('password', '').strip()
 
-            # We removed the force_login backdoor - this API is now fully secure.
             if not username or not password:
                 return self._json_response({'status': 'error', 'message': 'Missing username or password'}, 400)
 
@@ -88,8 +87,6 @@ class CrmIntegrationAPI(http.Controller):
                 # ==========================================
                 # ENTERPRISE SECURITY: RAW SQL HASH VERIFICATION
                 # ==========================================
-
-                # 1. Bypass the ORM blindfold with raw SQL to get the true database hash
                 cr.execute("SELECT password FROM res_users WHERE id = %s", [user.id])
                 result = cr.fetchone()
                 db_password_hash = result[0] if result else None
@@ -97,11 +94,9 @@ class CrmIntegrationAPI(http.Controller):
                 if not db_password_hash:
                     return self._json_response({'status': 'error', 'message': 'User account has no password set'}, 401)
 
-                # 2. Use Odoo's core passlib engine to mathematically compare the hashes
                 password_correct = False
                 try:
                     crypt_ctx = user._crypt_context()
-                    # verify_and_update hashes "12345678" and compares it to the database string
                     valid, _ = crypt_ctx.verify_and_update(password, db_password_hash)
                     if valid:
                         password_correct = True
@@ -111,13 +106,12 @@ class CrmIntegrationAPI(http.Controller):
                         {'status': 'error', 'message': 'Encryption engine crashed', 'trace': traceback.format_exc()},
                         500)
 
-                # 3. Block access immediately if the math does not match
                 if not password_correct:
                     return self._json_response(
                         {'status': 'error', 'message': 'Invalid credentials - Incorrect password'}, 401)
 
                 # ==========================================
-                # SUCCESS: Generate and Save Token
+                # SUCCESS: Generate Token
                 # ==========================================
                 token = str(uuid.uuid4())
                 expiration_time = fields.Datetime.now() + timedelta(days=30)
@@ -150,7 +144,6 @@ class CrmIntegrationAPI(http.Controller):
             db = self._get_db_name(payload)
             registry = Registry(db)
 
-            # Using stateless cursor to completely bypass the Odoo web framework
             with registry.cursor() as cr:
                 env = api.Environment(cr, 1, {})
 
@@ -207,7 +200,6 @@ class CrmIntegrationAPI(http.Controller):
             db = self._get_db_name(payload)
             registry = Registry(db)
 
-            # Using stateless cursor to completely bypass the Odoo web framework
             with registry.cursor() as cr:
                 env = api.Environment(cr, 1, {})
 
@@ -254,8 +246,11 @@ class CrmIntegrationAPI(http.Controller):
 
                 product = env['product.product'].search([('name', '=ilike', product_name)], limit=1)
                 if not product:
-                    product = env['product.product'].create(
-                        {'name': product_name, 'list_price': price, 'type': 'consu'})
+                    product = env['product.product'].create({
+                        'name': product_name,
+                        'list_price': price,
+                        'type': 'service'
+                    })
 
                 invoice = env['account.move'].create({
                     'move_type': 'out_invoice',
