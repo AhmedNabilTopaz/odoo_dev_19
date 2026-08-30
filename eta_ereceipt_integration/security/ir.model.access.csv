@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_custom_location_line,custom.location.line,model_custom_location_line,base.group_user,1,1,1,1
+access_account_move_ereceipt_log,account.move.ereceipt.log,model_account_move_ereceipt_log,base.group_user,1,1,1,1

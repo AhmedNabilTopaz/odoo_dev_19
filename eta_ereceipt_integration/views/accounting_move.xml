@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_move_form_inherit_eta_receipt" model="ir.ui.view">
+        <field name="name">account.move.form.inherit.eta.receipt</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+
+            <!-- 1. The Button -->
+            <!-- In your code, the standard send button is: <button name="action_invoice_sent" ... class="oe_highlight"/> -->
+            <!-- We will inject your ETA Send button immediately after it -->
+            <xpath expr="//button[@name='action_invoice_sent'][hasclass('oe_highlight')]" position="after">
+                <button name="send_eta_erecipt" type="object" string="Send ETA e-Receipt" class="oe_highlight"
+                        invisible="ereceipt_status == 'successful' or move_type not in ('out_invoice', 'out_refund')"/>
+            </xpath>
+
+            <!-- 2. The UUID Tab -->
+            <!-- In your code, the Other Info tab is: <page id="other_tab" ...> -->
+            <!-- We will place the ETA tab right after it so it fits perfectly in the UI -->
+            <xpath expr="//page[@id='other_tab']" position="after">
+                <page string="ETA e-Receipt" name="eta_receipt" invisible="move_type not in ('out_invoice', 'out_refund')">
+                    <group>
+                        <group string="Status">
+                            <field name="ereceipt_status" widget="badge"
+                                   decoration-success="ereceipt_status == 'successful'"
+                                   decoration-danger="ereceipt_status == 'failed'"
+                                   decoration-warning="ereceipt_status == 'pending'"/>
+                            <field name="invoice_location_id"/>
+                            <field name="location_code"/>
+                        </group>
+                        <group string="Identifiers">
+                            <field name="ereceipt_uuid"/>
+                            <field name="long_uuid"/>
+                            <field name="submission_uuid"/>
+                            <field name="previous_ereceipt_uuid"/>
+                        </group>
+                    </group>
+
+                    <field name="erceipt_log_ids">
+                        <list>
+                            <field name="create_date"/>
+                            <field name="description"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+
+        </field>
+    </record>
+</odoo>

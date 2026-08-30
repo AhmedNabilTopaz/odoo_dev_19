@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_inherit_eta" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.eta</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="account.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+
+            <!-- This perfectly targets the block we found in your source code -->
+            <xpath expr="//block[@id='invoicing_settings']" position="after">
+
+                <!-- Our Custom Block -->
+                <block title="ETA e-Receipt Integration" id="eta_ereceipt_settings">
+                    <setting string="Location &amp; Endpoint Mapping" help="Map your Odoo warehouses to ETA Branch Codes and Software Device Serials">
+
+                        <div class="content-group mt16">
+                            <field name="eta_location_line_ids">
+                                <list editable="bottom">
+                                    <field name="location_id"/>
+                                    <field name="branch_code"/>
+                                    <field name="location_code"/>
+                                    <field name="is_default"/>
+                                    <field name="notes" optional="hide"/>
+                                </list>
+                            </field>
+                        </div>
+
+                    </setting>
+                </block>
+
+            </xpath>
+
+        </field>
+    </record>
+</odoo>
