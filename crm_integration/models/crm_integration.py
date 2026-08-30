@@ -16,3 +16,19 @@ class ResPartner(models.Model):
         readonly=1,
         help="Custom identification code provided by the API."
     )
+
+
+class ResUsers(models.Model):
+    _inherit = 'res.users'
+
+    api_token = fields.Char(
+        string="API Token",
+        readonly=True,
+        help="Secure token for API access."
+    )
+
+    api_token_expiration = fields.Datetime(
+        string="Token Expiration Date",
+        readonly=True
+    )
+
