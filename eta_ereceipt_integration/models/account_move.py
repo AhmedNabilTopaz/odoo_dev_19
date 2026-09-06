@@ -329,3 +329,17 @@ class InvoiceReceiptLog(models.Model):
 
     order_id = fields.Many2one('account.move', ondelete='cascade')
     description = fields.Text(string="Error Details")
+
+
+class AccountEdiFormat(models.Model):
+    _inherit = 'account.edi.format'
+
+    def _get_move_applicability(self, move):
+        if self.code != 'eg_eta':
+            return super()._get_move_applicability(move)
+        # <-- this decides IF the eg_eta format applies to this move at all
+
+    def _check_move_configuration(self, move):
+        if self.code != 'eg_eta':
+            return super()._check_move_configuration(move)
+        # <-- this decides WHAT fields it demands (address, barcode, etc.)

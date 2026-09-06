@@ -1,13 +1,13 @@
 {
     'name': 'ETA e-Receipt Integration (Backend)',
-    'version': '19.0.1.0.0',
+    'version': '18.0.1.0.0',
     'category': 'Accounting',
     'summary': 'Submit B2C e-Receipts directly from Invoices to the Egyptian Tax Authority',
     'description': """
         This module allows the submission of electronic receipts directly from the backend 
         Odoo invoicing system to the ETA, acting as a software issuing endpoint.
     """,
-    'depends': ['base', 'account', 'stock'],
+    'depends': ['base', 'account', 'stock','account_edi','l10n_eg_edi_eta'],
     'data': [
         'security/ir.model.access.csv',
         # 'views/res_company_views.xml',
