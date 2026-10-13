@@ -1,7 +1,7 @@
 import base64
 # from base64 import b64encode
 
-from odoo import models, fields, api
+from odoo import _, models, fields, api
 from odoo.exceptions import UserError
 
 

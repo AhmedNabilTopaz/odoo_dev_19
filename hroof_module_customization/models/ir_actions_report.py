@@ -8,6 +8,9 @@ from odoo import models, api
 _logger = logging.getLogger(__name__)
 
 _REPORT_NAME = 'hroof_module_customization.hroof_tax_invoice_document'
+_STATEMENT_REPORT_NAME = 'hroof_module_customization.hroof_statement_document'
+_PO_REPORT_NAME = 'hroof_module_customization.hroof_po_document'
+_WATERMARK_REPORTS = (_REPORT_NAME, _STATEMENT_REPORT_NAME, _PO_REPORT_NAME)
 
 
 class IrActionsReport(models.Model):
@@ -15,7 +18,12 @@ class IrActionsReport(models.Model):
 
     def _render_qweb_html(self, report_ref, docids, data=None):
         report = self._get_report(report_ref)
-        if report.report_name == _REPORT_NAME:
+        if report.report_name == _PO_REPORT_NAME:
+            # The Hroof P.O report is an English / LTR document: force the
+            # rendering language so amounts, dates and numbers use Latin digits
+            # and the same layout on every user's locale.
+            self = self.with_context(lang='en_US')
+        if report.report_name in _WATERMARK_REPORTS:
             if not data:
                 data = {}
 
@@ -36,7 +44,7 @@ class IrActionsReport(models.Model):
 
     def _render_qweb_pdf(self, report_ref, res_ids=None, data=None):
         result = super()._render_qweb_pdf(report_ref, res_ids=res_ids, data=data)
-        if self._get_report(report_ref).report_name == _REPORT_NAME and result[1] == 'pdf':
+        if self._get_report(report_ref).report_name in _WATERMARK_REPORTS and result[1] == 'pdf':
             return (self._add_watermark_to_pdf(result[0]), 'pdf')
         return result
 

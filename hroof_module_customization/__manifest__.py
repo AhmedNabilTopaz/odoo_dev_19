@@ -11,16 +11,23 @@ Leaves the default Odoo invoice report untouched.
     'depends': [
         'account',
         'l10n_sa',
+        'purchase',
     ],
     'data': [
+        'security/ir.model.access.csv',
         'views/account_move.xml',
+        'views/res_partner_views.xml',
+        'wizard/hroof_statement_wizard_views.xml',
         'report/report_paperformat.xml',
         'report/hroof_invoice_report.xml',
         'report/hroof_invoice_templates.xml',
+        'report/hroof_statement_report.xml',
+        'report/hroof_statement_templates.xml',
+        'report/hroof_po_report.xml',
+        'report/hroof_po_templates.xml',
     ],
     'assets': {
         'web.report_assets_common': [
-            'hroof_module_customization/static/src/css/hroof_cairo_font.css',
             'hroof_module_customization/static/src/img/background.png',
         ],
     },
