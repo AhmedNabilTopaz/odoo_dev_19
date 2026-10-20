@@ -3,7 +3,9 @@
     <template id="hroof_statement_document">
         <t t-call="web.report_layout">
             <t t-foreach="docs" t-as="o">
-                <t t-set="o" t-value="o.with_context(lang='en_US')"/>
+                <t t-set="hroof_lang" t-value="env.context.get('lang') or env.user.lang or 'en_US'"/>
+                <t t-set="hroof_is_ar" t-value="hroof_lang.startswith('ar')"/>
+                <t t-set="o" t-value="o.with_context(lang=hroof_lang)"/>
                 <style>
 @font-face {
             font-family: 'Plus Jakarta Sans';
@@ -63,7 +65,7 @@
                     }
 
                     .hroof_invoice {
-                    font-family: 'Sarmady', sans-serif;
+                    font-family: 'Sarmady', 'Cairo', sans-serif;
                     color: #333333;
                     font-size: 10.5px;
                     direction: rtl;
@@ -82,7 +84,7 @@
                     .hroof_invoice th,
                     .hroof_invoice tr,
                     .hroof_invoice p {
-                    font-family: 'Sarmady', sans-serif !important;
+                    font-family: 'Sarmady', 'Cairo', sans-serif !important;
                     }
                     .hroof_invoice table {
                     width: 100%;
@@ -107,7 +109,7 @@
                     font-size: 14.5px;
                     color: #555555;
                     margin-top: 4px;
-                    font-weight: 250;
+                    font-weight: 400;
                     }
                     .hroof-header-right {
                     width: 46%;
@@ -135,7 +137,7 @@
                     }
                     .hroof-qr-box {
                     display: block;
-                    border: 2px solid #57C37A;
+                    border: 1px solid #57C37A;
                     border-radius: 10px 1px 10px 1px;
                     padding: 2px;
                     line-height: 0;
@@ -151,7 +153,7 @@
                     }
                     .hroof-title-badge {
                     display: block;
-                    border: 2px solid #57C37A;
+                    border: 1px solid #57C37A;
                     border-radius: 10px 1px 10px 1px;
                     text-align: center;
                     padding: 8px 12px;
@@ -159,7 +161,7 @@
                     margin-left: 0;
                     }
                     .hroof-invoice-title {
-                    font-family: 'Sarmady', sans-serif;
+                    font-family: 'Sarmady', 'Cairo', sans-serif;
                     font-size: 56px;
                     font-weight: 700;
                     color: #57C37A;
@@ -167,7 +169,7 @@
                     letter-spacing: -1px;
                     }
                     .hroof-info-box {
-                    border: 2px solid #57C37A;
+                    border: 1px solid #57C37A;
                     border-radius: 10px 1px 10px 1px;
                     margin-top: 6px;
                     }
@@ -192,12 +194,12 @@
                     display: block;
                     font-size: 23px;
                     color: #000000;
-                    font-weight: 340;
+                    font-weight: 400;
                     margin-bottom: 2px;
                     }
                     .hroof-info-row-value {
                     display: block;
-                    font-weight: 290;
+                    font-weight: 400;
                     font-size: 17px;
                     color: #000000;
                     direction: ltr;
@@ -253,16 +255,11 @@
                     border-spacing: 8px 0;
                     }
                     .hroof-party-wide {
-                    width: 78%;
+                    width: 100%;
                     vertical-align: top;
                     }
-                    .hroof-party-narrow {
-                    width: 22%;
-                    vertical-align: top;
-                    }
-                    .hroof-info-card,
-                    .hroof-cr-card {
-                    border: 2px solid #57C37A;
+                    .hroof-info-card {
+                    border: 1px solid #57C37A;
                     border-radius: 10px 1px 10px 1px;
                     padding: 6px;
                     direction: rtl;
@@ -285,18 +282,15 @@
                     border-right: 1px solid #000000;
                     border-left: 0;
                     }
-                    .hroof-cr-card table.hroof-fields-row {
-                    margin-top: 35px;
-                    }
                     .hroof-field-label {
-                    font-weight: 300;
+                    font-weight: 400;
                     color: #000000;
                     font-size: 28px;
                     margin-bottom: 2px;
                     white-space: nowrap;
                     }
                     .hroof-field-value {
-                    font-weight: 250;
+                    font-weight: 400;
                     font-size: 16px;
                     color: #000000;
                     word-break: break-word;
@@ -308,7 +302,7 @@
                     /* ============ PART D: PRODUCT TABLE ============ */
                     .hroof-table-wrap {
                     margin-bottom: 4px;
-                    border: 2px solid #57C37A !important;
+                    border: 1px solid #57C37A !important;
                     border-radius: 10px 1px 10px 1px !important;
                     overflow: hidden;
                     background: #fff;
@@ -324,8 +318,8 @@
                     .hroof-table th,
                     .hroof-table td {
                     border: 0 !important;
-                    border-left: 2px solid #57C37A !important;
-                    border-bottom: 2px solid #57C37A !important;
+                    border-left: 1px solid #57C37A !important;
+                    border-bottom: 1px solid #57C37A !important;
                     padding: 10px 6px;
                     text-align: center;
                     font-size: 23px;
@@ -333,7 +327,7 @@
                     }
 
                     .hroof-table thead th {
-                    font-weight: 300;
+                    font-weight: 400;
                     font-size: 23px;
                     color: #111111;
                     padding: 8px 6px;
@@ -341,7 +335,7 @@
 
                     .hroof-td-product {
                     text-align: center;
-                    font-weight: 250;
+                    font-weight: 400;
                     }
 
                     .hroof-td-number {
@@ -368,7 +362,7 @@
                     page-break-inside: avoid;
                     }
                     .hroof-total-box {
-                    border: 2px solid #57C37A;
+                    border: 1px solid #57C37A;
                     border-radius: 10px 1px 10px 1px;
                     padding: 6px 14px;
                     margin-bottom: 6px;
@@ -382,7 +376,7 @@
                     width: 60%;
                     text-align: right;
                     direction: rtl;
-                    font-weight: 300;
+                    font-weight: 400;
                     color: #222222;
                     font-size: 33px;
                     }
@@ -390,12 +384,12 @@
                     width: 40%;
                     text-align: left;
                     direction: ltr;
-                    font-weight: 350;
+                    font-weight: 400;
                     color: #000000;
                     font-size: 33px;
                     }
                     .hroof-total-final {
-                    border-width: 3px;
+                    border-width: 1px;
                     }
                     .hroof-total-final .hroof-total-label-cell,
                     .hroof-total-final .hroof-total-amount-cell {
@@ -404,61 +398,61 @@
                 
 
 /* ============ HROOF STATEMENT OVERRIDES (English / LTR) ============ */
-.hroof_invoice.hroof-statement { direction: ltr !important; text-align: left !important; }
-.hroof-statement .hroof-top-row,
-.hroof-statement .hroof-party-row,
-.hroof-statement .hroof-fields-row,
-.hroof-statement .hroof-info-row-table,
-.hroof-statement .hroof-info-card,
-.hroof-statement .hroof-cr-card,
-.hroof-statement .hroof-total-box,
-.hroof-statement .hroof-info-box { direction: ltr !important; }
-.hroof-statement .hroof-field-label,
-.hroof-statement .hroof-field-value,
-.hroof-statement .hroof-info-row-label,
-.hroof-statement .hroof-info-row-value,
-.hroof-statement .hroof-party-title { text-align: left !important; }
-.hroof-statement .hroof-field-divider { border-right: 0 !important; border-left: 1px solid #000000 !important; }
+.hroof_invoice.hroof-statement.hroof-ltr { direction: ltr !important; text-align: left !important; }
+.hroof-statement.hroof-ltr .hroof-top-row,
+.hroof-statement.hroof-ltr .hroof-party-row,
+.hroof-statement.hroof-ltr .hroof-fields-row,
+.hroof-statement.hroof-ltr .hroof-info-row-table,
+.hroof-statement.hroof-ltr .hroof-info-card,
+.hroof-statement.hroof-ltr .hroof-total-box,
+.hroof-statement.hroof-ltr .hroof-info-box { direction: ltr !important; }
+.hroof-statement.hroof-ltr .hroof-field-label,
+.hroof-statement.hroof-ltr .hroof-field-value,
+.hroof-statement.hroof-ltr .hroof-info-row-label,
+.hroof-statement.hroof-ltr .hroof-info-row-value,
+.hroof-statement.hroof-ltr .hroof-party-title { text-align: left !important; }
+.hroof-statement.hroof-ltr .hroof-field-divider { border-right: 0 !important; border-left: 1px solid #000000 !important; }
 /* Font sizes matched to the HROOF invoice (title capped to 42px so it fits one line) */
 .hroof-statement .hroof-invoice-title { font-size: 42px !important; letter-spacing: 0 !important; white-space: nowrap !important; }
 /* Labels: bold black. Values: regular, only slightly smaller than labels. */
-.hroof-statement .hroof-field-label { white-space: normal !important; font-size: 26px !important; font-weight: 350 !important; }
-.hroof-statement .hroof-info-row-label { font-size: 24px !important; font-weight: 500 !important; color: #000000 !important; }
+.hroof-statement .hroof-field-label { white-space: normal !important; font-size: 26px !important; font-weight: 400 !important; }
+.hroof-statement .hroof-info-row-label { font-size: 24px !important; font-weight: 400 !important; color: #000000 !important; }
 .hroof-statement .hroof-info-row-value { font-size: 20px !important; font-weight: 400 !important; white-space: nowrap !important; }
-.hroof-statement .hroof-table thead th { font-size: 26px !important; font-weight: 350 !important; }
-.hroof-statement .hroof-total-label-cell { text-align: left !important; direction: ltr !important; }
-.hroof-statement .hroof-total-amount-cell { text-align: right !important; direction: ltr !important; font-weight: 500 !important; }
+.hroof-statement .hroof-table thead th { font-size: 26px !important; font-weight: 400 !important; }
+.hroof-statement .hroof-total-amount-cell { font-weight: 400 !important; }
+.hroof-statement.hroof-ltr .hroof-total-label-cell { text-align: left !important; direction: ltr !important; }
+.hroof-statement.hroof-ltr .hroof-total-amount-cell { text-align: right !important; direction: ltr !important; }
 /* Header layout: band (thin top rule + thick bottom rule); logo left, title + info boxes right */
 .hroof-statement .hroof-header-band { padding-top: 8px; }
 .hroof-statement table.hroof-hdr-tbl { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .hroof-statement .hroof-hdr-logo,
 .hroof-statement .hroof-hdr-gap,
 .hroof-statement .hroof-hdr-info { padding: 0 !important; border: 0 !important; }
-.hroof-statement .hroof-hdr-logo { width: 26%; vertical-align: middle; text-align: left; }
+.hroof-statement .hroof-hdr-logo { width: 26%; vertical-align: middle; }
+.hroof-statement.hroof-ltr .hroof-hdr-logo { text-align: left; }
 .hroof-statement .hroof-hdr-gap { width: 19%; vertical-align: top; }
 .hroof-statement .hroof-hdr-info { width: 55%; vertical-align: top; }
 .hroof-statement .hroof-hdr-logo-img { width: 100%; height: auto; display: block; }
 .hroof-statement .hroof-info-box { margin-top: 6px !important; }
 .hroof-statement .hroof-info-row-table { table-layout: fixed; }
 .hroof-statement .hroof-info-row-table td { padding: 6px 6px !important; }
-.hroof-statement .hroof-header-sep { border-top: 3px solid #000000; margin: 8px 0 12px 0; }
-.hroof-stmt-section-title { font-size: 40px; font-weight: 400; color: #222222; border-bottom: 2px solid #57C37A; padding-bottom: 3px; margin-bottom: 5px; }
+.hroof-statement .hroof-header-sep { border-top: 1px solid #000000; margin: 8px 0 12px 0; }
+.hroof-stmt-section-title { font-size: 40px; font-weight: 400; color: #222222; border-bottom: 1px solid #57C37A; padding-bottom: 3px; margin-bottom: 5px; }
 /* Opening-balance row reads as normal text ("Opening balance" and the Balance value not bold) */
-.hroof-statement .hroof-stmt-opening td { font-weight: 500 !important; }
+.hroof-statement .hroof-stmt-opening td { font-weight: 400 !important; }
 /* First row: the Date cell must read as normal text, exactly like every other transaction row */
 .hroof-statement .hroof-stmt-opening td:first-child,
 .hroof_invoice.hroof-statement table.hroof-table tr.hroof-stmt-opening > td.hroof-td-number:first-child { font-weight: 400 !important; }
 /* ============ COMPANY / CUSTOMER CARDS — Plus Jakarta Sans redesign ============ */
 /* Cards use the wide geometric font (same family as the PO report); Arabic falls
    back to Cairo because Plus Jakarta Sans ships no Arabic glyphs. */
-.hroof-statement .hroof-info-card, .hroof-statement .hroof-info-card *,
-.hroof-statement .hroof-cr-card, .hroof-statement .hroof-cr-card * {
+.hroof-statement .hroof-info-card, .hroof-statement .hroof-info-card * {
     font-family: 'Plus Jakarta Sans', 'Cairo', sans-serif !important;
 }
 /* Card titles: lighter geometric weight with a little tracking */
 .hroof-statement .hroof-info-card .hroof-party-title {
     font-size: 24px !important;
-    font-weight: 500 !important;
+    font-weight: 400 !important;
     letter-spacing: 0.5px !important;
     line-height: 1.2 !important;
     margin-bottom: 4px !important;
@@ -466,21 +460,17 @@
 }
 /* Bullet: use the template's default bullet (green square + small white square),
    same as the totals / aging / bank bullets — no custom sizing here. */
-/* Column heads: larger, slightly tracked, medium weight */
-.hroof-statement .hroof-info-card .hroof-field-label,
-.hroof-statement .hroof-cr-card .hroof-field-label {
+/* Column heads: normal weight, black, no stroke */
+.hroof-statement .hroof-info-card .hroof-field-label {
     font-size: 14.7px !important;
-    font-weight: 500 !important;
+    font-weight: 400 !important;
     letter-spacing: 0.3px !important;
     color: #111111 !important;
     line-height: 1.4 !important;
     margin-bottom: 2px !important;
-    -webkit-text-stroke: 0.2px currentColor;
-    paint-order: stroke fill;
 }
 /* Values: same size as the heads, lighter (regular) weight, black, hair-thin stroke */
-.hroof-statement .hroof-info-card .hroof-field-value,
-.hroof-statement .hroof-cr-card .hroof-field-value {
+.hroof-statement .hroof-info-card .hroof-field-value {
     font-size: 14.7px !important;
     font-weight: 400 !important;
     color: #000000 !important;
@@ -489,29 +479,22 @@
     paint-order: stroke fill;
 }
 /* Roomier cells so the vertical dividers get breathing space around the text */
-.hroof-statement .hroof-info-card .hroof-fields-row td,
-.hroof-statement .hroof-cr-card .hroof-fields-row td { padding: 0 14px !important; }
-.hroof-statement .hroof-info-card table.hroof-fields-row,
-.hroof-statement .hroof-cr-card table.hroof-fields-row { table-layout: fixed !important; width: 100% !important; }
+.hroof-statement .hroof-info-card .hroof-fields-row td { padding: 0 14px !important; }
+.hroof-statement .hroof-info-card table.hroof-fields-row { table-layout: fixed !important; width: 100% !important; }
 /* Bigger, evenly rounded cards with more inner padding (gives the dividers their
    top/bottom margin automatically) */
-.hroof-statement .hroof-info-card,
-.hroof-statement .hroof-cr-card {
+.hroof-statement .hroof-info-card {
     padding: 13px !important;
     border-radius: 14px !important;
 }
-/* C.R. card: use separate borders so its single left divider is not clipped at the
-   table edge, and keep it aligned with the wide-card fields row */
-.hroof-statement .hroof-cr-card table.hroof-fields-row { border-collapse: separate !important; margin-top: 33px !important; }
-.hroof-statement .hroof-cr-card .hroof-field-divider { border-left: 1px solid #000000 !important; }
-/* Gaps between the Company / Customer cards and between the wide + C.R. card */
+/* Gaps between the Company / Customer cards */
 .hroof-statement .hroof-party-block { margin-bottom: 16px !important; }
 .hroof-statement .hroof-party-row { border-spacing: 14px 0 !important; }
-/* Aging summary + Bank transfer details: no green rule under the title; bolder labels (Medium); larger values */
+/* Aging summary + Bank transfer details: no green rule under the title; normal labels; larger values */
 .hroof-statement .hroof-aging .hroof-stmt-section-title,
 .hroof-statement .hroof-bank .hroof-stmt-section-title { border-bottom: 0 !important; }
 .hroof-statement .hroof-aging .hroof-field-label,
-.hroof-statement .hroof-bank .hroof-field-label { font-weight: 500 !important; }
+.hroof-statement .hroof-bank .hroof-field-label { font-weight: 400 !important; }
 .hroof-statement .hroof-aging .hroof-field-value,
 .hroof-statement .hroof-bank .hroof-field-value { font-size: 22px !important; }
 /* Aging summary: pull the labels row up as tight as possible under the title
@@ -521,11 +504,45 @@
 .hroof-statement .hroof-bank .hroof-stmt-section-title { line-height: 0.9 !important; margin-bottom: 0 !important; padding-bottom: 0 !important; }
 .hroof-statement .hroof-total-box .hroof-fields-row td { vertical-align: top !important; }
 /* Restore the vertical rule between the Credit and Balance columns */
-.hroof-statement .hroof-table th:last-child,
-.hroof-statement .hroof-table td:last-child { border-left: 2px solid #57C37A !important; }
+.hroof-statement.hroof-ltr .hroof-table th:last-child,
+.hroof-statement.hroof-ltr .hroof-table td:last-child { border-left: 1px solid #57C37A !important; }
+/* Green top rule above the transactions header must repeat on EVERY page:
+   the outer .hroof-table-wrap draws its border only once, so give the header
+   row its own top border and hide the wrapper's single top line to avoid a
+   double rule on page 1. */
+.hroof-statement .hroof-table thead th { border-top: 1px solid #57C37A !important; }
+.hroof-statement .hroof-table-wrap { border-top-color: transparent !important; }
+
+/* ============ HROOF STATEMENT OVERRIDES (Arabic / RTL) ============ */
+.hroof_invoice.hroof-statement.hroof-rtl { direction: rtl !important; text-align: right !important; }
+.hroof-statement.hroof-rtl .hroof-top-row,
+.hroof-statement.hroof-rtl .hroof-party-row,
+.hroof-statement.hroof-rtl .hroof-fields-row,
+.hroof-statement.hroof-rtl .hroof-info-row-table,
+.hroof-statement.hroof-rtl .hroof-info-card,
+.hroof-statement.hroof-rtl .hroof-total-box,
+.hroof-statement.hroof-rtl .hroof-info-box { direction: rtl !important; }
+.hroof-statement.hroof-rtl .hroof-field-label,
+.hroof-statement.hroof-rtl .hroof-field-value,
+.hroof-statement.hroof-rtl .hroof-info-row-label,
+.hroof-statement.hroof-rtl .hroof-info-row-value,
+.hroof-statement.hroof-rtl .hroof-party-title { text-align: right !important; }
+/* Mirror the date/period line so "from – to" reads right-to-left */
+.hroof-statement.hroof-rtl .hroof-info-row-value { direction: rtl !important; }
+.hroof-statement.hroof-rtl .hroof-field-divider { border-left: 0 !important; border-right: 1px solid #000000 !important; }
+.hroof-statement.hroof-rtl .hroof-total-label-cell { text-align: right !important; direction: rtl !important; }
+.hroof-statement.hroof-rtl .hroof-total-amount-cell { text-align: left !important; direction: ltr !important; }
+.hroof-statement.hroof-rtl .hroof-hdr-logo { text-align: right; }
+/* Mirror the transaction table dividers (base draws them on the left) */
+.hroof-statement.hroof-rtl .hroof-table th,
+.hroof-statement.hroof-rtl .hroof-table td { border-left: 0 !important; border-right: 1px solid #57C37A !important; }
+.hroof-statement.hroof-rtl .hroof-table th:first-child,
+.hroof-statement.hroof-rtl .hroof-table td:first-child { border-right: 1px solid #57C37A !important; }
                 </style>
 
-                <div class="hroof_invoice hroof-statement" dir="ltr" lang="en">
+                <div t-attf-class="hroof_invoice hroof-statement #{'hroof-rtl' if hroof_is_ar else 'hroof-ltr'}"
+                     t-att-dir="'rtl' if hroof_is_ar else 'ltr'"
+                     t-att-lang="hroof_lang">
 
                     <!-- ===== HEADER ===== -->
                     <div class="hroof-header-band">
@@ -548,14 +565,14 @@
                                             <tr>
                                                 <td style="width: 34%;">
                                                     <span class="hroof-info-row-label">Statement date</span>
-                                                    <span class="hroof-info-row-value" t-field="o.date_to" t-options='{"widget": "date", "format": "dd/MM/yyyy"}'/>
+                                                    <span class="hroof-info-row-value" t-out="o.hroof_format_date(o.date_to)"/>
                                                 </td>
                                                 <td style="width: 44%;">
                                                     <span class="hroof-info-row-label">Period</span>
                                                     <span class="hroof-info-row-value">
-                                                        <span t-field="o.date_from" t-options='{"widget": "date", "format": "dd/MM/yyyy"}'/>
+                                                        <span t-out="o.hroof_format_date(o.date_from)"/>
                                                         <span> &#8211; </span>
-                                                        <span t-field="o.date_to" t-options='{"widget": "date", "format": "dd/MM/yyyy"}'/>
+                                                        <span t-out="o.hroof_format_date(o.date_to)"/>
                                                     </span>
                                                 </td>
                                                 <td style="width: 22%;">
@@ -576,12 +593,7 @@
                         <table class="hroof-party-row" style="table-layout: fixed; width: 100%;">
                             <tr>
                                 <td class="hroof-party-wide hroof-info-card">
-                                    <div class="hroof-party-title">
-                                        <span class="hroof-bullet">
-                                            <span class="hroof-bullet-inner"/>
-                                        </span>
-                                        Company information
-                                    </div>
+                                    <div class="hroof-party-title"><span class="hroof-bullet"><span class="hroof-bullet-inner"/></span> <t t-out="o.hroof_label('Company information')"/></div>
                                     <table class="hroof-fields-row">
                                         <tr>
                                             <td class="hroof-field-divider" style="width: 28%;">
@@ -611,18 +623,6 @@
                                         </tr>
                                     </table>
                                 </td>
-                                <td class="hroof-party-narrow hroof-cr-card">
-                                    <table class="hroof-fields-row">
-                                        <tr>
-                                            <td class="hroof-field-divider">
-                                                <div class="hroof-field-label">C.R. No.</div>
-                                                <div class="hroof-field-value hroof-field-value-ltr">
-                                                    <span t-field="o.company_id.company_registry"/>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    </table>
-                                </td>
                             </tr>
                         </table>
                     </div>
@@ -632,12 +632,7 @@
                         <table class="hroof-party-row" style="table-layout: fixed; width: 100%;">
                             <tr>
                                 <td class="hroof-party-wide hroof-info-card">
-                                    <div class="hroof-party-title">
-                                        <span class="hroof-bullet">
-                                            <span class="hroof-bullet-inner"/>
-                                        </span>
-                                        Customer information
-                                    </div>
+                                    <div class="hroof-party-title"><span class="hroof-bullet"><span class="hroof-bullet-inner"/></span> <t t-out="o.hroof_label('Customer information')"/></div>
                                     <table class="hroof-fields-row">
                                         <tr>
                                             <td class="hroof-field-divider" style="width: 28%;">
@@ -667,18 +662,6 @@
                                         </tr>
                                     </table>
                                 </td>
-                                <td class="hroof-party-narrow hroof-cr-card">
-                                    <table class="hroof-fields-row">
-                                        <tr>
-                                            <td class="hroof-field-divider">
-                                                <div class="hroof-field-label">C.R. No.</div>
-                                                <div class="hroof-field-value hroof-field-value-ltr">
-                                                    <span t-field="o.partner_id.company_registry"/>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    </table>
-                                </td>
                             </tr>
                         </table>
                     </div>
@@ -700,7 +683,7 @@
                             <tbody>
                                 <tr class="hroof-stmt-opening">
                                     <td class="hroof-td-number">
-                                        <span t-field="o.date_from" t-options='{"widget": "date", "format": "dd/MM/yyyy"}'/>
+                                        <span t-out="o.hroof_format_date(o.date_from)"/>
                                     </td>
                                     <td/>
                                     <td class="hroof-td-product">Opening balance</td>
@@ -708,13 +691,13 @@
                                     <td class="hroof-td-number"/>
                                     <td class="hroof-td-number"/>
                                     <td class="hroof-td-number">
-                                        <span t-field="o.opening_balance" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                        <span t-out="o.hroof_format_amount(o.opening_balance, o.currency_id)"/>
                                     </td>
                                 </tr>
                                 <t t-foreach="o.line_ids" t-as="line">
                                     <tr>
                                         <td class="hroof-td-number">
-                                            <span t-field="line.date" t-options='{"widget": "date", "format": "dd/MM/yyyy"}'/>
+                                            <span t-out="o.hroof_format_date(line.date)"/>
                                         </td>
                                         <td>
                                             <span t-field="line.reference"/>
@@ -723,16 +706,16 @@
                                             <span t-field="line.description"/>
                                         </td>
                                         <td class="hroof-td-number">
-                                            <span t-if="line.date_maturity" t-field="line.date_maturity" t-options='{"widget": "date", "format": "dd/MM/yyyy"}'/>
+                                            <span t-if="line.date_maturity" t-out="o.hroof_format_date(line.date_maturity)"/>
                                         </td>
                                         <td class="hroof-td-number">
-                                            <span t-field="line.debit" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                            <span t-out="o.hroof_format_amount(line.debit, o.currency_id)"/>
                                         </td>
                                         <td class="hroof-td-number">
-                                            <span t-field="line.credit" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                            <span t-out="o.hroof_format_amount(line.credit, o.currency_id)"/>
                                         </td>
                                         <td class="hroof-td-number">
-                                            <span t-field="line.balance" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                            <span t-out="o.hroof_format_amount(line.balance, o.currency_id)"/>
                                         </td>
                                     </tr>
                                 </t>
@@ -750,14 +733,9 @@
                         <div class="hroof-total-box">
                             <table>
                                 <tr>
-                                    <td class="hroof-total-label-cell">
-                                        <span class="hroof-bullet">
-                                            <span class="hroof-bullet-inner"/>
-                                        </span>
-                                        Total invoiced
-                                    </td>
+                                    <td class="hroof-total-label-cell"><span class="hroof-bullet"><span class="hroof-bullet-inner"/></span> <t t-out="o.hroof_label('Total invoiced')"/></td>
                                     <td class="hroof-total-amount-cell">
-                                        <span t-field="o.total_invoiced" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                        <span t-out="o.hroof_format_amount(o.total_invoiced, o.currency_id)"/>
                                     </td>
                                 </tr>
                             </table>
@@ -765,14 +743,9 @@
                         <div class="hroof-total-box">
                             <table>
                                 <tr>
-                                    <td class="hroof-total-label-cell">
-                                        <span class="hroof-bullet">
-                                            <span class="hroof-bullet-inner"/>
-                                        </span>
-                                        Payments &amp; credit notes
-                                    </td>
+                                    <td class="hroof-total-label-cell"><span class="hroof-bullet"><span class="hroof-bullet-inner"/></span> <t t-out="o.hroof_label('Payments &amp; credit notes')"/></td>
                                     <td class="hroof-total-amount-cell">
-                                        <span t-field="o.total_payments" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                        <span t-out="o.hroof_format_amount(o.total_payments, o.currency_id)"/>
                                     </td>
                                 </tr>
                             </table>
@@ -780,14 +753,9 @@
                         <div class="hroof-total-box hroof-total-final">
                             <table>
                                 <tr>
-                                    <td class="hroof-total-label-cell">
-                                        <span class="hroof-bullet">
-                                            <span class="hroof-bullet-inner"/>
-                                        </span>
-                                        Balance due
-                                    </td>
+                                    <td class="hroof-total-label-cell"><span class="hroof-bullet"><span class="hroof-bullet-inner"/></span> <t t-out="o.hroof_label('Balance due')"/></td>
                                     <td class="hroof-total-amount-cell">
-                                        <span t-field="o.balance_due" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                        <span t-out="o.hroof_format_amount(o.balance_due, o.currency_id)"/>
                                     </td>
                                 </tr>
                             </table>
@@ -796,48 +764,43 @@
 
                     <!-- ===== AGING SUMMARY ===== -->
                     <div class="hroof-total-box hroof-aging" style="margin-top: 10px;">
-                        <div class="hroof-stmt-section-title">
-                            <span class="hroof-bullet">
-                                <span class="hroof-bullet-inner"/>
-                            </span>
-                            Aging summary
-                        </div>
+                        <div class="hroof-stmt-section-title"><span class="hroof-bullet"><span class="hroof-bullet-inner"/></span> <t t-out="o.hroof_label('Aging summary')"/></div>
                         <table class="hroof-fields-row">
                             <tr>
                                 <td class="hroof-field-divider" style="width: 16.66%;">
                                     <div class="hroof-field-label">Not yet due</div>
                                     <div class="hroof-field-value hroof-field-value-ltr">
-                                        <span t-field="o.aging_not_due" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                        <span t-out="o.hroof_format_amount(o.aging_not_due, o.currency_id)"/>
                                     </div>
                                 </td>
                                 <td class="hroof-field-divider" style="width: 16.66%;">
                                     <div class="hroof-field-label">1-30 days</div>
                                     <div class="hroof-field-value hroof-field-value-ltr">
-                                        <span t-field="o.aging_1_30" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                        <span t-out="o.hroof_format_amount(o.aging_1_30, o.currency_id)"/>
                                     </div>
                                 </td>
                                 <td class="hroof-field-divider" style="width: 16.66%;">
                                     <div class="hroof-field-label">31-60 days</div>
                                     <div class="hroof-field-value hroof-field-value-ltr">
-                                        <span t-field="o.aging_31_60" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                        <span t-out="o.hroof_format_amount(o.aging_31_60, o.currency_id)"/>
                                     </div>
                                 </td>
                                 <td class="hroof-field-divider" style="width: 16.66%;">
                                     <div class="hroof-field-label">61-90 days</div>
                                     <div class="hroof-field-value hroof-field-value-ltr">
-                                        <span t-field="o.aging_61_90" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                        <span t-out="o.hroof_format_amount(o.aging_61_90, o.currency_id)"/>
                                     </div>
                                 </td>
                                 <td class="hroof-field-divider" style="width: 16.66%;">
                                     <div class="hroof-field-label">Over 90 days</div>
                                     <div class="hroof-field-value hroof-field-value-ltr">
-                                        <span t-field="o.aging_over_90" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                        <span t-out="o.hroof_format_amount(o.aging_over_90, o.currency_id)"/>
                                     </div>
                                 </td>
                                 <td class="hroof-field-divider" style="width: 16.66%;">
                                     <div class="hroof-field-label">Total overdue</div>
-                                    <div class="hroof-field-value hroof-field-value-ltr" style="font-weight: 300;">
-                                        <span t-field="o.aging_total_overdue" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                    <div class="hroof-field-value hroof-field-value-ltr" style="font-weight: 400;">
+                                        <span t-out="o.hroof_format_amount(o.aging_total_overdue, o.currency_id)"/>
                                     </div>
                                 </td>
                             </tr>
@@ -846,12 +809,7 @@
 
                     <!-- ===== BANK TRANSFER DETAILS ===== -->
                     <div class="hroof-total-box hroof-bank" style="margin-top: 10px;">
-                        <div class="hroof-stmt-section-title">
-                            <span class="hroof-bullet">
-                                <span class="hroof-bullet-inner"/>
-                            </span>
-                            Bank transfer details
-                        </div>
+                        <div class="hroof-stmt-section-title"><span class="hroof-bullet"><span class="hroof-bullet-inner"/></span> <t t-out="o.hroof_label('Bank transfer details')"/></div>
                         <table class="hroof-fields-row">
                             <tr>
                                 <td class="hroof-field-divider" style="width: 14%;">

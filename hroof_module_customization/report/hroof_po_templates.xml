@@ -41,7 +41,7 @@
                     /* ===== base ===== */
                     .hroof-po {
                         font-family: 'Plus Jakarta Sans', 'Cairo', sans-serif;
-                        font-size: 14.40px;
+                        font-size: 16.85px;
                         line-height: 1.35;
                         color: #111111;
                         letter-spacing: normal;
@@ -56,19 +56,19 @@
 
                     /* ===== header ===== */
                     .hroof-po .hroof-header-band { width: 100%; padding-top: 12px; }
-                    .hroof-po .hroof-hdr-tbl { width: 100%; }
-                    .hroof-po td.hroof-hdr-logo { width: 30%; vertical-align: middle; text-align: left; padding: 0; }
-                    .hroof-po .hroof-hdr-logo-img { max-width: 160px; max-height: 46px; }
+                    .hroof-po .hroof-hdr-tbl { width: 100%; table-layout: fixed; }
+                    .hroof-po td.hroof-hdr-logo { width: 26%; vertical-align: middle; text-align: left; padding: 0; }
+                    .hroof-po .hroof-hdr-logo-img { width: 100%; height: auto; display: block; }
                     .hroof-po .hroof-company-name {
                         font-family: 'Cairo', 'Plus Jakarta Sans', sans-serif;
-                        font-size: 21.00px;
-                        font-weight: 700;
+                        font-size: 14.5px;
+                        font-weight: 400;
                         color: #57C37A;
                         direction: rtl;
                         text-align: left;
                         line-height: 1.35;
                     }
-                    .hroof-po td.hroof-hdr-gap { width: 12%; }
+                    .hroof-po td.hroof-hdr-gap { width: 16%; }
                     .hroof-po td.hroof-hdr-info { width: 58%; vertical-align: top; padding: 0; }
 
                     .hroof-po .hroof-title-badge {
@@ -81,7 +81,7 @@
                         margin-bottom: 15px;
                     }
                     .hroof-po .hroof-invoice-title {
-                        font-size: 31.50px;
+                        font-size: 27.3px;
                         font-weight: 700;
                         color: #57C37A;
                         white-space: nowrap;
@@ -95,41 +95,51 @@
                     .hroof-po .hroof-info-row-table { width: 100%; table-layout: fixed; }
                     .hroof-po .hroof-info-row-table td { padding: 2px 14px 2px 0; vertical-align: top; }
                     .hroof-po .hroof-info-row-table td:first-child { padding-left: 0; }
-                    .hroof-po .hroof-info-row-label { display: block; font-size: 15.90px; font-weight: 700; color: #111111; }
-                    .hroof-po .hroof-info-row-value { display: block; font-size: 14.40px; font-weight: 400; color: #333333; margin-top: 4px; line-height: 1.3; }
+                    .hroof-po .hroof-info-row-label { display: block; font-size: 15.6px; font-weight: 400; color: #111111; }
+                    .hroof-po .hroof-info-row-value { display: block; font-size: 13px; font-weight: 400; color: #333333; margin-top: 4px; line-height: 1.3; }
 
-                    /* black divider under the header info stack */
+                    /* black divider under the header info stack (matches the statement) */
                     .hroof-po .hroof-header-sep {
-                        border-top: 1px solid #333333;
-                        width: 55%;
-                        margin: 13px 0 17px 45%;
+                        border-top: 1px solid #000000;
+                        margin: 8px 0 12px 0;
                     }
 
-                    /* ===== cards (border on inner box, cells force equal heights) ===== */
-                    .hroof-po .hroof-party-block { margin-bottom: 4px; page-break-inside: avoid; }
+                    /* ===== cards (Buyer / Supplier / Order details are styled to match
+                       the Statement of Account "Company/Customer information" cards) ===== */
+                    .hroof-po .hroof-party-block { margin-bottom: 16px; page-break-inside: avoid; }
                     .hroof-po .hroof-party-row { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; }
                     .hroof-po .hroof-party-row > tbody > tr > td { vertical-align: top; padding: 0; }
-                    .hroof-po .hroof-party-wide { width: 76%; }
-                    .hroof-po .hroof-party-gap { width: 2%; }
-                    .hroof-po .hroof-party-narrow { width: 22%; }
                     .hroof-po .hroof-card-box {
                         border: 2px solid #57C37A;
                         border-radius: 13px 3px 13px 3px;
                         background: #FFFFFF;
                     }
+                    /* Info cards: thin border, evenly rounded, roomier inner padding */
+                    .hroof-po .hroof-card-box.hroof-stmt-card {
+                        border: 1px solid #57C37A;
+                        border-radius: 14px;
+                        padding: 13px;
+                    }
                     .hroof-po .hroof-card-spacer { height: 0px; }
                     .hroof-po .hroof-sp-details { height: 0px; }
                     .hroof-po .hroof-info-card { padding: 6px 12px 12px 12px; }
-                    .hroof-po .hroof-cr-card { padding: 14px 12px 12px 12px; }
-                    .hroof-po .hroof-cr-card .hroof-card-spacer { height: 0px; }
                     .hroof-po .hroof-party-title {
-                        font-size: 24.00px;
+                        font-size: 28.08px;
                         font-weight: 700;
                         color: #111111;
                         line-height: 1.3;
                         margin: 2px 0 14px 0;
                     }
-                    .hroof-po .hroof-po-card-title { font-size: 19.50px; margin: 2px 0 11px 0; }
+                    /* Statement-style card title: light geometric weight with a little tracking */
+                    .hroof-po .hroof-stmt-card .hroof-party-title {
+                        font-size: 24px;
+                        font-weight: 400;
+                        letter-spacing: 0.5px;
+                        color: #222222;
+                        line-height: 1.2;
+                        margin: 0 0 4px 0;
+                    }
+                    .hroof-po .hroof-po-card-title { font-size: 22.82px; margin: 2px 0 11px 0; }
                     .hroof-po .hroof-bullet {
                         display: inline-block;
                         width: 7px;
@@ -139,118 +149,148 @@
                         margin-right: 7px;
                     }
                     .hroof-po .hroof-bullet-inner { display: block; }
+                    /* Statement-style bullet: green square with a small white inner square */
+                    .hroof-po .hroof-stmt-card .hroof-bullet,
+                    .hroof-po .hroof-total-box .hroof-bullet {
+                        width: 14px;
+                        height: 14px;
+                        border-radius: 0;
+                        margin-right: 6px;
+                        vertical-align: middle;
+                        position: relative;
+                        top: -2px;
+                    }
+                    .hroof-po .hroof-stmt-card .hroof-bullet-inner,
+                    .hroof-po .hroof-total-box .hroof-bullet-inner {
+                        display: block;
+                        width: 4px;
+                        height: 4px;
+                        background: #fff;
+                        position: absolute;
+                        top: 5px;
+                        left: 5px;
+                    }
 
                     .hroof-po .hroof-fields-row { width: 100%; table-layout: fixed; border-collapse: collapse; }
-                    .hroof-po .hroof-fields-row td { padding: 3px 0 3px 12px; vertical-align: top; }
-                    .hroof-po .hroof-fields-row td.hroof-field-divider { border-left: 1px solid #E6E6E6; }
+                    .hroof-po .hroof-fields-row td { padding: 0 14px; vertical-align: top; }
+                    .hroof-po .hroof-fields-row td.hroof-field-divider { border-left: 1px solid #000000; }
                     .hroof-po .hroof-fields-row td.hroof-field-first { padding-left: 0; border-left: none; }
-                    .hroof-po .hroof-field-label { font-size: 16.20px; font-weight: 700; color: #111111; margin-bottom: 5px; }
+                    .hroof-po .hroof-field-label { font-size: 14.7px; font-weight: 400; letter-spacing: 0.3px; color: #111111; line-height: 1.4; margin-bottom: 2px; }
                     .hroof-po .hroof-field-value {
-                        font-size: 14.40px;
+                        font-size: 14.7px;
                         font-weight: 400;
-                        color: #333333;
-                        line-height: 20px !important;
+                        color: #000000;
+                        line-height: 1.5;
                         text-align: left;
                         word-break: break-word;
                     }
                     .hroof-po .hroof-field-value-ltr { direction: ltr; }
-                    .hroof-po .hroof-field-value[dir="rtl"] { text-align: left; font-size: 13.20px; line-height: 1.55; }
+                    .hroof-po .hroof-field-value[dir="rtl"] { text-align: left; line-height: 1.55; }
 
-                    /* ===== items table ===== */
+                    /* ===== items table (styled like the Statement of Account lines) ===== */
+                    /* lighter border tint (#9ADBAF = ~60% #57C37A on white) so the
+                       PO Lines grid reads lighter; width stays 1px */
                     .hroof-po .hroof-table-wrap {
-                        border: 2px solid #57C37A;
-                        border-radius: 11px 3px 11px 3px;
+                        border: 1px solid #9ADBAF;
+                        border-top-color: transparent;  /* thead draws the top rule so it repeats across pages */
+                        border-radius: 10px 1px 10px 1px;
                         overflow: hidden;
-                        margin-bottom: 5px;
+                        background: #FFFFFF;
+                        margin-bottom: 4px;
                         page-break-inside: avoid;
                     }
-                    .hroof-po .hroof-table { width: 100%; border-collapse: collapse; }
+                    .hroof-po .hroof-table { width: 100%; border-collapse: separate; border-spacing: 0; }
                     .hroof-po .hroof-table thead th {
-                        font-size: 14.10px;
-                        font-weight: 700;
-                        color: #111111;
-                        padding: 7px 8px;
-                        text-align: center;
-                        border-bottom: 2px solid #57C37A;
-                    }
-                    .hroof-po .hroof-table thead th + th { border-left: 1px solid #CFEEDB; }
-                    .hroof-po .hroof-table tbody td {
-                        font-size: 13.65px;
+                        font-size: 18.2px;
                         font-weight: 400;
-                        color: #333333;
-                        padding: 6px 8px;
+                        color: #111111;
+                        padding: 5px 4px;
+                        text-align: center;
+                        border-top: 1px solid #9ADBAF;
+                        border-bottom: 1px solid #9ADBAF;
+                    }
+                    .hroof-po .hroof-table thead th + th { border-left: 1px solid #9ADBAF; }
+                    .hroof-po .hroof-table tbody td {
+                        font-size: 16.1px;
+                        font-weight: 400;
+                        color: #222222;
+                        padding: 6px 4px;
+                        text-align: center;
                         vertical-align: top;
-                        line-height: 17px !important;
-                        border-bottom: 1px solid #CFEEDB;
+                        border-bottom: 1px solid #9ADBAF;
                     }
                     .hroof-po .hroof-table tbody tr:last-child td { border-bottom: none; }
-                    .hroof-po .hroof-table tbody td + td { border-left: 1px solid #CFEEDB; }
-                    .hroof-po .hroof-po-l { text-align: left !important; }
-                    .hroof-po .hroof-po-c { text-align: center !important; }
-                    .hroof-po .hroof-po-r { text-align: right !important; direction: ltr !important; vertical-align: top !important; }
-                    .hroof-po .hroof-po-desc { text-align: left !important; }
+                    .hroof-po .hroof-table tbody td + td { border-left: 1px solid #9ADBAF; }
+                    /* statement transaction table: all columns centered, numbers read LTR */
+                    .hroof-po .hroof-po-r { direction: ltr !important; }
 
-                    /* ===== totals ===== */
+                    /* ===== totals (styled like the Statement of Account total cards) ===== */
                     .hroof-po .hroof-totals { margin-top: 4px; page-break-inside: avoid; }
                     .hroof-po .hroof-total-box {
-                        border: 2px solid #57C37A;
-                        border-radius: 9px 2px 9px 2px;
-                        padding: 7px 0;
-                        margin-bottom: 5px;
+                        border: 1px solid #57C37A;
+                        border-radius: 10px 1px 10px 1px;
+                        padding: 6px 14px;
+                        margin-bottom: 6px;
+                        direction: ltr;
                     }
                     .hroof-po .hroof-total-box table { width: 100%; }
+                    .hroof-po .hroof-total-box td { vertical-align: middle; }
                     .hroof-po .hroof-total-label-cell {
-                        width: 62%;
-                        font-size: 17.40px;
-                        font-weight: 700;
-                        color: #111111;
-                        padding: 2px 8px 2px 26px;
-                        vertical-align: middle;
+                        width: 60%;
+                        font-size: 16.5px;
+                        font-weight: 400;
+                        color: #222222;
+                        text-align: left;
+                        direction: ltr;
                     }
                     .hroof-po .hroof-total-amount-cell {
-                        width: 38%;
-                        font-size: 18.90px;
-                        font-weight: 700;
-                        color: #111111;
-                        padding: 2px 16px 2px 8px;
+                        width: 40%;
+                        font-size: 16.5px;
+                        font-weight: 400;
+                        color: #000000;
                         text-align: right;
                         direction: ltr;
                         vertical-align: middle;
                         white-space: nowrap;
                     }
-                    .hroof-po .hroof-total-box.hroof-total-final { border-width: 3px; }
-                    .hroof-po .hroof-total-label-cell .hroof-bullet { width: 6px; height: 6px; margin-right: 6px; }
+                    .hroof-po .hroof-total-box.hroof-total-final { border-width: 1px; }
 
                     /* ===== authorized by hroof ===== */
-                    .hroof-po .hroof-po-auth-card { padding: 6px 12px 12px 12px; }
-                    .hroof-po .hroof-po-auth-tbl { width: 100%; table-layout: fixed; border-collapse: collapse; margin-top: 8px; }
+                    /* 1px lighter tint (was 2px #57C37A via .hroof-card-box):
+                       overrides the shared card border for the auth card only */
+                    .hroof-po .hroof-po-auth-card { padding: 6px 12px 12px 12px; border: 1px solid #9ADBAF; }
+                    /* separate borders so the rounded corners render on the cells */
+                    .hroof-po .hroof-po-auth-tbl { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; margin-top: 8px; }
                     .hroof-po .hroof-po-auth-tbl td { vertical-align: top; }
                     .hroof-po .hroof-po-auth-fields { width: 38%; padding: 2px 12px 0 2px; }
-                    .hroof-po .hroof-po-auth-box-td { width: 31%; padding: 0; }
-                    .hroof-po .hroof-po-auth-box-td + .hroof-po-auth-box-td { padding-left: 14px; }
-                    .hroof-po .hroof-po-auth-box {
-                        border: 2px solid #57C37A;
-                        border-radius: 11px 3px 11px 3px;
+                    /* the two box cells are real table cells, so they always stretch to the
+                       row height (set by the Name/Position/Date cell): their bottom edge
+                       lines up with the bottom of the Date row. height:100% + a fixed mm
+                       fallback are kept as requested (cells stretch either way). */
+                    .hroof-po .hroof-po-auth-box-td {
+                        width: 29%;
+                        height: 100%;
+                        min-height: 33mm;
                         padding: 8px 10px;
+                        box-sizing: border-box;
+                        vertical-align: top;
+                        border: 1px solid #9ADBAF;
+                        border-radius: 11px 3px 11px 3px;
                     }
-                    .hroof-po .hroof-po-auth-box-spacer { height: 50px; }
+                    .hroof-po .hroof-po-auth-gap { width: 4%; padding: 0; }
                     .hroof-po .hroof-po-sign-line { position: relative; margin-bottom: 24px; }
                     .hroof-po .hroof-po-sign-line:last-child { margin-bottom: 0; }
-                    .hroof-po .hroof-po-sign-label { font-size: 16.20px; font-weight: 700; color: #111111; line-height: 1.3; }
+                    .hroof-po .hroof-po-sign-label { font-size: 18.95px; font-weight: 700; color: #111111; line-height: 1.3; }
                     .hroof-po .hroof-po-sign-bar {
                         position: absolute;
                         left: 6px;
                         right: 0;
                         bottom: -1px;
-                        border-bottom: 2px solid #000000;
+                        border-bottom: 1px solid #555555;
                     }
                     .hroof-po .hroof-po-sign-bar-off { left: 78px; }
 
                     /* ===== footer ===== */
-                    .hroof-po .hroof-po-footer { font-size: 14.40px; color: #757575; margin-top: 6px; }
-                    .hroof-po .hroof-po-footer table { width: 100%; table-layout: fixed; }
-                    .hroof-po .hroof-po-footer td { font-size: 14.40px; padding: 0; vertical-align: top; color: #757575; }
-                    .hroof-po .hroof-po-foot-right { text-align: right; }
                     .hroof-po .hroof-watermark { position: fixed; top: 44%; left: 20%; width: 60%; opacity: 0.5; z-index: -1; }
 
                     /* ===== page 2 ===== */
@@ -258,9 +298,9 @@
                     .hroof-po .hroof-po-terms-tbl { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; }
                     .hroof-po .hroof-po-terms-col { width: 50%; vertical-align: top; padding: 0; }
                     .hroof-po .hroof-po-terms-col + .hroof-po-terms-col { border-left: 2px solid #57C37A; padding-left: 16px; }
-                    .hroof-po .hroof-po-term { margin-bottom: 14px; page-break-inside: avoid; }
-                    .hroof-po .hroof-po-term-h { font-size: 15.90px; font-weight: 700; color: #111111; margin-bottom: 4px; }
-                    .hroof-po .hroof-po-term-b { font-size: 13.35px; font-weight: 400; color: #333333; line-height: 22px !important; word-spacing: normal; }
+                    .hroof-po .hroof-po-term { margin-bottom: 8px; page-break-inside: avoid; }
+                    .hroof-po .hroof-po-term-h { font-size: 15.75px; font-weight: 700; color: #111111; margin-bottom: 2px; }
+                    .hroof-po .hroof-po-term-b { font-size: 13.65px; font-weight: 400; color: #333333; line-height: 18.9px !important; word-spacing: normal; }
                 </style>
 
                 <t t-set="po_vat_pct" t-value="int(round(o.amount_tax / o.amount_untaxed * 100)) if o.amount_untaxed else 0"/>
@@ -310,8 +350,8 @@
                     <div class="hroof-party-block">
                         <table class="hroof-party-row">
                             <tr>
-                                <td class="hroof-party-wide">
-                                    <div class="hroof-card-box hroof-info-card">
+                                <td style="width: 100%;">
+                                    <div class="hroof-card-box hroof-info-card hroof-stmt-card">
                                         <div class="hroof-party-title">
                                             <span class="hroof-bullet">
                                                 <span class="hroof-bullet-inner"/>
@@ -343,24 +383,14 @@
                                         <div class="hroof-card-spacer"/>
                                     </div>
                                 </td>
-                                <td class="hroof-party-gap"/>
-                                <td class="hroof-party-narrow">
-                                    <div class="hroof-card-box hroof-cr-card">
-                                        <div class="hroof-field-label">C.R. No.</div>
-                                        <div class="hroof-field-value hroof-field-value-ltr">
-                                            <span t-field="o.company_id.partner_id.company_registry"/>
-                                        </div>
-                                        <div class="hroof-card-spacer"/>
-                                    </div>
-                                </td>
                             </tr>
                         </table>
                     </div>
                     <div class="hroof-party-block">
                         <table class="hroof-party-row">
                             <tr>
-                                <td class="hroof-party-wide">
-                                    <div class="hroof-card-box hroof-info-card">
+                                <td style="width: 100%;">
+                                    <div class="hroof-card-box hroof-info-card hroof-stmt-card">
                                         <div class="hroof-party-title">
                                             <span class="hroof-bullet">
                                                 <span class="hroof-bullet-inner"/>
@@ -392,16 +422,6 @@
                                         <div class="hroof-card-spacer"/>
                                     </div>
                                 </td>
-                                <td class="hroof-party-gap"/>
-                                <td class="hroof-party-narrow">
-                                    <div class="hroof-card-box hroof-cr-card">
-                                        <div class="hroof-field-label">C.R. No.</div>
-                                        <div class="hroof-field-value hroof-field-value-ltr">
-                                            <span t-field="o.partner_id.company_registry"/>
-                                        </div>
-                                        <div class="hroof-card-spacer"/>
-                                    </div>
-                                </td>
                             </tr>
                         </table>
                     </div>
@@ -410,7 +430,7 @@
                         <table class="hroof-party-row">
                             <tr>
                                 <td>
-                                    <div class="hroof-card-box hroof-info-card">
+                                    <div class="hroof-card-box hroof-info-card hroof-stmt-card">
                                         <div class="hroof-party-title hroof-po-card-title">
                                             <span class="hroof-bullet">
                                                 <span class="hroof-bullet-inner"/>
@@ -576,29 +596,16 @@
                                                     </div>
                                                 </td>
                                                 <td class="hroof-po-auth-box-td">
-                                                    <div class="hroof-po-auth-box">
-                                                        <span class="hroof-po-sign-label">Signature</span>
-                                                        <div class="hroof-po-auth-box-spacer"/>
-                                                    </div>
+                                                    <span class="hroof-po-sign-label">Signature</span>
                                                 </td>
+                                                <td class="hroof-po-auth-gap"></td>
                                                 <td class="hroof-po-auth-box-td">
-                                                    <div class="hroof-po-auth-box">
-                                                        <span class="hroof-po-sign-label">Company stamp</span>
-                                                        <div class="hroof-po-auth-box-spacer"/>
-                                                    </div>
+                                                    <span class="hroof-po-sign-label">Company stamp</span>
                                                 </td>
                                             </tr>
                                         </table>
                                     </div>
                                 </td>
-                            </tr>
-                        </table>
-                    </div>
-                    <div class="hroof-po-footer">
-                        <table>
-                            <tr>
-                                <td>This Purchase Order is subject to the Terms and Conditions on page 2.</td>
-                                <td class="hroof-po-foot-right">Page 1 of 2</td>
                             </tr>
                         </table>
                     </div>
@@ -649,30 +656,58 @@
                                 <tr>
                                     <td class="hroof-po-terms-col">
                                         <div class="hroof-po-term"><div class="hroof-po-term-h">1. Definitions</div><div class="hroof-po-term-b">"Hroof" means the buyer named in this Purchase Order ("PO"). "Supplier" means the party named as supplier. "Services" means the services and deliverables described in the PO.</div></div>
-                                            <div class="hroof-po-term"><div class="hroof-po-term-h">2. Acceptance</div><div class="hroof-po-term-b">These terms govern the PO and prevail over any terms issued by the Supplier. Starting the Services or invoicing against the PO constitutes acceptance. Any change is valid only if agreed by Hroof in writing.</div></div>
-                                            <div class="hroof-po-term"><div class="hroof-po-term-h">3. Scope and standards</div><div class="hroof-po-term-b">The Supplier shall perform the Services with professional skill and care, in line with the PO, the agreed brief and all laws and regulations applicable in the Kingdom of Saudi Arabia.</div></div>
-                                            <div class="hroof-po-term"><div class="hroof-po-term-h">4. Delivery and timelines</div><div class="hroof-po-term-b">Dates stated in the PO are binding. The Supplier shall notify Hroof at once of any expected delay. If the Supplier fails to deliver on time, Hroof may cancel the affected Services without liability.</div></div>
-                                            <div class="hroof-po-term"><div class="hroof-po-term-h">5. Review and acceptance</div><div class="hroof-po-term-b">Hroof may review all deliverables and reject any that do not meet the PO or the brief. The Supplier shall correct them promptly at no extra cost. Payment alone does not constitute acceptance.</div></div>
-                                            <div class="hroof-po-term"><div class="hroof-po-term-h">6. Price</div><div class="hroof-po-term-b">Prices in the PO are fixed and include all costs and expenses unless the PO states otherwise. Additional work is payable only if Hroof approves it in writing before it starts.</div></div>
-                                            <div class="hroof-po-term"><div class="hroof-po-term-h">7. Invoicing and payment</div><div class="hroof-po-term-b">The Supplier shall issue a valid tax invoice that quotes the PO number. Hroof shall pay undisputed amounts according to the payment terms stated in the PO. VAT applies at the prevailing rate.</div></div>
                                     </td>
                                     <td class="hroof-po-terms-col">
                                         <div class="hroof-po-term"><div class="hroof-po-term-h">8. Intellectual property</div><div class="hroof-po-term-b">On payment, all rights in the deliverables created under the PO pass to Hroof. The Supplier warrants that the deliverables are original, infringe no third-party rights, and that it holds every licence and release required.</div></div>
-                                            <div class="hroof-po-term"><div class="hroof-po-term-h">9. Confidentiality</div><div class="hroof-po-term-b">The Supplier shall keep confidential all information about Hroof and its clients and use it only to perform the Services. The Supplier shall not publish or showcase the work without Hroof’s written consent.</div></div>
-                                            <div class="hroof-po-term"><div class="hroof-po-term-h">10. Subcontracting</div><div class="hroof-po-term-b">The Supplier shall not assign or subcontract the PO without Hroof’s prior written consent, and remains fully responsible for the work of its subcontractors.</div></div>
-                                            <div class="hroof-po-term"><div class="hroof-po-term-h">11. Cancellation</div><div class="hroof-po-term-b">Hroof may cancel all or part of the PO by written notice. Hroof shall pay for Services properly performed up to the cancellation date. No other compensation is due.</div></div>
-                                            <div class="hroof-po-term"><div class="hroof-po-term-h">12. Liability and indemnity</div><div class="hroof-po-term-b">The Supplier shall indemnify Hroof against losses, claims and costs arising from the Supplier’s breach of the PO, its negligence, or any infringement of third-party rights.</div></div>
-                                            <div class="hroof-po-term"><div class="hroof-po-term-h">13. Independent contractor</div><div class="hroof-po-term-b">The Supplier acts as an independent contractor. Nothing in the PO creates employment, agency or partnership. The Supplier is responsible for its own staff, taxes and insurance.</div></div>
-                                            <div class="hroof-po-term"><div class="hroof-po-term-h">14. Governing law and disputes</div><div class="hroof-po-term-b">The PO is governed by the laws of the Kingdom of Saudi Arabia. Disputes not settled amicably within 30 days shall be referred to the competent courts in Riyadh.</div></div>
                                     </td>
                                 </tr>
-                            </table>
-                        </div>
-                        <div class="hroof-po-footer">
-                            <table>
                                 <tr>
-                                    <td>Purchase Order <t t-esc="o.name"/> &#8211; Terms and Conditions</td>
-                                    <td class="hroof-po-foot-right">Page 2 of 2</td>
+                                    <td class="hroof-po-terms-col">
+                                        <div class="hroof-po-term"><div class="hroof-po-term-h">2. Acceptance</div><div class="hroof-po-term-b">These terms govern the PO and prevail over any terms issued by the Supplier. Starting the Services or invoicing against the PO constitutes acceptance. Any change is valid only if agreed by Hroof in writing.</div></div>
+                                    </td>
+                                    <td class="hroof-po-terms-col">
+                                        <div class="hroof-po-term"><div class="hroof-po-term-h">9. Confidentiality</div><div class="hroof-po-term-b">The Supplier shall keep confidential all information about Hroof and its clients and use it only to perform the Services. The Supplier shall not publish or showcase the work without Hroof’s written consent.</div></div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="hroof-po-terms-col">
+                                        <div class="hroof-po-term"><div class="hroof-po-term-h">3. Scope and standards</div><div class="hroof-po-term-b">The Supplier shall perform the Services with professional skill and care, in line with the PO, the agreed brief and all laws and regulations applicable in the Kingdom of Saudi Arabia.</div></div>
+                                    </td>
+                                    <td class="hroof-po-terms-col">
+                                        <div class="hroof-po-term"><div class="hroof-po-term-h">10. Subcontracting</div><div class="hroof-po-term-b">The Supplier shall not assign or subcontract the PO without Hroof’s prior written consent, and remains fully responsible for the work of its subcontractors.</div></div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="hroof-po-terms-col">
+                                        <div class="hroof-po-term"><div class="hroof-po-term-h">4. Delivery and timelines</div><div class="hroof-po-term-b">Dates stated in the PO are binding. The Supplier shall notify Hroof at once of any expected delay. If the Supplier fails to deliver on time, Hroof may cancel the affected Services without liability.</div></div>
+                                    </td>
+                                    <td class="hroof-po-terms-col">
+                                        <div class="hroof-po-term"><div class="hroof-po-term-h">11. Cancellation</div><div class="hroof-po-term-b">Hroof may cancel all or part of the PO by written notice. Hroof shall pay for Services properly performed up to the cancellation date. No other compensation is due.</div></div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="hroof-po-terms-col">
+                                        <div class="hroof-po-term"><div class="hroof-po-term-h">5. Review and acceptance</div><div class="hroof-po-term-b">Hroof may review all deliverables and reject any that do not meet the PO or the brief. The Supplier shall correct them promptly at no extra cost. Payment alone does not constitute acceptance.</div></div>
+                                    </td>
+                                    <td class="hroof-po-terms-col">
+                                        <div class="hroof-po-term"><div class="hroof-po-term-h">12. Liability and indemnity</div><div class="hroof-po-term-b">The Supplier shall indemnify Hroof against losses, claims and costs arising from the Supplier’s breach of the PO, its negligence, or any infringement of third-party rights.</div></div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="hroof-po-terms-col">
+                                        <div class="hroof-po-term"><div class="hroof-po-term-h">6. Price</div><div class="hroof-po-term-b">Prices in the PO are fixed and include all costs and expenses unless the PO states otherwise. Additional work is payable only if Hroof approves it in writing before it starts.</div></div>
+                                    </td>
+                                    <td class="hroof-po-terms-col">
+                                        <div class="hroof-po-term"><div class="hroof-po-term-h">13. Independent contractor</div><div class="hroof-po-term-b">The Supplier acts as an independent contractor. Nothing in the PO creates employment, agency or partnership. The Supplier is responsible for its own staff, taxes and insurance.</div></div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="hroof-po-terms-col">
+                                        <div class="hroof-po-term"><div class="hroof-po-term-h">7. Invoicing and payment</div><div class="hroof-po-term-b">The Supplier shall issue a valid tax invoice that quotes the PO number. Hroof shall pay undisputed amounts according to the payment terms stated in the PO. VAT applies at the prevailing rate.</div></div>
+                                    </td>
+                                    <td class="hroof-po-terms-col">
+                                        <div class="hroof-po-term"><div class="hroof-po-term-h">14. Governing law and disputes</div><div class="hroof-po-term-b">The PO is governed by the laws of the Kingdom of Saudi Arabia. Disputes not settled amicably within 30 days shall be referred to the competent courts in Riyadh.</div></div>
+                                    </td>
                                 </tr>
                             </table>
                         </div>

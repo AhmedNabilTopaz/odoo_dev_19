@@ -1,0 +1,304 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* hroof_module_customization
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-10-13 00:00+0000\n"
+"PO-Revision-Date: 2026-10-13 00:00+0000\n"
+"Last-Translator: \n"
+"Language-Team: Arabic\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5);\n"
+
+# ============================================================
+# Report template labels (QWeb view: hroof_statement_document)
+# ============================================================
+
+#. module: hroof_module_customization
+#: model_terms:ir.ui.view,arch_db:hroof_module_customization.hroof_statement_document
+msgid "<span class=\"hroof-invoice-title\">Statement of Account</span>"
+msgstr "<span class=\"hroof-invoice-title\">كشف حساب</span>"
+
+#. module: hroof_module_customization
+#: model_terms:ir.ui.view,arch_db:hroof_module_customization.hroof_statement_document
+msgid "<span class=\"hroof-info-row-label\">Statement date</span>"
+msgstr "<span class=\"hroof-info-row-label\">تاريخ الكشف</span>"
+
+#. module: hroof_module_customization
+#: model_terms:ir.ui.view,arch_db:hroof_module_customization.hroof_statement_document
+msgid "<span class=\"hroof-info-row-label\">Period</span>"
+msgstr "<span class=\"hroof-info-row-label\">الفترة</span>"
+
+#. module: hroof_module_customization
+#: model_terms:ir.ui.view,arch_db:hroof_module_customization.hroof_statement_document
+msgid "<span class=\"hroof-info-row-label\">Currency</span>"
+msgstr "<span class=\"hroof-info-row-label\">العملة</span>"
+
+#. module: hroof_module_customization
+#: model_terms:ir.ui.view,arch_db:hroof_module_customization.hroof_statement_document
+msgid "Name"
+msgstr "الاسم"
+
+#. module: hroof_module_customization
+#: model_terms:ir.ui.view,arch_db:hroof_module_customization.hroof_statement_document
+msgid "Address"
+msgstr "العنوان"
+
+#. module: hroof_module_customization
+#: model_terms:ir.ui.view,arch_db:hroof_module_customization.hroof_statement_document
+msgid "VAT No."
+msgstr "الرقم الضريبي"
+
+#. module: hroof_module_customization
+#: model_terms:ir.ui.view,arch_db:hroof_module_customization.hroof_statement_document
+msgid "Date"
+msgstr "التاريخ"
+
+#. module: hroof_module_customization
+#: model_terms:ir.ui.view,arch_db:hroof_module_customization.hroof_statement_document
+msgid "Reference"
+msgstr "المرجع"
+
+#. module: hroof_module_customization
+#: model_terms:ir.ui.view,arch_db:hroof_module_customization.hroof_statement_document
+msgid "Description"
+msgstr "البيان"
+
+#. module: hroof_module_customization
+#: model_terms:ir.ui.view,arch_db:hroof_module_customization.hroof_statement_document
+msgid "Due date"
+msgstr "تاريخ الاستحقاق"
+
+#. module: hroof_module_customization
+#: model_terms:ir.ui.view,arch_db:hroof_module_customization.hroof_statement_document
+msgid "Debit"
+msgstr "مدين"
+
+#. module: hroof_module_customization
+#: model_terms:ir.ui.view,arch_db:hroof_module_customization.hroof_statement_document
+msgid "Credit"
+msgstr "دائن"
+
+#. module: hroof_module_customization
+#: model_terms:ir.ui.view,arch_db:hroof_module_customization.hroof_statement_document
+msgid "Balance"
+msgstr "الرصيد"
+
+#. module: hroof_module_customization
+#: model_terms:ir.ui.view,arch_db:hroof_module_customization.hroof_statement_document
+msgid "Opening balance"
+msgstr "الرصيد الافتتاحي"
+
+#. module: hroof_module_customization
+#: model_terms:ir.ui.view,arch_db:hroof_module_customization.hroof_statement_document
+msgid "Not yet due"
+msgstr "لم يستحق بعد"
+
+#. module: hroof_module_customization
+#: model_terms:ir.ui.view,arch_db:hroof_module_customization.hroof_statement_document
+msgid "1-30 days"
+msgstr "١-٣٠ يوم"
+
+#. module: hroof_module_customization
+#: model_terms:ir.ui.view,arch_db:hroof_module_customization.hroof_statement_document
+msgid "31-60 days"
+msgstr "٣١-٦٠ يوم"
+
+#. module: hroof_module_customization
+#: model_terms:ir.ui.view,arch_db:hroof_module_customization.hroof_statement_document
+msgid "61-90 days"
+msgstr "٦١-٩٠ يوم"
+
+#. module: hroof_module_customization
+#: model_terms:ir.ui.view,arch_db:hroof_module_customization.hroof_statement_document
+msgid "Over 90 days"
+msgstr "أكثر من ٩٠ يوم"
+
+#. module: hroof_module_customization
+#: model_terms:ir.ui.view,arch_db:hroof_module_customization.hroof_statement_document
+msgid "Total overdue"
+msgstr "إجمالي المتأخر"
+
+#. module: hroof_module_customization
+#: model_terms:ir.ui.view,arch_db:hroof_module_customization.hroof_statement_document
+msgid "Bank"
+msgstr "البنك"
+
+#. module: hroof_module_customization
+#: model_terms:ir.ui.view,arch_db:hroof_module_customization.hroof_statement_document
+msgid "Riyadh Bank"
+msgstr "بنك الرياض"
+
+#. module: hroof_module_customization
+#: model_terms:ir.ui.view,arch_db:hroof_module_customization.hroof_statement_document
+msgid "Account name"
+msgstr "اسم الحساب"
+
+#. module: hroof_module_customization
+#: model_terms:ir.ui.view,arch_db:hroof_module_customization.hroof_statement_document
+msgid "Account no."
+msgstr "رقم الحساب"
+
+#. module: hroof_module_customization
+#: model_terms:ir.ui.view,arch_db:hroof_module_customization.hroof_statement_document
+msgid "Swift Code"
+msgstr "رمز السويفت"
+
+#. module: hroof_module_customization
+#: model_terms:ir.ui.view,arch_db:hroof_module_customization.hroof_statement_document
+msgid "IBAN"
+msgstr "الآيبان"
+
+# ============================================================
+# Python strings (code) — wizard/hroof_statement_wizard.py
+# ============================================================
+
+#. module: hroof_module_customization
+#. odoo-python
+#: code:addons/hroof_module_customization/wizard/hroof_statement_wizard.py:0
+msgid "Payment received"
+msgstr "دفعة مستلمة"
+
+#. module: hroof_module_customization
+#. odoo-python
+#: code:addons/hroof_module_customization/wizard/hroof_statement_wizard.py:0
+msgid "Customer invoice"
+msgstr "فاتورة عميل"
+
+#. module: hroof_module_customization
+#. odoo-python
+#: code:addons/hroof_module_customization/wizard/hroof_statement_wizard.py:0
+msgid "Credit note"
+msgstr "إشعار دائن"
+
+#. module: hroof_module_customization
+#. odoo-python
+#: code:addons/hroof_module_customization/wizard/hroof_statement_wizard.py:0
+msgid "Sales receipt"
+msgstr "سند قبض"
+
+#. module: hroof_module_customization
+#. odoo-python
+#: code:addons/hroof_module_customization/wizard/hroof_statement_wizard.py:0
+msgid "Vendor bill"
+msgstr "فاتورة مورد"
+
+#. module: hroof_module_customization
+#. odoo-python
+#: code:addons/hroof_module_customization/wizard/hroof_statement_wizard.py:0
+msgid "Vendor credit note"
+msgstr "إشعار دائن مورد"
+
+#. module: hroof_module_customization
+#. odoo-python
+#: code:addons/hroof_module_customization/wizard/hroof_statement_wizard.py:0
+msgid "Journal entry"
+msgstr "قيد يومية"
+
+#. module: hroof_module_customization
+#. odoo-python
+#: code:addons/hroof_module_customization/wizard/hroof_statement_wizard.py:0
+msgid "The start date must be earlier than the end date."
+msgstr "يجب أن يكون تاريخ البداية قبل تاريخ النهاية."
+
+#. module: hroof_module_customization
+#. odoo-python
+#: code:addons/hroof_module_customization/wizard/hroof_statement_wizard.py:0
+msgid "Company information"
+msgstr "بيانات الشركة"
+
+#. module: hroof_module_customization
+#. odoo-python
+#: code:addons/hroof_module_customization/wizard/hroof_statement_wizard.py:0
+msgid "Customer information"
+msgstr "بيانات العميل"
+
+#. module: hroof_module_customization
+#. odoo-python
+#: code:addons/hroof_module_customization/wizard/hroof_statement_wizard.py:0
+msgid "Total invoiced"
+msgstr "إجمالي الفواتير"
+
+#. module: hroof_module_customization
+#. odoo-python
+#: code:addons/hroof_module_customization/wizard/hroof_statement_wizard.py:0
+msgid "Payments & credit notes"
+msgstr "المدفوعات وإشعارات الدائن"
+
+#. module: hroof_module_customization
+#. odoo-python
+#: code:addons/hroof_module_customization/wizard/hroof_statement_wizard.py:0
+msgid "Balance due"
+msgstr "الرصيد المستحق"
+
+#. module: hroof_module_customization
+#. odoo-python
+#: code:addons/hroof_module_customization/wizard/hroof_statement_wizard.py:0
+msgid "Aging summary"
+msgstr "أعمار الديون"
+
+#. module: hroof_module_customization
+#. odoo-python
+#: code:addons/hroof_module_customization/wizard/hroof_statement_wizard.py:0
+msgid "Bank transfer details"
+msgstr "تفاصيل التحويل البنكي"
+
+# ============================================================
+# Wizard model field labels (wizard form + any UI)
+# ============================================================
+
+#. module: hroof_module_customization
+#: model:ir.model.fields,field_description:hroof_module_customization.field_hroof_statement_wizard__partner_id
+msgid "Customer"
+msgstr "العميل"
+
+#. module: hroof_module_customization
+#: model:ir.model.fields,field_description:hroof_module_customization.field_hroof_statement_wizard__company_id
+msgid "Company"
+msgstr "الشركة"
+
+#. module: hroof_module_customization
+#: model:ir.model.fields,field_description:hroof_module_customization.field_hroof_statement_wizard__date_from
+msgid "From"
+msgstr "من"
+
+#. module: hroof_module_customization
+#: model:ir.model.fields,field_description:hroof_module_customization.field_hroof_statement_wizard__date_to
+msgid "To"
+msgstr "إلى"
+
+#. module: hroof_module_customization
+#: model:ir.model.fields,field_description:hroof_module_customization.field_hroof_statement_wizard__opening_balance
+msgid "Opening Balance"
+msgstr "الرصيد الافتتاحي"
+
+#. module: hroof_module_customization
+#: model:ir.model.fields,field_description:hroof_module_customization.field_hroof_statement_wizard__total_invoiced
+msgid "Total Invoiced"
+msgstr "إجمالي الفواتير"
+
+#. module: hroof_module_customization
+#: model:ir.model.fields,field_description:hroof_module_customization.field_hroof_statement_wizard__total_payments
+msgid "Payments & Credit Notes"
+msgstr "المدفوعات وإشعارات الدائن"
+
+#. module: hroof_module_customization
+#: model:ir.model.fields,field_description:hroof_module_customization.field_hroof_statement_wizard__balance_due
+msgid "Balance Due"
+msgstr "الرصيد المستحق"
+
+#. module: hroof_module_customization
+#: model:ir.model.fields,field_description:hroof_module_customization.field_hroof_statement_wizard__line_ids
+msgid "Statement Lines"
+msgstr "بنود الكشف"
+
+#. module: hroof_module_customization
+#: model:ir.model.fields,field_description:hroof_module_customization.field_hroof_statement_line__date_maturity
+msgid "Due Date"
+msgstr "تاريخ الاستحقاق"

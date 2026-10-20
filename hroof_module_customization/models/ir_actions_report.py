@@ -23,6 +23,12 @@ class IrActionsReport(models.Model):
             # rendering language so amounts, dates and numbers use Latin digits
             # and the same layout on every user's locale.
             self = self.with_context(lang='en_US')
+        if report.report_name == _STATEMENT_REPORT_NAME:
+            # The statement follows the interface language of the user who
+            # prints it: Arabic users get an RTL Arabic document, every other
+            # language falls back to English.
+            lang = self.env.context.get('lang') or self.env.user.lang or 'en_US'
+            self = self.with_context(lang=lang)
         if report.report_name in _WATERMARK_REPORTS:
             if not data:
                 data = {}

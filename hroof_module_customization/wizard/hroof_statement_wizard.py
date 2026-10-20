@@ -2,6 +2,7 @@ from datetime import date
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
+from odoo.tools.misc import format_date, formatLang
 
 
 class HroofStatementWizard(models.TransientModel):
@@ -68,14 +69,14 @@ class HroofStatementWizard(models.TransientModel):
 
     def _get_move_description(self, move):
         if move.origin_payment_id:
-            return 'Payment received'
+            return _('Payment received')
         return {
-            'out_invoice': 'Customer invoice',
-            'out_refund': 'Credit note',
-            'out_receipt': 'Sales receipt',
-            'in_invoice': 'Vendor bill',
-            'in_refund': 'Vendor credit note',
-        }.get(move.move_type, 'Journal entry')
+            'out_invoice': _('Customer invoice'),
+            'out_refund': _('Credit note'),
+            'out_receipt': _('Sales receipt'),
+            'in_invoice': _('Vendor bill'),
+            'in_refund': _('Vendor credit note'),
+        }.get(move.move_type, _('Journal entry'))
 
     def _prepare_statement(self):
         """Compute the statement, its totals and the aging summary."""
@@ -160,6 +161,86 @@ class HroofStatementWizard(models.TransientModel):
         self.aging_over_90 = buckets['over_90']
         self.aging_total_overdue = (
             buckets['1_30'] + buckets['31_60'] + buckets['61_90'] + buckets['over_90'])
+
+    # ------------------------------------------------------------------
+    # Language / number formatting (Arabic statement)
+    # ------------------------------------------------------------------
+    _AR_DIGITS = str.maketrans('0123456789', '٠١٢٣٤٥٦٧٨٩')
+
+    # Printed currency signs whose Arabic form differs from the stored
+    # ``res.currency.symbol``.  That field is a plain (non-translated) Char, so
+    # e.g. SAR is stored as "SR" and must be localised here to print "ر.س".
+    _AR_CURRENCY_SYMBOLS = {
+        'SAR': 'ر.س',
+        'AED': 'د.إ',
+        'QAR': 'ر.ق',
+        'KWD': 'د.ك',
+        'BHD': 'د.ب',
+        'OMR': 'ر.ع.',
+        'JOD': 'د.أ',
+        'EGP': 'ج.م',
+    }
+
+    def _statement_currency_symbol(self, currency):
+        """Return the currency sign to print (Arabic sign when Arabic)."""
+        if not currency:
+            return ''
+        if self._statement_is_arabic():
+            return self._AR_CURRENCY_SYMBOLS.get(currency.name, currency.symbol)
+        return currency.symbol
+
+    def hroof_label(self, text):
+        """Translate a report label into the language the report is rendered in.
+
+        Called from the QWeb template so the *code* translation mechanism is
+        used: the English string is the key, ``env._`` resolves the module from
+        this method and the language from the rendering environment (which the
+        report forces to the user's UI language).  This keeps every label out
+        of hard-coded markup and makes it follow the report language.
+        """
+        return self.env._(text)
+
+    def _statement_is_arabic(self):
+        lang = self.env.context.get('lang') or self.env.user.lang or ''
+        return lang.startswith('ar')
+
+    def _statement_arabic_digits(self, text):
+        """Swap Latin digits/separators for their Arabic-Indic counterparts."""
+        if not text or not self._statement_is_arabic():
+            return text
+        return text.translate(self._AR_DIGITS).replace('.', '٫').replace(',', '٬')
+
+    def hroof_format_date(self, value):
+        """Format a date as dd/MM/yyyy (Arabic-Indic digits when Arabic)."""
+        if not value:
+            return ''
+        text = format_date(self.env, value, date_format='dd/MM/yyyy')
+        if self._statement_is_arabic():
+            text = text.translate(self._AR_DIGITS)
+        return text
+
+    def hroof_format_amount(self, value, currency=None):
+        """Format a monetary amount (Arabic-Indic digits when Arabic).
+
+        In English the exact same converter the ``monetary`` widget used is
+        called, so the output is byte-for-byte identical to the previous
+        ``t-field`` rendering. In Arabic the number is formatted without the
+        currency symbol first so that the symbol's own dots are never altered
+        by the digit conversion.
+        """
+        if value is False or value is None or value == '':
+            return ''
+        if not self._statement_is_arabic():
+            return self.env['ir.qweb.field.monetary'].value_to_html(
+                value, {'display_currency': currency})
+        digits = currency.decimal_places if currency else 2
+        number = self._statement_arabic_digits(formatLang(self.env, value, digits=digits))
+        if currency and currency.symbol:
+            symbol = self._statement_currency_symbol(currency)
+            if currency.position == 'after':
+                return '%s\u00a0%s' % (number, symbol)
+            return '%s\u00a0%s' % (symbol, number)
+        return number
 
     def action_print_statement(self):
         self.ensure_one()
