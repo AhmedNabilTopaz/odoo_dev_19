@@ -22,7 +22,7 @@ def generate_tlv_base64(*args):
 
 class AccountMove(models.Model):
     _name = "account.move"
-    _inherit = "account.move"
+    _inherit = ["account.move", "hroof.report.label.mixin", "hroof.report.lang.mixin"]
     einv_amount_sale_total = fields.Monetary(string="Amount sale total", compute="_compute_total", store='True',
                                              help="")
     einv_amount_discount_total = fields.Monetary(string="Amount discount total", compute="_compute_total", store='True',
@@ -39,6 +39,17 @@ class AccountMove(models.Model):
 
     einv_sa_confirmed = fields.Boolean(compute='_compute_einv_sa_confirmation_datetime', store=True)
     due_date = fields.Date(string='Due Date', default=fields.Date.context_today)
+
+    # Print methods for HROOF reports with specific languages
+    def action_print_hroof_invoice_ar(self):
+        self.ensure_one()
+        return self._hroof_print(
+            'hroof_module_customization.action_hroof_tax_invoice', self.HROOF_LANG_AR)
+
+    def action_print_hroof_invoice_en(self):
+        self.ensure_one()
+        return self._hroof_print(
+            'hroof_module_customization.action_hroof_tax_invoice', self.HROOF_LANG_EN)
 
     def _compute_einv_sa_confirmation_datetime(self):
         for move in self:

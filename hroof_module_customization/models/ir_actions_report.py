@@ -18,18 +18,15 @@ class IrActionsReport(models.Model):
 
     def _render_qweb_html(self, report_ref, docids, data=None):
         report = self._get_report(report_ref)
-        if report.report_name == _PO_REPORT_NAME:
-            # The Hroof P.O report is an English / LTR document: force the
-            # rendering language so amounts, dates and numbers use Latin digits
-            # and the same layout on every user's locale.
-            self = self.with_context(lang='en_US')
-        if report.report_name == _STATEMENT_REPORT_NAME:
-            # The statement follows the interface language of the user who
-            # prints it: Arabic users get an RTL Arabic document, every other
-            # language falls back to English.
+        if report.report_name in _WATERMARK_REPORTS:
+            # All three custom reports follow the language of the user who
+            # prints them: Arabic users get an RTL Arabic document, every
+            # other language falls back to English.  The context language
+            # wins (it is set when a report is triggered from a record that
+            # carries its own language), then the user's interface language.
             lang = self.env.context.get('lang') or self.env.user.lang or 'en_US'
             self = self.with_context(lang=lang)
-        if report.report_name in _WATERMARK_REPORTS:
+
             if not data:
                 data = {}
 

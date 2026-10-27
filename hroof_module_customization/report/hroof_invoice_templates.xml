@@ -4,7 +4,9 @@
         <t t-call="web.report_layout">
             <t t-set="o" t-value="doc"/>
             <t t-foreach="docs" t-as="o">
-                <t t-set="o" t-value="o.with_context(lang='ar_001')"/>
+                <t t-set="hroof_lang" t-value="env.context.get('lang') or env.user.lang or 'en_US'"/>
+                <t t-set="hroof_is_ar" t-value="hroof_lang.startswith('ar')"/>
+                <t t-set="o" t-value="o.with_context(lang=hroof_lang)"/>
                 <t t-set="l10n_sa_available" t-value="'l10n_sa_qr_code_str' in o._fields"/>
                 <t t-set="hroof_lines" t-value="o.invoice_line_ids.filtered(lambda l: l.display_type == 'product')"/>
                 <t t-set="hroof_first_tax" t-value="hroof_lines.tax_ids[:1]"/>
@@ -374,9 +376,91 @@
                     .hroof-total-final .hroof-total-amount-cell {
                     font-size: 33px;
                     }
+
+                    /* ============ HROOF INVOICE OVERRIDES (language direction) ============ */
+                    /* Arabic / RTL: the base layout is already RTL; restore the
+                       alignment that used to live in inline styles. */
+                    .hroof_invoice.hroof-rtl .hroof-info-row-label,
+                    .hroof_invoice.hroof-rtl .hroof-info-row-value {
+                    text-align: right !important;
+                    }
+
+                    /* English / LTR: mirror the RTL base layout. */
+                    .hroof_invoice.hroof-ltr {
+                    direction: ltr !important;
+                    text-align: left !important;
+                    }
+                    .hroof_invoice.hroof-ltr .hroof-header-right,
+                    .hroof_invoice.hroof-ltr .hroof-info-row-table,
+                    .hroof_invoice.hroof-ltr .hroof-party-row,
+                    .hroof_invoice.hroof-ltr .hroof-fields-row,
+                    .hroof_invoice.hroof-ltr .hroof-info-card,
+                    .hroof_invoice.hroof-ltr .hroof-cr-card,
+                    .hroof_invoice.hroof-ltr .hroof-total-box,
+                    .hroof_invoice.hroof-ltr .hroof-info-box {
+                    direction: ltr !important;
+                    }
+                    .hroof_invoice.hroof-ltr .hroof-company-name,
+                    .hroof_invoice.hroof-ltr .hroof-info-row-label,
+                    .hroof_invoice.hroof-ltr .hroof-info-row-value,
+                    .hroof_invoice.hroof-ltr .hroof-party-title,
+                    .hroof_invoice.hroof-ltr .hroof-field-label,
+                    .hroof_invoice.hroof-ltr .hroof-field-value {
+                    text-align: left !important;
+                    }
+                    .hroof_invoice.hroof-ltr .hroof-info-row-value {
+                    direction: ltr !important;
+                    }
+                    .hroof_invoice.hroof-ltr .hroof-company-name {
+                    direction: ltr !important;
+                    }
+                    .hroof_invoice.hroof-ltr .hroof-field-divider {
+                    border-right: 0 !important;
+                    border-left: 1px solid #000000 !important;
+                    }
+                    .hroof_invoice.hroof-ltr .hroof-total-label-cell {
+                    text-align: left !important;
+                    direction: ltr !important;
+                    }
+                    .hroof_invoice.hroof-ltr .hroof-total-amount-cell {
+                    text-align: right !important;
+                    direction: ltr !important;
+                    }
+                    .hroof_invoice.hroof-ltr .hroof-bullet {
+                    margin-left: 0;
+                    margin-right: 6px;
+                    }
+                    /* "Tax Invoice" is wider than the Arabic title: keep it on one line. */
+                    .hroof_invoice.hroof-ltr .hroof-invoice-title {
+                    font-size: 40px;
+                    white-space: nowrap;
+                    }
+                    /* Mirror the product table dividers. */
+                    .hroof_invoice.hroof-ltr .hroof-table th,
+                    .hroof_invoice.hroof-ltr .hroof-table td {
+                    border-left: 0 !important;
+                    border-right: 2px solid #57C37A !important;
+                    }
+                    .hroof_invoice.hroof-ltr .hroof-table tr > *:last-child {
+                    border-right: 0 !important;
+                    }
+                    .hroof_invoice.hroof-ltr .hroof-watermark {
+                    left: auto;
+                    right: 10%;
+                    }
+                    /* QR sits on the outer (right) edge in LTR instead of the
+                       inline right:15px shift used by the RTL layout. */
+                    .hroof_invoice.hroof-ltr .hroof-qr-box {
+                    right: auto !important;
+                    left: 0 !important;
+                    margin-left: auto !important;
+                    margin-right: 0 !important;
+                    }
                 </style>
 
-                <div class="hroof_invoice" dir="rtl" lang="ar">
+                <div t-attf-class="hroof_invoice #{'hroof-rtl' if hroof_is_ar else 'hroof-ltr'}"
+                     t-att-dir="'rtl' if hroof_is_ar else 'ltr'"
+                     t-att-lang="hroof_lang">
 
                     <!-- ===== PART A &amp; B: HEADER BLOCK ===== -->
                     <div class="hroof-header-table">
@@ -394,7 +478,7 @@
                                 <tr>
                                     <td class="hroof-badge-td">
                                         <div class="hroof-title-badge">
-                                            <span class="hroof-invoice-title">فاتورة ضريبية</span>
+                                            <span class="hroof-invoice-title" t-out="o.hroof_label('Tax Invoice')"/>
                                         </div>
                                     </td>
                                     <td class="hroof-qr-td">
@@ -409,22 +493,13 @@
                             <div class="hroof-info-box">
                                 <table class="hroof-info-row-table">
                                     <tr>
-                                        <td style="text-align: left !important;">
-                                            <span class="hroof-info-row-label"
-                                                  style="text-align: right !important; color: #000000 !important;">الرقم
-                                                التسلسلي
-                                            </span>
-                                            <span class="hroof-info-row-value"
-                                                  style="text-align: right !important; color: #000000 !important;"
-                                                  t-field="o.name"/>
+                                        <td>
+                                            <span class="hroof-info-row-label" t-out="o.hroof_label('Serial number')"/>
+                                            <span class="hroof-info-row-value" t-field="o.name"/>
                                         </td>
-                                        <td style="text-align: left !important;">
-                                            <span class="hroof-info-row-label"
-                                                  style="text-align: right !important; color: #000000 !important;">
-                                                التاريخ
-                                            </span>
+                                        <td>
+                                            <span class="hroof-info-row-label" t-out="o.hroof_label('Date')"/>
                                             <span class="hroof-info-row-value"
-                                                  style="text-align: right !important; color: #000000 !important;"
                                                   t-field="o.create_date"
                                                   t-options='{"widget": "datetime", "format": "yyyy/ MM / dd - HH:mm:ss"}'/>
                                         </td>
@@ -444,18 +519,18 @@
                                         <span class="hroof-bullet">
                                             <span class="hroof-bullet-inner"/>
                                         </span>
-                                        معلومات البائع
+                                        <t t-out="o.hroof_label('Seller information')"/>
                                     </div>
                                     <table class="hroof-fields-row">
                                         <tr>
                                             <td class="hroof-field-divider" style="width: 34%;">
-                                                <div class="hroof-field-label">اسم</div>
+                                                <div class="hroof-field-label" t-out="o.hroof_label('Name')"/>
                                                 <div class="hroof-field-value">
                                                     <span t-field="o.company_id.display_name"/>
                                                 </div>
                                             </td>
                                             <td class="hroof-field-divider" style="width: 60%;">
-                                                <div class="hroof-field-label">عنوان البائع</div>
+                                                <div class="hroof-field-label" t-out="o.hroof_label('Seller address')"/>
                                                 <div class="hroof-field-value">
                                                     <span t-esc="', '.join(filter(None, [
         o.company_id.street,
@@ -467,8 +542,7 @@
                                                 </div>
                                             </td>
                                             <td class="hroof-field-divider" style="width: 15%;">
-                                                <div class="hroof-field-label">رقم تسجيل ضريبة القيمة المضافة للبائع
-                                                </div>
+                                                <div class="hroof-field-label" t-out="o.hroof_label('Seller VAT registration number')"/>
                                                 <div class="hroof-field-value hroof-field-value-ltr">
                                                     <span t-field="o.company_id.vat"/>
                                                 </div>
@@ -480,7 +554,7 @@
                                     <table class="hroof-fields-row">
                                         <tr>
                                             <td class="hroof-field-divider">
-                                                <div class="hroof-field-label">رقم السجل التجاري</div>
+                                                <div class="hroof-field-label" t-out="o.hroof_label('Commercial registration number')"/>
                                                 <div class="hroof-field-value hroof-field-value-ltr">
                                                     <t t-if="o.company_id.company_registry">
                                                         <span t-field="o.company_id.company_registry"/>
@@ -506,18 +580,18 @@
                                         <span class="hroof-bullet">
                                             <span class="hroof-bullet-inner"/>
                                         </span>
-                                        معلومات المشترى
+                                        <t t-out="o.hroof_label('Buyer information')"/>
                                     </div>
                                     <table class="hroof-fields-row">
                                         <tr>
                                             <td class="hroof-field-divider" style="width: 34%;">
-                                                <div class="hroof-field-label">اسم</div>
+                                                <div class="hroof-field-label" t-out="o.hroof_label('Name')"/>
                                                 <div class="hroof-field-value">
                                                     <span t-field="o.partner_id.display_name"/>
                                                 </div>
                                             </td>
                                             <td class="hroof-field-divider" style="width: 60%;">
-                                                <div class="hroof-field-label">عنوان المشتري</div>
+                                                <div class="hroof-field-label" t-out="o.hroof_label('Buyer address')"/>
                                                 <div class="hroof-field-value">
                                                     <span t-esc="', '.join(filter(None, [
                                 o.partner_id.street,
@@ -529,8 +603,7 @@
                                                 </div>
                                             </td>
                                             <td class="hroof-field-divider" style="width: 15%;">
-                                                <div class="hroof-field-label">رقم تسجيل ضريبة القيمة المضافة للمشتري
-                                                </div>
+                                                <div class="hroof-field-label" t-out="o.hroof_label('Buyer VAT registration number')"/>
                                                 <div class="hroof-field-value hroof-field-value-ltr">
                                                     <span t-field="o.partner_id.vat"/>
                                                 </div>
@@ -542,7 +615,7 @@
                                     <table class="hroof-fields-row">
                                         <tr>
                                             <td class="hroof-field-divider">
-                                                <div class="hroof-field-label">رقم السجل التجاري</div>
+                                                <div class="hroof-field-label" t-out="o.hroof_label('Commercial registration number')"/>
                                                 <div class="hroof-field-value hroof-field-value-ltr">
                                                     <t t-if="o.partner_id.company_registry">
                                                         <span t-field="o.partner_id.company_registry"/>
@@ -564,14 +637,16 @@
                         <table class="hroof-table">
                             <thead>
                                 <tr>
-                                    <th style="width: 18%;">المنتج</th>
-                                    <th style="width: 12%;">سعر الوحدة</th>
-                                    <th style="width: 10%;">الكمية</th>
-                                    <th style="width: 15%;">المجموع الفرعي<br/>بدون الضريبة
+                                    <th style="width: 18%;" t-out="o.hroof_label('Product')"/>
+                                    <th style="width: 12%;" t-out="o.hroof_label('Unit price')"/>
+                                    <th style="width: 10%;" t-out="o.hroof_label('Quantity')"/>
+                                    <th style="width: 15%;">
+                                        <t t-out="o.hroof_label('Subtotal excl. VAT')"/>
                                     </th>
-                                    <th style="width: 10%;">نسبة الضريبة</th>
-                                    <th style="width: 15%;">قيمة الضريبة</th>
-                                    <th style="width: 20%;">المجموع شامل<br/>ضريبة القيمة المضافة
+                                    <th style="width: 10%;" t-out="o.hroof_label('VAT rate')"/>
+                                    <th style="width: 15%;" t-out="o.hroof_label('VAT amount')"/>
+                                    <th style="width: 20%;">
+                                        <t t-out="o.hroof_label('Total incl. VAT')"/>
                                     </th>
                                 </tr>
                             </thead>
@@ -629,7 +704,7 @@
                                         <span class="hroof-bullet">
                                             <span class="hroof-bullet-inner"/>
                                         </span>
-                                        المجموع
+                                        <t t-out="o.hroof_label('Total')"/>
                                     </td>
                                     <td class="hroof-total-amount-cell">
                                         <span t-field="o.amount_untaxed"
@@ -645,7 +720,7 @@
                                         <span class="hroof-bullet">
                                             <span class="hroof-bullet-inner"/>
                                         </span>
-                                        ضريبة القيمة المضافة
+                                        <t t-out="o.hroof_label('VAT')"/>
                                         <t t-if="hroof_first_tax">(%<t t-esc="'%g' % hroof_first_tax.amount"/>)
                                         </t>
                                     </td>
@@ -663,7 +738,7 @@
                                         <span class="hroof-bullet">
                                             <span class="hroof-bullet-inner"/>
                                         </span>
-                                        المجموع مع الضريبة
+                                        <t t-out="o.hroof_label('Total with VAT')"/>
                                         <t t-if="hroof_first_tax">(%<t t-esc="'%g' % hroof_first_tax.amount"/>)
                                         </t>
                                     </td>
@@ -682,21 +757,21 @@
                             <span class="hroof-bullet">
                                 <span class="hroof-bullet-inner"/>
                             </span>
-                            <span style="font-size: 33px; font-weight: 400; color: #222;">معلومات التحويل البنكي</span>
+                            <span style="font-size: 33px; font-weight: 400; color: #222;" t-out="o.hroof_label('Bank transfer details')"/>
                         </div>
                         <table class="hroof-fields-row">
                             <tr>
                                 <td class="hroof-field-divider"
-                                    style="width: 28%; vertical-align: top; padding: 0 10px; text-align: right;">
-                                    <div class="hroof-field-label">البنك</div>
-                                    <div class="hroof-field-value">Riyadh Bank</div>
+                                    style="width: 28%; vertical-align: top; padding: 0 10px;">
+                                    <div class="hroof-field-label" t-out="o.hroof_label('Bank')"/>
+                                    <div class="hroof-field-value" t-out="o.hroof_label('Riyadh Bank')"/>
                                 </td>
                                 <td class="hroof-field-divider" style="width: 44%;">
-                                    <div class="hroof-field-label">اسم الحساب</div>
-                                    <div class="hroof-field-value">شركة حواس المعرفة للتجارة المحدودة</div>
+                                    <div class="hroof-field-label" t-out="o.hroof_label('Account name')"/>
+                                    <div class="hroof-field-value" t-out="o.hroof_label(&quot;Hawas Al Ma'rifa Trading Co. Ltd.&quot;)"/>
                                 </td>
                                 <td class="hroof-field-divider" style="width: 28%;">
-                                    <div class="hroof-field-label">رقم الحساب</div>
+                                    <div class="hroof-field-label" t-out="o.hroof_label('Account no.')"/>
                                     <div class="hroof-field-value hroof-field-value-ltr">2582140899940</div>
                                 </td>
                             </tr>
@@ -704,12 +779,12 @@
                         <table class="hroof-fields-row" style="margin-top: 8px;">
                             <tr>
                                 <td class="hroof-field-divider"
-                                    style="width: 50%; vertical-align: top; padding: 0 10px; text-align: right;">
-                                    <div class="hroof-field-label">Swift Code</div>
+                                    style="width: 50%; vertical-align: top; padding: 0 10px;">
+                                    <div class="hroof-field-label" t-out="o.hroof_label('Swift Code')"/>
                                     <div class="hroof-field-value hroof-field-value-ltr">RIBLSARIXXX</div>
                                 </td>
                                 <td class="hroof-field-divider" style="width: 50%;">
-                                    <div class="hroof-field-label">IBAN</div>
+                                    <div class="hroof-field-label" t-out="o.hroof_label('IBAN')"/>
                                     <div class="hroof-field-value hroof-field-value-ltr">SA8520000002582140899940</div>
                                 </td>
                             </tr>

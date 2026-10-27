@@ -1,0 +1,28 @@
+/* hroof_quotation.css
+   Scoped styles for the HROOF Quotation report.
+   Primary styling is embedded in the QWeb template for reliable
+   wkhtmltopdf rendering. This file is available for future asset
+   loading if needed.
+*/
+
+.hroof-quotation {
+    font-family: 'Noto Sans Arabic', 'Segoe UI', 'Tahoma', 'Arial', 'Traditional Arabic', sans-serif;
+    color: #222222;
+    font-size: 11px;
+    line-height: 1.45;
+}
+
+.hroof-quotation,
+.hroof-quotation * {
+    font-family: 'Noto Sans Arabic', 'Segoe UI', 'Tahoma', 'Arial', 'Traditional Arabic', sans-serif !important;
+}
+
+.hroof-quotation.hroof-rtl {
+    direction: rtl;
+    text-align: right;
+}
+
+.hroof-quotation.hroof-ltr {
+    direction: ltr;
+    text-align: left;
+}

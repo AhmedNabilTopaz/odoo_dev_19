@@ -8,6 +8,7 @@ from odoo.tools.misc import format_date, formatLang
 class HroofStatementWizard(models.TransientModel):
     _name = 'hroof.statement.wizard'
     _description = 'Statement of Account Wizard'
+    _inherit = ['hroof.report.lang.mixin']
 
     partner_id = fields.Many2one('res.partner', string='Customer', required=True)
     company_id = fields.Many2one(
@@ -247,6 +248,18 @@ class HroofStatementWizard(models.TransientModel):
         self._prepare_statement()
         return self.env.ref(
             'hroof_module_customization.action_hroof_statement').report_action(self)
+
+    def action_print_hroof_statement_ar(self):
+        self.ensure_one()
+        self._prepare_statement()
+        return self._hroof_print(
+            'hroof_module_customization.action_hroof_statement', self.HROOF_LANG_AR)
+
+    def action_print_hroof_statement_en(self):
+        self.ensure_one()
+        self._prepare_statement()
+        return self._hroof_print(
+            'hroof_module_customization.action_hroof_statement', self.HROOF_LANG_EN)
 
 
 class HroofStatementLine(models.TransientModel):

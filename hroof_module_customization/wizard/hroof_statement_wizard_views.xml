@@ -7,8 +7,7 @@
             <form string="Statement of Account">
                 <group>
                     <group>
-                        <field name="partner_id"/>
-                        <field name="company_id" groups="base.group_multi_company"/>
+                        <field name="partner_id" options="{'no_create': True}"/>
                         <field name="currency_id"/>
                     </group>
                     <group>
@@ -16,10 +15,11 @@
                         <field name="date_to"/>
                     </group>
                 </group>
+                <div class="text-muted small mt-2">
+                    Choose the customer and period, then print in the language you need.
+                </div>
                 <footer>
-                    <button name="action_print_statement" type="object"
-                            string="Print Statement" class="btn-primary"/>
-                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                    <button string="Cancel" class="btn-link" special="cancel"/>
                 </footer>
             </form>
         </field>
