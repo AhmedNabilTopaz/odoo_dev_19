@@ -10,7 +10,9 @@ _logger = logging.getLogger(__name__)
 _REPORT_NAME = 'hroof_module_customization.hroof_tax_invoice_document'
 _STATEMENT_REPORT_NAME = 'hroof_module_customization.hroof_statement_document'
 _PO_REPORT_NAME = 'hroof_module_customization.hroof_po_document'
+_QUOTATION_REPORT_NAME = 'hroof_module_customization.hroof_quotation_document'
 _WATERMARK_REPORTS = (_REPORT_NAME, _STATEMENT_REPORT_NAME, _PO_REPORT_NAME)
+_STAMP_REPORTS = (_PO_REPORT_NAME, _QUOTATION_REPORT_NAME)
 
 
 class IrActionsReport(models.Model):
@@ -18,6 +20,10 @@ class IrActionsReport(models.Model):
 
     def _render_qweb_html(self, report_ref, docids, data=None):
         report = self._get_report(report_ref)
+        base_img_dir = os.path.join(
+            os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+            'static', 'src', 'img',
+        )
         if report.report_name in _WATERMARK_REPORTS:
             # All three custom reports follow the language of the user who
             # prints them: Arabic users get an RTL Arabic document, every
@@ -30,11 +36,6 @@ class IrActionsReport(models.Model):
             if not data:
                 data = {}
 
-            base_img_dir = os.path.join(
-                os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-                'static', 'src', 'img',
-            )
-
             bg_path = os.path.join(base_img_dir, 'background.png')
             if os.path.exists(bg_path):
                 with open(bg_path, 'rb') as f:
@@ -42,6 +43,17 @@ class IrActionsReport(models.Model):
             else:
                 _logger.warning("Background image not found: %s", bg_path)
                 data['background_image_b64'] = ''
+
+        if report.report_name in _STAMP_REPORTS:
+            if not data:
+                data = {}
+            stamp_path = os.path.join(base_img_dir, 'stamp.jpeg')
+            if os.path.exists(stamp_path):
+                with open(stamp_path, 'rb') as f:
+                    data['stamp_image_b64'] = base64.b64encode(f.read()).decode()
+            else:
+                _logger.warning("Stamp image not found: %s", stamp_path)
+                data['stamp_image_b64'] = ''
 
         return super()._render_qweb_html(report_ref, docids, data)
 
