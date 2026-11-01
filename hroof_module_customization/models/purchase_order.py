@@ -9,6 +9,7 @@ class PurchaseOrder(models.Model):
 
     service_start_date = fields.Date(string="Service Start Date", copy=False, tracking=True)
     service_end_date = fields.Date(string="Service End Date", copy=False, tracking=True)
+    supplier_quotation_number = fields.Char(string="Supplier Quotation Number", copy=True, tracking=True)
 
     @api.constrains('service_start_date', 'service_end_date')
     def _check_service_dates(self):

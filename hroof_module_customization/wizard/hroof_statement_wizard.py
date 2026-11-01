@@ -166,7 +166,9 @@ class HroofStatementWizard(models.TransientModel):
     # ------------------------------------------------------------------
     # Language / number formatting (Arabic statement)
     # ------------------------------------------------------------------
-    _AR_DIGITS = str.maketrans('0123456789', '٠١٢٣٤٥٦٧٨٩')
+    # The statement is printed with Western (ASCII) digits in every language,
+    # including Arabic, so amounts/dates stay readable for everyone.
+    _LATIN_DIGITS = str.maketrans('٠١٢٣٤٥٦٧٨٩', '0123456789')
 
     # Printed currency signs whose Arabic form differs from the stored
     # ``res.currency.symbol``.  That field is a plain (non-translated) Char, so
@@ -205,23 +207,28 @@ class HroofStatementWizard(models.TransientModel):
         lang = self.env.context.get('lang') or self.env.user.lang or ''
         return lang.startswith('ar')
 
-    def _statement_arabic_digits(self, text):
-        """Swap Latin digits/separators for their Arabic-Indic counterparts."""
-        if not text or not self._statement_is_arabic():
+    def _statement_latin_digits(self, text):
+        """Force Western (ASCII) digits and number separators.
+
+        Arabic locales may format numbers with Arabic-Indic digits
+        (٠١٢٣٤٥٦٧٨٩) and the U+066B / U+066C separators; the statement must
+        always print the default English form instead.
+        """
+        if not text:
             return text
-        return text.translate(self._AR_DIGITS).replace('.', '٫').replace(',', '٬')
+        return (text.translate(self._LATIN_DIGITS)
+                .replace('٫', '.')
+                .replace('٬', ','))
 
     def hroof_format_date(self, value):
-        """Format a date as dd/MM/yyyy (Arabic-Indic digits when Arabic)."""
+        """Format a date as dd/MM/yyyy using Western digits."""
         if not value:
             return ''
         text = format_date(self.env, value, date_format='dd/MM/yyyy')
-        if self._statement_is_arabic():
-            text = text.translate(self._AR_DIGITS)
-        return text
+        return self._statement_latin_digits(text)
 
     def hroof_format_amount(self, value, currency=None):
-        """Format a monetary amount (Arabic-Indic digits when Arabic).
+        """Format a monetary amount with Western digits.
 
         In English the exact same converter the ``monetary`` widget used is
         called, so the output is byte-for-byte identical to the previous
@@ -235,7 +242,7 @@ class HroofStatementWizard(models.TransientModel):
             return self.env['ir.qweb.field.monetary'].value_to_html(
                 value, {'display_currency': currency})
         digits = currency.decimal_places if currency else 2
-        number = self._statement_arabic_digits(formatLang(self.env, value, digits=digits))
+        number = self._statement_latin_digits(formatLang(self.env, value, digits=digits))
         if currency and currency.symbol:
             symbol = self._statement_currency_symbol(currency)
             if currency.position == 'after':

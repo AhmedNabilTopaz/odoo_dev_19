@@ -272,40 +272,42 @@
                     .hroof-po .hroof-total-box.hroof-total-final { border-width: 1px; }
 
                     /* ===== authorized by hroof ===== */
-                    /* 1px lighter tint (was 2px #57C37A via .hroof-card-box):
-                    overrides the shared card border for the auth card only */
-                    .hroof-po .hroof-po-auth-card { padding: 6px 12px 12px 12px; border: 1px solid #9ADBAF; }
-                    /* separate borders so the rounded corners render on the cells */
-                    .hroof-po .hroof-po-auth-tbl { width: 100%; table-layout: fixed; border-collapse: separate;
-                    border-spacing: 0; margin-top: 8px; }
-                    .hroof-po .hroof-po-auth-tbl td { vertical-align: top; }
-                    .hroof-po .hroof-po-auth-fields { width: 38%; padding: 2px 12px 0 2px; }
-                    /* the two box cells are real table cells, so they always stretch to the
-                    row height (set by the Name/Position/Date cell): their bottom edge
-                    lines up with the bottom of the Date row. height:100% + a fixed mm
-                    fallback are kept as requested (cells stretch either way). */
-                    .hroof-po .hroof-po-auth-box-td {
-                    width: 29%;
-                    height: 100%;
-                    min-height: 33mm;
-                    padding: 8px 10px;
-                    box-sizing: border-box;
+                    /* Compact card that sits on the LEFT of the page (in both
+                       English and Arabic renderings) and only contains the
+                       company stamp area.
+                       NOTE: the table itself is 30% wide. Putting a smaller
+                       width on a single cell of a 100%-wide fixed table makes
+                       the cell absorb the remaining space (that was the
+                       full-width bug). */
+                    .hroof-po .hroof-po-auth-block {
+                    direction: ltr;
+                    text-align: left;
+                    }
+                    .hroof-po .hroof-po-auth-row {
+                    width: 30%;
+                    margin: 0;
+                    table-layout: fixed;
+                    border-collapse: separate;
+                    border-spacing: 0;
+                    direction: ltr;
+                    }
+                    .hroof-po .hroof-po-auth-cell {
+                    width: 100%;
+                    padding: 0;
                     vertical-align: top;
+                    text-align: left;
+                    }
+                    .hroof-po .hroof-po-auth-card {
+                    padding: 6px 10px 10px 10px;
+                    border: 1px solid #9ADBAF;
+                    }
+                    .hroof-po .hroof-po-stamp-box {
                     border: 1px solid #9ADBAF;
                     border-radius: 11px 3px 11px 3px;
+                    height: 30mm;
+                    padding: 8px 10px;
                     }
-                    .hroof-po .hroof-po-auth-gap { width: 4%; padding: 0; }
-                    .hroof-po .hroof-po-sign-line { position: relative; margin-bottom: 24px; }
-                    .hroof-po .hroof-po-sign-line:last-child { margin-bottom: 0; }
                     .hroof-po .hroof-po-sign-label { font-size: 18.95px; font-weight: 700; color: #111111; line-height: 1.3; font-family: 'Plus Jakarta Sans', 'Cairo', sans-serif !important; }
-                    .hroof-po .hroof-po-sign-bar {
-                    position: absolute;
-                    left: 6px;
-                    right: 0;
-                    bottom: -1px;
-                    border-bottom: 1px solid #555555;
-                    }
-                    .hroof-po .hroof-po-sign-bar-off { left: 78px; }
 
                     /* ===== footer ===== */
                     .hroof-po .hroof-watermark { position: fixed; top: 44%; left: 20%; width: 60%; opacity: 0.5;
@@ -378,9 +380,12 @@
                     text-align: left !important;
                     direction: ltr !important;
                     }
-                    .hroof-po.hroof-rtl .hroof-po-auth-fields { padding: 2px 2px 0 12px; }
-                    .hroof-po.hroof-rtl .hroof-po-sign-bar { left: 0; right: 6px; }
-                    .hroof-po.hroof-rtl .hroof-po-sign-bar-off { left: auto; right: 78px; }
+                    .hroof-po.hroof-rtl .hroof-po-auth-row { direction: ltr !important; }
+                    .hroof-po.hroof-rtl .hroof-po-auth-cell { text-align: left !important; }
+                    .hroof-po.hroof-rtl .hroof-po-auth-card {
+                    direction: rtl !important;
+                    text-align: right !important;
+                    }
                     .hroof-po.hroof-rtl .hroof-po-terms-col + .hroof-po-terms-col {
                     border-left: 0;
                     border-right: 2px solid #57C37A;
@@ -564,9 +569,9 @@
                                                     </div>
                                                 </td>
                                                 <td class="hroof-field-divider" style="width: 25%;">
-                                                    <div class="hroof-field-label" t-out="o.hroof_label('Requested by')"/>
-                                                    <div class="hroof-field-value">
-                                                        <span t-if="o.user_id" t-field="o.user_id.name"/>
+                                                    <div class="hroof-field-label" t-out="o.hroof_label('Supplier quotation no.')"/>
+                                                    <div class="hroof-field-value hroof-field-value-ltr">
+                                                        <span t-if="o.supplier_quotation_number" t-field="o.supplier_quotation_number"/>
                                                     </div>
                                                 </td>
                                             </tr>
@@ -684,10 +689,10 @@
                         </div>
                     </div>
                     <!-- ===== AUTHORIZED BY HROOF ===== -->
-                    <div class="hroof-party-block">
-                        <table class="hroof-party-row">
+                    <div class="hroof-party-block hroof-po-auth-block">
+                        <table class="hroof-po-auth-row">
                             <tr>
-                                <td>
+                                <td class="hroof-po-auth-cell">
                                     <div class="hroof-card-box hroof-info-card hroof-po-auth-card">
                                         <div class="hroof-party-title hroof-po-card-title">
                                             <span class="hroof-bullet">
@@ -695,27 +700,9 @@
                                             </span>
                                             <t t-out="o.hroof_label('Authorized by Hroof')"/>
                                         </div>
-                                        <table class="hroof-po-auth-tbl">
-                                            <tr>
-                                                <td class="hroof-po-auth-fields" style="width: 38%;">
-                                                    <div class="hroof-po-sign-line">
-                                                        <span class="hroof-po-sign-label" t-out="o.hroof_label('Name')"/>
-                                                        <span class="hroof-po-sign-bar hroof-po-sign-bar-off"/>
-                                                    </div>
-                                                    <div class="hroof-po-sign-line">
-                                                        <span class="hroof-po-sign-label" t-out="o.hroof_label('Position')"/>
-                                                        <span class="hroof-po-sign-bar hroof-po-sign-bar-off"/>
-                                                    </div>
-                                                    <div class="hroof-po-sign-line">
-                                                        <span class="hroof-po-sign-label" t-out="o.hroof_label('Date')"/>
-                                                        <span class="hroof-po-sign-bar hroof-po-sign-bar-off"/>
-                                                    </div>
-                                                </td>
-                                                <td class="hroof-po-auth-box-td" style="width: 62%;">
-                                                    <span class="hroof-po-sign-label" t-out="o.hroof_label('Company stamp')"/>
-                                                </td>
-                                            </tr>
-                                        </table>
+                                        <div class="hroof-po-stamp-box">
+                                            <span class="hroof-po-sign-label" t-out="o.hroof_label('Company stamp')"/>
+                                        </div>
                                     </div>
                                 </td>
                             </tr>

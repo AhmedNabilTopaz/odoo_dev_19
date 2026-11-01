@@ -511,6 +511,17 @@ msgstr "مقدم الطلب"
 #. module: hroof_module_customization
 #. odoo-python
 #: code:addons/hroof_module_customization/models/hroof_report_mixin.py:0
+msgid "Supplier quotation no."
+msgstr "رقم عرض سعر المورد"
+
+#. module: hroof_module_customization
+#: model:ir.model.fields,field_description:hroof_module_customization.field_purchase_order__supplier_quotation_number
+msgid "Supplier Quotation Number"
+msgstr "رقم عرض سعر المورد"
+
+#. module: hroof_module_customization
+#. odoo-python
+#: code:addons/hroof_module_customization/models/hroof_report_mixin.py:0
 msgid "No."
 msgstr "م."
 
@@ -862,8 +873,8 @@ msgstr "رقم عرض السعر"
 #. odoo-python
 #: code:addons/hroof_module_customization/models/hroof_report_mixin.py:0
 #: model_terms:ir.ui.view,arch_db:hroof_module_customization.hroof_quotation_document
-msgid "Valid until"
-msgstr "صالح حتى"
+msgid "Quotation Date"
+msgstr "تاريخ الفاتورة"
 
 #. module: hroof_module_customization
 #. odoo-python
