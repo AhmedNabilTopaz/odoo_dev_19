@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_hroof_balance_confirmation_wizard_form" model="ir.ui.view">
+        <field name="name">hroof.balance.confirmation.wizard.form</field>
+        <field name="model">hroof.balance.confirmation.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Balance Confirmation">
+                <group>
+                    <group string="Counterparty">
+                        <field name="partner_id" options="{'no_create': True}"/>
+                        <field name="partner_type" widget="radio" options="{'horizontal': true}"/>
+                        <field name="partner_attn" placeholder="e.g. Finance Department"/>
+                        <field name="company_id" invisible="1"/>
+                        <field name="currency_id" invisible="1"/>
+                    </group>
+                    <group string="Confirmation">
+                        <field name="reference" placeholder="Assigned when printed" invisible="not reference"/>
+                        <field name="date"/>
+                        <field name="balance_date"/>
+                        <field name="reply_days"/>
+                        <field name="signatory_name"/>
+                    </group>
+                </group>
+                <group string="Auditors (the form is returned to them)">
+                    <group>
+                        <field name="audit_firm_name"/>
+                        <field name="audit_partner_name"/>
+                        <field name="audit_address"/>
+                    </group>
+                    <group>
+                        <field name="audit_email" widget="email"/>
+                        <field name="audit_phone" widget="phone"/>
+                    </group>
+                </group>
+                <separator string="Open items as at the balance date"/>
+                <field name="line_ids" nolabel="1">
+                    <list create="0" delete="0" edit="0">
+                        <field name="date"/>
+                        <field name="reference"/>
+                        <field name="item_type"/>
+                        <field name="date_maturity"/>
+                        <field name="currency_id" column_invisible="1"/>
+                        <field name="balance" sum="Total"/>
+                    </list>
+                </field>
+                <group class="oe_subtotal_footer">
+                    <field name="balance_amount"/>
+                </group>
+                <div class="text-muted small mt-2">
+                    Positive balance = due from the counterparty; negative = due to the counterparty.
+                    Auditor details default from the company settings.
+                </div>
+                <footer>
+                    <button name="action_print_hroof_confirmation_ar" type="object"
+                            string="Print (Arabic)" class="btn-success" title="Print in Arabic"/>
+                    <button name="action_print_hroof_confirmation_en" type="object"
+                            string="Print (English)" class="btn-warning" title="Print in English"/>
+                    <button string="Cancel" class="btn-link" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>
+
