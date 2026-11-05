@@ -1,15 +1,17 @@
 {
     'name': 'HROOF Module Customization',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.1.0',
     'author': 'Mohamed Azaz | Senior Odoo Developer',
     'category': 'Accounting/Reporting',
-    'summary': 'Custom HROOF Tax Invoice, Purchase Order, Quotation and Statement printable reports',
+    'summary': 'Custom HROOF Tax Invoice, Purchase Order, Quotation, Statement and Works Receipt printable reports',
     'description': """
 Adds custom HROOF printable PDF reports:
 - HROOF Tax Invoice (account.move)
 - Hroof P.O Report (purchase.order)
 - Hroof Quotation Report (sale.order)
 - Statement of Account
+- Balance Confirmation
+- Works Receipt & Acceptance Voucher (purchase.order)
 
 Leaves the default Odoo reports untouched.
     """,
@@ -21,21 +23,28 @@ Leaves the default Odoo reports untouched.
     ],
     'data': [
         'security/ir.model.access.csv',
+        'data/hroof_sequence.xml',
         'views/account_move.xml',
         'views/purchase_order.xml',
         'views/sale_order.xml',
         'views/res_partner_views.xml',
-        'views/hroof_print_buttons.xml',
+        'views/res_company_views.xml',
         'wizard/hroof_statement_wizard_views.xml',
+        'wizard/hroof_balance_confirmation_wizard_views.xml',
+        'views/hroof_print_buttons.xml',
         'report/report_paperformat.xml',
         'report/hroof_invoice_report.xml',
         'report/hroof_invoice_templates.xml',
         'report/hroof_statement_report.xml',
         'report/hroof_statement_templates.xml',
+        'report/hroof_confirmation_report.xml',
+        'report/hroof_confirmation_templates.xml',
         'report/hroof_po_report.xml',
         'report/hroof_po_templates.xml',
         'report/hroof_quotation_report.xml',
         'report/hroof_quotation_templates.xml',
+        'report/hroof_receipt_report.xml',
+        'report/hroof_receipt_templates.xml',
     ],
     'assets': {
         'web.report_assets_common': [

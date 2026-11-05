@@ -11,7 +11,10 @@ _REPORT_NAME = 'hroof_module_customization.hroof_tax_invoice_document'
 _STATEMENT_REPORT_NAME = 'hroof_module_customization.hroof_statement_document'
 _PO_REPORT_NAME = 'hroof_module_customization.hroof_po_document'
 _QUOTATION_REPORT_NAME = 'hroof_module_customization.hroof_quotation_document'
-_WATERMARK_REPORTS = (_REPORT_NAME, _STATEMENT_REPORT_NAME, _PO_REPORT_NAME)
+_RECEIPT_REPORT_NAME = 'hroof_module_customization.hroof_work_receipt_document'
+_CONFIRMATION_REPORT_NAME = 'hroof_module_customization.hroof_balance_confirmation_document'
+_WATERMARK_REPORTS = (_REPORT_NAME, _STATEMENT_REPORT_NAME, _PO_REPORT_NAME, _RECEIPT_REPORT_NAME,
+                      _CONFIRMATION_REPORT_NAME)
 _STAMP_REPORTS = (_PO_REPORT_NAME, _QUOTATION_REPORT_NAME)
 
 

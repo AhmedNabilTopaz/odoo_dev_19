@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="action_hroof_balance_confirmation" model="ir.actions.report">
+            <field name="name">Balance Confirmation</field>
+            <field name="model">hroof.balance.confirmation.wizard</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">hroof_module_customization.hroof_balance_confirmation_document</field>
+            <field name="report_file">hroof_module_customization.hroof_balance_confirmation_document</field>
+            <field name="print_report_name">'Balance Confirmation - %s' % (object.reference or object.partner_id.name)</field>
+            <field name="paperformat_id" ref="hroof_module_customization.paperformat_hroof_invoice"/>
+        </record>
+    </data>
+</odoo>
+

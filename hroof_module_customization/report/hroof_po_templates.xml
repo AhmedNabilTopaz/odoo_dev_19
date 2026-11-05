@@ -62,7 +62,10 @@
                     }
                     .hroof-po * { box-sizing: border-box; }
                     .hroof-po table { border-collapse: collapse; }
-                    .hroof-po [dir="rtl"], .hroof-po .hroof-ar {
+                    .hroof-po[dir="rtl"],
+                    .hroof-po [dir="rtl"],
+                    .hroof-po.hroof-rtl,
+                    .hroof-po .hroof-ar {
                     font-family: 'Cairo', 'Plus Jakarta Sans', sans-serif;
                     }
 

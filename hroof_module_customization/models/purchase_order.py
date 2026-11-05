@@ -11,12 +11,162 @@ class PurchaseOrder(models.Model):
     service_end_date = fields.Date(string="Service End Date", copy=False, tracking=True)
     supplier_quotation_number = fields.Char(string="Supplier Quotation Number", copy=True, tracking=True)
 
+    # ------------------------------------------------------------------
+    # Works receipt voucher (سند استلام أعمال)
+    # ------------------------------------------------------------------
+    work_receipt_number = fields.Char(
+        string="Work Receipt No.", copy=False, readonly=True, index=True)
+    work_receipt_date = fields.Date(
+        string="Work Receipt Date", copy=False, default=fields.Date.context_today)
+    actual_delivery_date = fields.Date(string="Actual Delivery Date", copy=False)
+    delivery_method_location = fields.Char(string="Delivery Method / Location", copy=False)
+    receipt_attachment_ids = fields.Many2many(
+        'ir.attachment',
+        'purchase_order_hroof_receipt_attachment_rel',
+        'purchase_order_id',
+        'attachment_id',
+        string="Receipt Attachments",
+    )
+    receipt_acceptance_type = fields.Selection(
+        selection=[
+            ('final', 'Final acceptance'),
+            ('conditional', 'Conditional acceptance'),
+        ],
+        string="Acceptance Type",
+        default='final',
+        copy=False,
+    )
+    receipt_acceptance_notes = fields.Text(string="Acceptance Notes", copy=False)
+
     @api.constrains('service_start_date', 'service_end_date')
     def _check_service_dates(self):
         for order in self:
             if (order.service_start_date and order.service_end_date
                     and order.service_end_date < order.service_start_date):
                 raise ValidationError(_("Service End Date cannot be before Service Start Date."))
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        orders = super().create(vals_list)
+        for order in orders:
+            if not order.work_receipt_number:
+                order.work_receipt_number = order._hroof_next_receipt_number()
+        return orders
+
+    def _hroof_next_receipt_number(self):
+        """Return the next WR/<current year>/<00001> receipt number."""
+        self.ensure_one()
+        sequence_model = self.env['ir.sequence'].sudo()
+        number = sequence_model.next_by_code('hroof.work.receipt')
+        if number:
+            return number
+        # Safety net: the data file creates the sequence, but never fail a PO
+        # creation if it was removed by mistake.
+        sequence_model.create({
+            'name': 'HROOF Work Receipt Number',
+            'code': 'hroof.work.receipt',
+            'prefix': 'WR/%(year)s/',
+            'padding': 5,
+            'number_next': 1,
+            'number_increment': 1,
+            'implementation': 'no_gap',
+            'company_id': False,
+            'use_date_range': False,
+        })
+        return sequence_model.next_by_code('hroof.work.receipt')
+
+    def _hroof_receipt_analytic_accounts(self):
+        """Analytic accounts carried by the PO lines (one voucher per order)."""
+        self.ensure_one()
+        Account = self.env['account.analytic.account']
+        account_ids = set()
+        for line in self.order_line.filtered(lambda l: not l.display_type):
+            for key in (line.analytic_distribution or {}):
+                account_ids.update(
+                    int(account_id) for account_id in str(key).split(',')
+                    if account_id.strip().isdigit()
+                )
+        return Account.browse(sorted(account_ids))
+
+    def get_hroof_receipt_project(self):
+        """Project name taken from the analytic account of the PO lines.
+
+        When several analytic accounts are distributed on the order, prefer the
+        ones linked to a customer: those carry the real project name, while the
+        generic internal accounts (e.g. "Project", "Finance") have no partner.
+        """
+        self.ensure_one()
+        accounts = self._hroof_receipt_analytic_accounts()
+        client_accounts = accounts.filtered('partner_id')
+        if client_accounts:
+            accounts = client_accounts
+        return ', '.join(accounts.mapped('display_name'))
+
+    def get_hroof_receipt_client(self):
+        """Customer recorded on the analytic account (the voucher's first party)."""
+        self.ensure_one()
+        accounts = self._hroof_receipt_analytic_accounts()
+        return accounts.filtered('partner_id').mapped('partner_id')[:1]
+
+    def get_hroof_receipt_client_name(self):
+        self.ensure_one()
+        return self.get_hroof_receipt_client().display_name or ''
+
+    def get_hroof_receipt_attachments_label(self):
+        self.ensure_one()
+        return ', '.join(name for name in self.receipt_attachment_ids.mapped('name') if name)
+
+    def get_hroof_receipt_attachments(self):
+        self.ensure_one()
+        return self.receipt_attachment_ids
+
+    def get_hroof_receipt_clauses(self):
+        """The acceptance clauses printed on the works receipt voucher."""
+        self.ensure_one()
+        return [
+            {
+                'number': 1,
+                'text': self.env._(
+                    "The First Party (Client) acknowledges receipt of the works "
+                    "listed in the table above and their conformity with the scope "
+                    "of work stated in the purchase order / contract referred to in "
+                    "this voucher."
+                ),
+            },
+            {
+                'number': 2,
+                'text': self.env._("This voucher constitutes:"),
+                'options': [
+                    {
+                        'value': 'final',
+                        'text': self.env._("Final acceptance of the works."),
+                    },
+                    {
+                        'value': 'conditional',
+                        'text': self.env._(
+                            "Conditional acceptance subject to the notes recorded "
+                            "below, to be addressed by the Second Party within (10) "
+                            "working days from the signature date."
+                        ),
+                    },
+                ],
+            },
+            {
+                'number': 3,
+                'text': self.env._(
+                    "The signature of this voucher as a final acceptance authorises "
+                    "the Second Party to issue the invoice due for the delivered works."
+                ),
+            },
+            {
+                'number': 4,
+                'text': self.env._(
+                    "If the First Party does not submit its notes in writing within "
+                    "(5) working days from the delivery date, the works shall be "
+                    "deemed finally accepted."
+                ),
+            },
+        ]
 
     # Print methods for HROOF reports with specific languages
     def action_print_hroof_po_ar(self):
@@ -28,6 +178,16 @@ class PurchaseOrder(models.Model):
         self.ensure_one()
         return self._hroof_print(
             'hroof_module_customization.action_hroof_po', self.HROOF_LANG_EN)
+
+    def action_print_hroof_receipt_ar(self):
+        self.ensure_one()
+        return self._hroof_print(
+            'hroof_module_customization.action_hroof_work_receipt', self.HROOF_LANG_AR)
+
+    def action_print_hroof_receipt_en(self):
+        self.ensure_one()
+        return self._hroof_print(
+            'hroof_module_customization.action_hroof_work_receipt', self.HROOF_LANG_EN)
 
     def get_hroof_service_period(self):
         """Return end - start as text, in the largest unit that fits exactly."""

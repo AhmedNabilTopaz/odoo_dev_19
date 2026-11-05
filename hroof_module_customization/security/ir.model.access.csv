@@ -3,3 +3,7 @@ access_hroof_statement_wizard_invoice,access.hroof.statement.wizard.invoice,mode
 access_hroof_statement_wizard_readonly,access.hroof.statement.wizard.readonly,model_hroof_statement_wizard,account.group_account_readonly,1,1,1,1
 access_hroof_statement_line_invoice,access.hroof.statement.line.invoice,model_hroof_statement_line,account.group_account_invoice,1,1,1,1
 access_hroof_statement_line_readonly,access.hroof.statement.line.readonly,model_hroof_statement_line,account.group_account_readonly,1,1,1,1
+access_hroof_bc_wizard_invoice,access.hroof.balance.confirmation.wizard.invoice,model_hroof_balance_confirmation_wizard,account.group_account_invoice,1,1,1,1
+access_hroof_bc_wizard_readonly,access.hroof.balance.confirmation.wizard.readonly,model_hroof_balance_confirmation_wizard,account.group_account_readonly,1,1,1,1
+access_hroof_bc_line_invoice,access.hroof.balance.confirmation.line.invoice,model_hroof_balance_confirmation_line,account.group_account_invoice,1,1,1,1
+access_hroof_bc_line_readonly,access.hroof.balance.confirmation.line.readonly,model_hroof_balance_confirmation_line,account.group_account_readonly,1,1,1,1

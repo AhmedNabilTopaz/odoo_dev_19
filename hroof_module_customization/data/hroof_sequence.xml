@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="seq_hroof_work_receipt" model="ir.sequence">
+            <field name="name">HROOF Work Receipt Number</field>
+            <field name="code">hroof.work.receipt</field>
+            <field name="prefix">WR/%(year)s/</field>
+            <field name="padding">5</field>
+            <field name="number_next">1</field>
+            <field name="number_increment">1</field>
+            <field name="implementation">no_gap</field>
+            <field name="company_id" eval="False"/>
+            <field name="use_date_range">False</field>
+        </record>
+
+        <!-- Balance confirmation reference, e.g. BC/2026/0001 (year of the balance date) -->
+        <record id="seq_hroof_balance_confirmation" model="ir.sequence">
+            <field name="name">HROOF Balance Confirmation</field>
+            <field name="code">hroof.balance.confirmation</field>
+            <field name="prefix">BC/%(year)s/</field>
+            <field name="padding">4</field>
+            <field name="number_next">1</field>
+            <field name="number_increment">1</field>
+            <field name="implementation">no_gap</field>
+            <field name="company_id" eval="False"/>
+            <field name="use_date_range">True</field>
+        </record>
+    </data>
+</odoo>

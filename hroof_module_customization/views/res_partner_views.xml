@@ -16,6 +16,16 @@
                         <span class="o_stat_text">Account</span>
                     </div>
                 </button>
+                <button name="action_open_balance_confirmation_wizard"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-check-square-o"
+                        groups="account.group_account_invoice,account.group_account_readonly">
+                    <div class="o_stat_info">
+                        <span class="o_stat_text">Balance</span>
+                        <span class="o_stat_text">Confirmation</span>
+                    </div>
+                </button>
             </div>
         </field>
     </record>

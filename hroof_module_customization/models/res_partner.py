@@ -94,3 +94,17 @@ class ResPartner(models.Model):
                 'default_company_id': self.env.company.id,
             },
         }
+
+    def action_open_balance_confirmation_wizard(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Balance Confirmation',
+            'res_model': 'hroof.balance.confirmation.wizard',
+            'view_mode': 'form',
+            'target': 'new',
+            'context': {
+                'default_partner_id': self.commercial_partner_id.id,
+                'default_company_id': self.env.company.id,
+            },
+        }

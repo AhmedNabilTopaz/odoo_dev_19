@@ -11,4 +11,49 @@
             </xpath>
         </field>
     </record>
+
+    <!-- Works receipt line fields -->
+    <record id="purchase_order_line_hroof_receipt" model="ir.ui.view">
+        <field name="name">purchase.order.line.hroof.receipt</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='order_line']/list/field[@name='name']" position="after">
+                <field name="receipt_description" optional="hide"/>
+                <field name="receipt_delivery_status" optional="show"/>
+                <field name="receipt_line_notes" optional="hide"/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/form//field[@name='analytic_distribution']" position="after">
+                <field name="receipt_delivery_status"/>
+                <field name="receipt_description"/>
+                <field name="receipt_line_notes"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Works receipt voucher page -->
+    <record id="purchase_order_form_hroof_work_receipt" model="ir.ui.view">
+        <field name="name">purchase.order.form.hroof.work.receipt</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='purchase_delivery_invoice']" position="after">
+                <page string="Works Receipt" name="hroof_work_receipt">
+                    <group>
+                        <group string="Voucher details">
+                            <field name="work_receipt_number" readonly="1"/>
+                            <field name="work_receipt_date"/>
+                            <field name="actual_delivery_date"/>
+                            <field name="delivery_method_location"/>
+                            <field name="receipt_attachment_ids" widget="many2many_binary"/>
+                        </group>
+                        <group string="Acceptance">
+                            <field name="receipt_acceptance_type" widget="radio"/>
+                            <field name="receipt_acceptance_notes"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
 </odoo>

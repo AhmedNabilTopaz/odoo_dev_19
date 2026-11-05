@@ -16,11 +16,10 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5);\n"
 
+#. module: hroof_module_customization
 # ============================================================
 # Report template labels (QWeb view: hroof_statement_document)
 # ============================================================
-
-#. module: hroof_module_customization
 #: model_terms:ir.ui.view,arch_db:hroof_module_customization.hroof_statement_document
 msgid "<span class=\"hroof-invoice-title\">Statement of Account</span>"
 msgstr "<span class=\"hroof-invoice-title\">كشف حساب</span>"
@@ -175,12 +174,11 @@ msgstr "رمز السويفت"
 msgid "IBAN"
 msgstr "الآيبان"
 
+#. module: hroof_module_customization
+#. odoo-python
 # ============================================================
 # Python strings (code) — wizard/hroof_statement_wizard.py
 # ============================================================
-
-#. module: hroof_module_customization
-#. odoo-python
 #: code:addons/hroof_module_customization/wizard/hroof_statement_wizard.py:0
 msgid "Payment received"
 msgstr "دفعة مستلمة"
@@ -270,11 +268,10 @@ msgstr "أعمار الديون"
 msgid "Bank transfer details"
 msgstr "تفاصيل التحويل البنكي"
 
+#. module: hroof_module_customization
 # ============================================================
 # Wizard model field labels (wizard form + any UI)
 # ============================================================
-
-#. module: hroof_module_customization
 #: model:ir.model.fields,field_description:hroof_module_customization.field_hroof_statement_wizard__partner_id
 msgid "Customer"
 msgstr "العميل"
@@ -324,12 +321,11 @@ msgstr "بنود الكشف"
 msgid "Due Date"
 msgstr "تاريخ الاستحقاق"
 
+#. module: hroof_module_customization
+#. odoo-python
 # ============================================================
 # Tax Invoice + Purchase Order labels (code translations)
 # ============================================================
-
-#. module: hroof_module_customization
-#. odoo-python
 #: code:addons/hroof_module_customization/models/hroof_report_mixin.py:0
 msgid "Tax Invoice"
 msgstr "فاتورة ضريبية"
@@ -579,12 +575,11 @@ msgstr "ختم الشركة"
 msgid "Terms and Conditions"
 msgstr "الشروط والأحكام"
 
+#. module: hroof_module_customization
+#. odoo-python
 # ============================================================
 # Service period units — models/purchase_order.py
 # ============================================================
-
-#. module: hroof_module_customization
-#. odoo-python
 #: code:addons/hroof_module_customization/models/purchase_order.py:0
 msgid "1 Year"
 msgstr "سنة واحدة"
@@ -679,12 +674,11 @@ msgstr "%(count)s يوم"
 msgid "%(count)s Days"
 msgstr "%(count)s أيام"
 
+#. module: hroof_module_customization
+#. odoo-python
 # ============================================================
 # Purchase Order Terms & Conditions — models/purchase_order.py
 # ============================================================
-
-#. module: hroof_module_customization
-#. odoo-python
 #: code:addons/hroof_module_customization/models/purchase_order.py:0
 msgid "1. Definitions"
 msgstr "1. التعريفات"
@@ -692,8 +686,13 @@ msgstr "1. التعريفات"
 #. module: hroof_module_customization
 #. odoo-python
 #: code:addons/hroof_module_customization/models/purchase_order.py:0
-msgid "\"Hroof\" means the buyer named in this Purchase Order (\"PO\"). \"Supplier\" means the party named as supplier. \"Services\" means the services and deliverables described in the PO."
-msgstr "«هروف» تعني المشتري المذكور في أمر الشراء هذا («الأمر»). و«المورد» تعني الطرف المذكور كمورد. و«الخدمات» تعني الخدمات والمخرجات الموضحة في الأمر."
+msgid ""
+"\"Hroof\" means the buyer named in this Purchase Order (\"PO\"). "
+"\"Supplier\" means the party named as supplier. \"Services\" means the "
+"services and deliverables described in the PO."
+msgstr ""
+"«هروف» تعني المشتري المذكور في أمر الشراء هذا («الأمر»). و«المورد» تعني "
+"الطرف المذكور كمورد. و«الخدمات» تعني الخدمات والمخرجات الموضحة في الأمر."
 
 #. module: hroof_module_customization
 #. odoo-python
@@ -704,8 +703,14 @@ msgstr "2. القبول"
 #. module: hroof_module_customization
 #. odoo-python
 #: code:addons/hroof_module_customization/models/purchase_order.py:0
-msgid "These terms govern the PO and prevail over any terms issued by the Supplier. Starting the Services or invoicing against the PO constitutes acceptance. Any change is valid only if agreed by Hroof in writing."
-msgstr "تحكم هذه الشروط أمر الشراء وتعلو على أي شروط يصدرها المورد. ويُعد البدء في تقديم الخدمات أو إصدار فاتورة استنادًا إلى الأمر قبولًا لهذه الشروط. ولا يكون أي تعديل صحيحًا إلا إذا وافق عليه هروف كتابيًا."
+msgid ""
+"These terms govern the PO and prevail over any terms issued by the Supplier."
+" Starting the Services or invoicing against the PO constitutes acceptance. "
+"Any change is valid only if agreed by Hroof in writing."
+msgstr ""
+"تحكم هذه الشروط أمر الشراء وتعلو على أي شروط يصدرها المورد. ويُعد البدء في "
+"تقديم الخدمات أو إصدار فاتورة استنادًا إلى الأمر قبولًا لهذه الشروط. ولا "
+"يكون أي تعديل صحيحًا إلا إذا وافق عليه هروف كتابيًا."
 
 #. module: hroof_module_customization
 #. odoo-python
@@ -716,8 +721,14 @@ msgstr "3. النطاق والمعايير"
 #. module: hroof_module_customization
 #. odoo-python
 #: code:addons/hroof_module_customization/models/purchase_order.py:0
-msgid "The Supplier shall perform the Services with professional skill and care, in line with the PO, the agreed brief and all laws and regulations applicable in the Kingdom of Saudi Arabia."
-msgstr "يلتزم المورد بأداء الخدمات بالمهارة والعناية المهنية، وفقًا لأمر الشراء والموجز المتفق عليه وجميع القوانين واللوائح المعمول بها في المملكة العربية السعودية."
+msgid ""
+"The Supplier shall perform the Services with professional skill and care, in"
+" line with the PO, the agreed brief and all laws and regulations applicable "
+"in the Kingdom of Saudi Arabia."
+msgstr ""
+"يلتزم المورد بأداء الخدمات بالمهارة والعناية المهنية، وفقًا لأمر الشراء "
+"والموجز المتفق عليه وجميع القوانين واللوائح المعمول بها في المملكة العربية "
+"السعودية."
 
 #. module: hroof_module_customization
 #. odoo-python
@@ -728,8 +739,14 @@ msgstr "4. التسليم والمواعيد"
 #. module: hroof_module_customization
 #. odoo-python
 #: code:addons/hroof_module_customization/models/purchase_order.py:0
-msgid "Dates stated in the PO are binding. The Supplier shall notify Hroof at once of any expected delay. If the Supplier fails to deliver on time, Hroof may cancel the affected Services without liability."
-msgstr "التواريخ المذكورة في أمر الشراء ملزمة. وعلى المورد إخطار هروف فورًا بأي تأخير متوقع. وإذا لم يلتزم المورد بالتسليم في الموعد، يجوز لهروف إلغاء الخدمات المتأثرة دون أي التزام."
+msgid ""
+"Dates stated in the PO are binding. The Supplier shall notify Hroof at once "
+"of any expected delay. If the Supplier fails to deliver on time, Hroof may "
+"cancel the affected Services without liability."
+msgstr ""
+"التواريخ المذكورة في أمر الشراء ملزمة. وعلى المورد إخطار هروف فورًا بأي "
+"تأخير متوقع. وإذا لم يلتزم المورد بالتسليم في الموعد، يجوز لهروف إلغاء "
+"الخدمات المتأثرة دون أي التزام."
 
 #. module: hroof_module_customization
 #. odoo-python
@@ -740,8 +757,14 @@ msgstr "5. المراجعة والقبول"
 #. module: hroof_module_customization
 #. odoo-python
 #: code:addons/hroof_module_customization/models/purchase_order.py:0
-msgid "Hroof may review all deliverables and reject any that do not meet the PO or the brief. The Supplier shall correct them promptly at no extra cost. Payment alone does not constitute acceptance."
-msgstr "يجوز لهروف مراجعة جميع المخرجات ورفض أي منها لا يستوفي أمر الشراء أو الموجز. وعلى المورد تصحيحها فورًا دون أي تكلفة إضافية. ولا يُعد السداد وحده قبولًا لها."
+msgid ""
+"Hroof may review all deliverables and reject any that do not meet the PO or "
+"the brief. The Supplier shall correct them promptly at no extra cost. "
+"Payment alone does not constitute acceptance."
+msgstr ""
+"يجوز لهروف مراجعة جميع المخرجات ورفض أي منها لا يستوفي أمر الشراء أو الموجز."
+" وعلى المورد تصحيحها فورًا دون أي تكلفة إضافية. ولا يُعد السداد وحده قبولًا "
+"لها."
 
 #. module: hroof_module_customization
 #. odoo-python
@@ -752,8 +775,14 @@ msgstr "6. السعر"
 #. module: hroof_module_customization
 #. odoo-python
 #: code:addons/hroof_module_customization/models/purchase_order.py:0
-msgid "Prices in the PO are fixed and include all costs and expenses unless the PO states otherwise. Additional work is payable only if Hroof approves it in writing before it starts."
-msgstr "الأسعار الواردة في أمر الشراء ثابتة وتشمل جميع التكاليف والمصروفات ما لم ينص الأمر على خلاف ذلك. ولا يستحق أي عمل إضافي إلا إذا وافقت عليه هروف كتابيًا قبل بدئه."
+msgid ""
+"Prices in the PO are fixed and include all costs and expenses unless the PO "
+"states otherwise. Additional work is payable only if Hroof approves it in "
+"writing before it starts."
+msgstr ""
+"الأسعار الواردة في أمر الشراء ثابتة وتشمل جميع التكاليف والمصروفات ما لم ينص"
+" الأمر على خلاف ذلك. ولا يستحق أي عمل إضافي إلا إذا وافقت عليه هروف كتابيًا "
+"قبل بدئه."
 
 #. module: hroof_module_customization
 #. odoo-python
@@ -764,8 +793,14 @@ msgstr "7. الفوترة والدفع"
 #. module: hroof_module_customization
 #. odoo-python
 #: code:addons/hroof_module_customization/models/purchase_order.py:0
-msgid "The Supplier shall issue a valid tax invoice that quotes the PO number. Hroof shall pay undisputed amounts according to the payment terms stated in the PO. VAT applies at the prevailing rate."
-msgstr "يصدر المورد فاتورة ضريبية صحيحة تشير إلى رقم أمر الشراء. وتدفع هروف المبالغ غير المتنازع عليها وفقًا لشروط الدفع المذكورة في الأمر. وتُطبق ضريبة القيمة المضافة بالسعر السائد."
+msgid ""
+"The Supplier shall issue a valid tax invoice that quotes the PO number. "
+"Hroof shall pay undisputed amounts according to the payment terms stated in "
+"the PO. VAT applies at the prevailing rate."
+msgstr ""
+"يصدر المورد فاتورة ضريبية صحيحة تشير إلى رقم أمر الشراء. وتدفع هروف المبالغ "
+"غير المتنازع عليها وفقًا لشروط الدفع المذكورة في الأمر. وتُطبق ضريبة القيمة "
+"المضافة بالسعر السائد."
 
 #. module: hroof_module_customization
 #. odoo-python
@@ -776,8 +811,14 @@ msgstr "8. الملكية الفكرية"
 #. module: hroof_module_customization
 #. odoo-python
 #: code:addons/hroof_module_customization/models/purchase_order.py:0
-msgid "On payment, all rights in the deliverables created under the PO pass to Hroof. The Supplier warrants that the deliverables are original, infringe no third-party rights, and that it holds every licence and release required."
-msgstr "تنتقل إلى هروف، عند السداد، جميع الحقوق في المخرجات المنشأة بموجب أمر الشراء. ويضمن المورد أن المخرجات أصلية ولا تنتهك أي حقوق لأطراف ثالثة، وأنه يحوز كل التراخيص والإقرارات المطلوبة."
+msgid ""
+"On payment, all rights in the deliverables created under the PO pass to "
+"Hroof. The Supplier warrants that the deliverables are original, infringe no"
+" third-party rights, and that it holds every licence and release required."
+msgstr ""
+"تنتقل إلى هروف، عند السداد، جميع الحقوق في المخرجات المنشأة بموجب أمر "
+"الشراء. ويضمن المورد أن المخرجات أصلية ولا تنتهك أي حقوق لأطراف ثالثة، وأنه "
+"يحوز كل التراخيص والإقرارات المطلوبة."
 
 #. module: hroof_module_customization
 #. odoo-python
@@ -788,8 +829,14 @@ msgstr "9. السرية"
 #. module: hroof_module_customization
 #. odoo-python
 #: code:addons/hroof_module_customization/models/purchase_order.py:0
-msgid "The Supplier shall keep confidential all information about Hroof and its clients and use it only to perform the Services. The Supplier shall not publish or showcase the work without Hroof’s written consent."
-msgstr "يلتزم المورد بالحفاظ على سرية جميع المعلومات المتعلقة بهروف وعملائه، وبعدم استخدامها إلا لأداء الخدمات. ولا يجوز للمورد نشر الأعمال أو عرضها دون موافقة هروف الكتابية."
+msgid ""
+"The Supplier shall keep confidential all information about Hroof and its "
+"clients and use it only to perform the Services. The Supplier shall not "
+"publish or showcase the work without Hroof’s written consent."
+msgstr ""
+"يلتزم المورد بالحفاظ على سرية جميع المعلومات المتعلقة بهروف وعملائه، وبعدم "
+"استخدامها إلا لأداء الخدمات. ولا يجوز للمورد نشر الأعمال أو عرضها دون موافقة"
+" هروف الكتابية."
 
 #. module: hroof_module_customization
 #. odoo-python
@@ -800,8 +847,13 @@ msgstr "10. التعاقد من الباطن"
 #. module: hroof_module_customization
 #. odoo-python
 #: code:addons/hroof_module_customization/models/purchase_order.py:0
-msgid "The Supplier shall not assign or subcontract the PO without Hroof’s prior written consent, and remains fully responsible for the work of its subcontractors."
-msgstr "لا يجوز للمورد إحالة أمر الشراء أو التعاقد من الباطن بشأنه دون موافقة هروف الكتابية المسبقة، ويظل مسؤولًا مسؤولية كاملة عن أعمال مقاوليه من الباطن."
+msgid ""
+"The Supplier shall not assign or subcontract the PO without Hroof’s prior "
+"written consent, and remains fully responsible for the work of its "
+"subcontractors."
+msgstr ""
+"لا يجوز للمورد إحالة أمر الشراء أو التعاقد من الباطن بشأنه دون موافقة هروف "
+"الكتابية المسبقة، ويظل مسؤولًا مسؤولية كاملة عن أعمال مقاوليه من الباطن."
 
 #. module: hroof_module_customization
 #. odoo-python
@@ -812,8 +864,13 @@ msgstr "11. الإلغاء"
 #. module: hroof_module_customization
 #. odoo-python
 #: code:addons/hroof_module_customization/models/purchase_order.py:0
-msgid "Hroof may cancel all or part of the PO by written notice. Hroof shall pay for Services properly performed up to the cancellation date. No other compensation is due."
-msgstr "يجوز لهروف إلغاء أمر الشراء كليًا أو جزئيًا بإشعار كتابي. وتدفع هروف مقابل الخدمات المؤداة أداءً صحيحًا حتى تاريخ الإلغاء. ولا يستحق أي تعويض آخر."
+msgid ""
+"Hroof may cancel all or part of the PO by written notice. Hroof shall pay "
+"for Services properly performed up to the cancellation date. No other "
+"compensation is due."
+msgstr ""
+"يجوز لهروف إلغاء أمر الشراء كليًا أو جزئيًا بإشعار كتابي. وتدفع هروف مقابل "
+"الخدمات المؤداة أداءً صحيحًا حتى تاريخ الإلغاء. ولا يستحق أي تعويض آخر."
 
 #. module: hroof_module_customization
 #. odoo-python
@@ -824,8 +881,13 @@ msgstr "12. المسؤولية والتعويض"
 #. module: hroof_module_customization
 #. odoo-python
 #: code:addons/hroof_module_customization/models/purchase_order.py:0
-msgid "The Supplier shall indemnify Hroof against losses, claims and costs arising from the Supplier’s breach of the PO, its negligence, or any infringement of third-party rights."
-msgstr "يعوّض المورد هروف عن أي خسائر أو مطالبات أو تكاليف تنشأ عن إخلال المورد بأمر الشراء أو إهماله أو أي انتهاك لحقوق أطراف ثالثة."
+msgid ""
+"The Supplier shall indemnify Hroof against losses, claims and costs arising "
+"from the Supplier’s breach of the PO, its negligence, or any infringement of"
+" third-party rights."
+msgstr ""
+"يعوّض المورد هروف عن أي خسائر أو مطالبات أو تكاليف تنشأ عن إخلال المورد بأمر"
+" الشراء أو إهماله أو أي انتهاك لحقوق أطراف ثالثة."
 
 #. module: hroof_module_customization
 #. odoo-python
@@ -836,8 +898,13 @@ msgstr "13. المتعاقد المستقل"
 #. module: hroof_module_customization
 #. odoo-python
 #: code:addons/hroof_module_customization/models/purchase_order.py:0
-msgid "The Supplier acts as an independent contractor. Nothing in the PO creates employment, agency or partnership. The Supplier is responsible for its own staff, taxes and insurance."
-msgstr "يعمل المورد بصفته متعاقدًا مستقلًا. ولا ينشئ أي شيء في أمر الشراء علاقة توظيف أو وكالة أو شراكة. ويتحمل المورد مسؤولية موظفيه وضرائبه وتأميناته."
+msgid ""
+"The Supplier acts as an independent contractor. Nothing in the PO creates "
+"employment, agency or partnership. The Supplier is responsible for its own "
+"staff, taxes and insurance."
+msgstr ""
+"يعمل المورد بصفته متعاقدًا مستقلًا. ولا ينشئ أي شيء في أمر الشراء علاقة "
+"توظيف أو وكالة أو شراكة. ويتحمل المورد مسؤولية موظفيه وضرائبه وتأميناته."
 
 #. module: hroof_module_customization
 #. odoo-python
@@ -848,15 +915,19 @@ msgstr "14. القانون الحاكم والمنازعات"
 #. module: hroof_module_customization
 #. odoo-python
 #: code:addons/hroof_module_customization/models/purchase_order.py:0
-msgid "The PO is governed by the laws of the Kingdom of Saudi Arabia. Disputes not settled amicably within 30 days shall be referred to the competent courts in Riyadh."
-msgstr "يخضع أمر الشراء لأنظمة المملكة العربية السعودية. وتُحال المنازعات التي لا تُسوَّى وديًا خلال 30 يومًا إلى المحاكم المختصة في الرياض."
-
-# ============================================================
-# Quotation report labels (QWeb view: hroof_quotation_document)
-# ============================================================
+msgid ""
+"The PO is governed by the laws of the Kingdom of Saudi Arabia. Disputes not "
+"settled amicably within 30 days shall be referred to the competent courts in"
+" Riyadh."
+msgstr ""
+"يخضع أمر الشراء لأنظمة المملكة العربية السعودية. وتُحال المنازعات التي لا "
+"تُسوَّى وديًا خلال 30 يومًا إلى المحاكم المختصة في الرياض."
 
 #. module: hroof_module_customization
 #. odoo-python
+# ============================================================
+# Quotation report labels (QWeb view: hroof_quotation_document)
+# ============================================================
 #: code:addons/hroof_module_customization/models/hroof_report_mixin.py:0
 #: model_terms:ir.ui.view,arch_db:hroof_module_customization.hroof_quotation_document
 msgid "Quotation"
@@ -911,12 +982,11 @@ msgstr "من إعداد"
 msgid "Terms and conditions"
 msgstr "الشروط والأحكام"
 
+#. module: hroof_module_customization
+#. odoo-python
 # ============================================================
 # Quotation terms — models/sale_order.py
 # ============================================================
-
-#. module: hroof_module_customization
-#. odoo-python
 #: code:addons/hroof_module_customization/models/sale_order.py:0
 msgid "1. This quotation is valid until the date shown above."
 msgstr "1. يسري عرض السعر هذا حتى التاريخ المذكور أعلاه."
@@ -951,11 +1021,10 @@ msgstr "5. لا تشمل ميزانيات شراء الوسائط الإعلان
 msgid "6. Additional work is quoted separately before it starts."
 msgstr "6. يتم تسعير أي أعمال إضافية بشكل منفصل قبل البدء بها."
 
+#. module: hroof_module_customization
 # ============================================================
 # Print buttons (views/hroof_print_buttons.xml)
 # ============================================================
-
-#. module: hroof_module_customization
 #: model_terms:ir.ui.view,arch_db:hroof_module_customization.hroof_account_move_print_buttons
 #: model_terms:ir.ui.view,arch_db:hroof_module_customization.hroof_purchase_order_print_buttons
 #: model_terms:ir.ui.view,arch_db:hroof_module_customization.hroof_sale_order_print_buttons
@@ -971,20 +1040,18 @@ msgstr "طباعة (عربي)"
 msgid "Print (English)"
 msgstr "طباعة (إنجليزي)"
 
+#. module: hroof_module_customization
 # ============================================================
 # Wizard base form buttons (wizard/hroof_statement_wizard_views.xml)
 # ============================================================
-
-#. module: hroof_module_customization
 #: model_terms:ir.ui.view,arch_db:hroof_module_customization.view_hroof_statement_wizard_form
 msgid "Cancel"
 msgstr "إلغاء"
 
+#. module: hroof_module_customization
 # ============================================================
 # Print button tooltips (views/hroof_print_buttons.xml)
 # ============================================================
-
-#. module: hroof_module_customization
 #: model_terms:ir.ui.view,arch_db:hroof_module_customization.hroof_account_move_print_buttons
 #: model_terms:ir.ui.view,arch_db:hroof_module_customization.hroof_purchase_order_print_buttons
 #: model_terms:ir.ui.view,arch_db:hroof_module_customization.hroof_sale_order_print_buttons
@@ -1000,20 +1067,407 @@ msgstr "طباعة بالعربي"
 msgid "Print in English"
 msgstr "طباعة بالإنجليزي"
 
+#. module: hroof_module_customization
 # ============================================================
 # Wizard helper text (wizard/hroof_statement_wizard_views.xml)
 # ============================================================
-
-#. module: hroof_module_customization
 #: model_terms:ir.ui.view,arch_db:hroof_module_customization.view_hroof_statement_wizard_form
 msgid "Choose the customer and period, then print in the language you need."
 msgstr "اختر العميل والفترة، ثم اطبع باللغة التي تحتاجها."
 
+#. module: hroof_module_customization
 # ============================================================
 # Action name (ir.actions.act_window)
 # ============================================================
-
-#. module: hroof_module_customization
 #: model:ir.actions.act_window,name:hroof_module_customization.action_hroof_statement
 msgid "Statement of Account"
 msgstr "كشف حساب"
+
+#. module: hroof_module_customization
+#. odoo-python
+#: code:addons/hroof_module_customization/models/hroof_report_mixin.py:0
+msgid "Works Receipt & Acceptance Voucher"
+msgstr "سند استلام أعمال"
+
+#. module: hroof_module_customization
+#. odoo-python
+#: code:addons/hroof_module_customization/models/hroof_report_mixin.py:0
+msgid "Voucher No."
+msgstr "رقم السند"
+
+#. module: hroof_module_customization
+#. odoo-python
+#: code:addons/hroof_module_customization/models/hroof_report_mixin.py:0
+#: model_terms:ir.ui.view,arch_db:hroof_module_customization.purchase_order_form_hroof_work_receipt
+msgid "Voucher details"
+msgstr "بيانات السند"
+
+#. module: hroof_module_customization
+#. odoo-python
+#: code:addons/hroof_module_customization/models/hroof_report_mixin.py:0
+msgid "First party (Client)"
+msgstr "الطرف الأول (العميل)"
+
+#. module: hroof_module_customization
+#. odoo-python
+#: code:addons/hroof_module_customization/models/hroof_report_mixin.py:0
+msgid "Purchase order / Contract No."
+msgstr "رقم أمر الشراء / العقد"
+
+#. module: hroof_module_customization
+#. odoo-python
+#: code:addons/hroof_module_customization/models/hroof_report_mixin.py:0
+msgid "dated"
+msgstr "بتاريخ"
+
+#. module: hroof_module_customization
+#. odoo-python
+#: code:addons/hroof_module_customization/models/hroof_report_mixin.py:0
+msgid "Delivery method / location"
+msgstr "طريقة / مكان التسليم"
+
+#. module: hroof_module_customization
+#. odoo-python
+#: code:addons/hroof_module_customization/models/hroof_report_mixin.py:0
+msgid "Second party (Contractor)"
+msgstr "الطرف الثاني (المنفذ)"
+
+#. module: hroof_module_customization
+#. odoo-python
+#: code:addons/hroof_module_customization/models/hroof_report_mixin.py:0
+msgid "C.R."
+msgstr "س.ت"
+
+#. module: hroof_module_customization
+#. odoo-python
+#: code:addons/hroof_module_customization/models/hroof_report_mixin.py:0
+msgid "Actual delivery date"
+msgstr "تاريخ التسليم الفعلي"
+
+#. module: hroof_module_customization
+#. odoo-python
+#: code:addons/hroof_module_customization/models/hroof_report_mixin.py:0
+msgid "Files link / attachments"
+msgstr "رابط الملفات / المرفقات"
+
+#. module: hroof_module_customization
+#. odoo-python
+#: code:addons/hroof_module_customization/models/hroof_report_mixin.py:0
+msgid "First: Delivered works"
+msgstr "أولاً: الأعمال المسلَّمة"
+
+#. module: hroof_module_customization
+#. odoo-python
+#: code:addons/hroof_module_customization/models/hroof_report_mixin.py:0
+msgid "Delivered works description"
+msgstr "وصف الأعمال المسلَّمة"
+
+#. module: hroof_module_customization
+#. odoo-python
+#: code:addons/hroof_module_customization/models/hroof_report_mixin.py:0
+msgid "Quantity / Unit"
+msgstr "الكمية / الوحدة"
+
+#. module: hroof_module_customization
+#. odoo-python
+#: code:addons/hroof_module_customization/models/hroof_report_mixin.py:0
+msgid "Delivery status"
+msgstr "حالة التسليم"
+
+#. module: hroof_module_customization
+#. odoo-python
+#: code:addons/hroof_module_customization/models/hroof_report_mixin.py:0
+msgid "Notes"
+msgstr "ملاحظات"
+
+#. module: hroof_module_customization
+#. odoo-python
+#: code:addons/hroof_module_customization/models/hroof_report_mixin.py:0
+msgid "No lines"
+msgstr "لا توجد بنود"
+
+#. module: hroof_module_customization
+#. odoo-python
+#: code:addons/hroof_module_customization/models/hroof_report_mixin.py:0
+msgid "Second: Receipt and acceptance declaration"
+msgstr "ثانياً: إقرار الاستلام والقبول"
+
+#. module: hroof_module_customization
+#. odoo-python
+#: code:addons/hroof_module_customization/models/hroof_report_mixin.py:0
+msgid "Notes of the First party (Client), if any:"
+msgstr "ملاحظات الطرف الأول (العميل) – إن وجدت:"
+
+#. module: hroof_module_customization
+#. odoo-python
+#: code:addons/hroof_module_customization/models/hroof_report_mixin.py:0
+msgid "Third: Approval and signature"
+msgstr "ثالثاً: الاعتماد والتوقيع"
+
+#. module: hroof_module_customization
+#. odoo-python
+#: code:addons/hroof_module_customization/models/hroof_report_mixin.py:0
+msgid "Title"
+msgstr "الصفة"
+
+#. module: hroof_module_customization
+#. odoo-python
+#: code:addons/hroof_module_customization/models/hroof_report_mixin.py:0
+msgid "Signature and stamp"
+msgstr "التوقيع والختم"
+
+#. module: hroof_module_customization
+#. odoo-python
+#: code:addons/hroof_module_customization/models/hroof_report_mixin.py:0
+msgid "Unified commercial registration number:"
+msgstr "الرقم الموحد للسجل التجاري:"
+
+#. module: hroof_module_customization
+#. odoo-python
+#: code:addons/hroof_module_customization/models/hroof_report_mixin.py:0
+msgid "VAT number:"
+msgstr "الرقم الضريبي:"
+
+#. module: hroof_module_customization
+#. odoo-python
+#: code:addons/hroof_module_customization/models/hroof_report_mixin.py:0
+msgid "Short address:"
+msgstr "العنوان المختصر:"
+
+#. module: hroof_module_customization
+#: model:ir.model.fields,field_description:hroof_module_customization.field_purchase_order__work_receipt_number
+msgid "Work Receipt No."
+msgstr "رقم سند استلام الأعمال"
+
+#. module: hroof_module_customization
+#: model:ir.model.fields,field_description:hroof_module_customization.field_purchase_order__work_receipt_date
+msgid "Work Receipt Date"
+msgstr "تاريخ سند استلام الأعمال"
+
+#. module: hroof_module_customization
+#: model:ir.model.fields,field_description:hroof_module_customization.field_purchase_order__actual_delivery_date
+msgid "Actual Delivery Date"
+msgstr "تاريخ التسليم الفعلي"
+
+#. module: hroof_module_customization
+#: model:ir.model.fields,field_description:hroof_module_customization.field_purchase_order__delivery_method_location
+msgid "Delivery Method / Location"
+msgstr "طريقة / مكان التسليم"
+
+#. module: hroof_module_customization
+#: model:ir.model.fields,field_description:hroof_module_customization.field_purchase_order__receipt_attachment_ids
+msgid "Receipt Attachments"
+msgstr "مرفقات سند الاستلام"
+
+#. module: hroof_module_customization
+#: model:ir.model.fields,field_description:hroof_module_customization.field_purchase_order__receipt_acceptance_type
+msgid "Acceptance Type"
+msgstr "نوع القبول"
+
+#. module: hroof_module_customization
+#: model:ir.model.fields.selection,name:hroof_module_customization.selection__purchase_order__receipt_acceptance_type__final
+msgid "Final acceptance"
+msgstr "قبول نهائي"
+
+#. module: hroof_module_customization
+#: model:ir.model.fields.selection,name:hroof_module_customization.selection__purchase_order__receipt_acceptance_type__conditional
+msgid "Conditional acceptance"
+msgstr "قبول مشروط"
+
+#. module: hroof_module_customization
+#: model:ir.model.fields,field_description:hroof_module_customization.field_purchase_order__receipt_acceptance_notes
+msgid "Acceptance Notes"
+msgstr "ملاحظات القبول"
+
+#. module: hroof_module_customization
+#: model:ir.model.fields,field_description:hroof_module_customization.field_purchase_order_line__receipt_delivery_status
+msgid "Receipt Delivery Status"
+msgstr "حالة تسليم الأعمال"
+
+#. module: hroof_module_customization
+#: model:ir.model.fields,field_description:hroof_module_customization.field_purchase_order_line__receipt_description
+msgid "Receipt Description"
+msgstr "وصف الأعمال"
+
+#. module: hroof_module_customization
+#: model:ir.model.fields,field_description:hroof_module_customization.field_purchase_order_line__receipt_line_notes
+msgid "Receipt Notes"
+msgstr "ملاحظات البند"
+
+#. module: hroof_module_customization
+#: model:ir.model.fields.selection,name:hroof_module_customization.selection__purchase_order_line__receipt_delivery_status__delivered
+msgid "Delivered"
+msgstr "مسلَّم"
+
+#. module: hroof_module_customization
+#: model:ir.model.fields.selection,name:hroof_module_customization.selection__purchase_order_line__receipt_delivery_status__partial
+msgid "Partially delivered"
+msgstr "مسلَّم جزئياً"
+
+#. module: hroof_module_customization
+#: model:ir.model.fields.selection,name:hroof_module_customization.selection__purchase_order_line__receipt_delivery_status__not_delivered
+msgid "Not delivered"
+msgstr "غير مسلَّم"
+
+#. module: hroof_module_customization
+#: model_terms:ir.ui.view,arch_db:hroof_module_customization.purchase_order_form_hroof_work_receipt
+msgid "Works Receipt"
+msgstr "سند استلام أعمال"
+
+#. module: hroof_module_customization
+#: model_terms:ir.ui.view,arch_db:hroof_module_customization.purchase_order_form_hroof_work_receipt
+msgid "Acceptance"
+msgstr "القبول"
+
+#. module: hroof_module_customization
+#: model_terms:ir.ui.view,arch_db:hroof_module_customization.hroof_purchase_order_print_buttons
+msgid "Print Receipt (Arabic)"
+msgstr "طباعة السند (عربي)"
+
+#. module: hroof_module_customization
+#: model_terms:ir.ui.view,arch_db:hroof_module_customization.hroof_purchase_order_print_buttons
+msgid "Print Receipt (English)"
+msgstr "طباعة السند (إنجليزي)"
+
+#. module: hroof_module_customization
+#. odoo-python
+#: model:ir.model.fields,field_description:hroof_module_customization.field_res_company__hroof_short_address
+#: code:addons/hroof_module_customization/models/hroof_report_mixin.py:0
+msgid "Short Address (National Address)"
+msgstr "العنوان المختصر (العنوان الوطني)"
+
+#. module: hroof_module_customization
+#. odoo-python
+#: code:addons/hroof_module_customization/models/purchase_order.py:0
+msgid ""
+"The First Party (Client) acknowledges receipt of the works listed in the "
+"table above and their conformity with the scope of work stated in the "
+"purchase order / contract referred to in this voucher."
+msgstr ""
+"يقر الطرف الأول (العميل) باستلام الأعمال الموضحة في الجدول أعلاه، ومطابقتها "
+"لنطاق العمل الوارد في أمر الشراء / العقد المشار إليه في هذا السند."
+
+#. module: hroof_module_customization
+#. odoo-python
+#: code:addons/hroof_module_customization/models/purchase_order.py:0
+msgid "This voucher constitutes:"
+msgstr "يُعد هذا السند:"
+
+#. module: hroof_module_customization
+#. odoo-python
+#: code:addons/hroof_module_customization/models/purchase_order.py:0
+msgid "Final acceptance of the works."
+msgstr "قبولاً نهائياً للأعمال."
+
+#. module: hroof_module_customization
+#. odoo-python
+#: code:addons/hroof_module_customization/models/purchase_order.py:0
+msgid ""
+"Conditional acceptance subject to the notes recorded below, to be addressed "
+"by the Second Party within (10) working days from the signature date."
+msgstr ""
+"قبولاً مشروطاً بالملاحظات المدونة أدناه، على أن يعالجها الطرف الثاني خلال "
+"(10) أيام عمل من تاريخ التوقيع."
+
+#. module: hroof_module_customization
+#. odoo-python
+#: code:addons/hroof_module_customization/models/purchase_order.py:0
+msgid ""
+"The signature of this voucher as a final acceptance authorises the Second "
+"Party to issue the invoice due for the delivered works."
+msgstr ""
+"يُعد توقيع هذا السند بالقبول النهائي إذناً للطرف الثاني بإصدار الفاتورة "
+"المستحقة عن الأعمال المسلَّمة."
+
+#. module: hroof_module_customization
+#. odoo-python
+#: code:addons/hroof_module_customization/models/purchase_order.py:0
+msgid ""
+"If the First Party does not submit its notes in writing within (5) working "
+"days from the delivery date, the works shall be deemed finally accepted."
+msgstr ""
+"إذا لم يُبدِ الطرف الأول ملاحظاته كتابياً خلال (5) أيام عمل من تاريخ "
+"التسليم، تُعد الأعمال مقبولة قبولاً نهائياً."
+
+#. module: hroof_module_customization
+#: model_terms:ir.ui.view,arch_db:hroof_module_customization.hroof_purchase_order_print_buttons
+msgid "Print Works Receipt (Arabic)"
+msgstr "طباعة سند استلام الأعمال (عربي)"
+
+#. module: hroof_module_customization
+#: model_terms:ir.ui.view,arch_db:hroof_module_customization.hroof_purchase_order_print_buttons
+msgid "Print Works Receipt (English)"
+msgstr "طباعة سند استلام الأعمال (إنجليزي)"
+
+#. module: hroof_module_customization
+#: model:ir.actions.act_window,name:hroof_module_customization.action_hroof_balance_confirmation_wizard
+#: model:ir.actions.report,name:hroof_module_customization.action_hroof_balance_confirmation
+#: model_terms:ir.ui.view,arch_db:hroof_module_customization.view_hroof_balance_confirmation_wizard_form
+msgid "Balance Confirmation"
+msgstr "مصادقة رصيد"
+
+#. module: hroof_module_customization
+#: model:ir.model.fields,field_description:hroof_module_customization.field_hroof_balance_confirmation_wizard__partner_id
+msgid "Counterparty"
+msgstr "الطرف"
+
+#. module: hroof_module_customization
+#: model:ir.model.fields,field_description:hroof_module_customization.field_hroof_balance_confirmation_wizard__partner_type
+msgid "Partner Type"
+msgstr "نوع الطرف"
+
+#. module: hroof_module_customization
+#: model:ir.model.fields,field_description:hroof_module_customization.field_hroof_balance_confirmation_wizard__balance_date
+msgid "Balance as at"
+msgstr "الرصيد كما في"
+
+#. module: hroof_module_customization
+#: model:ir.model.fields,field_description:hroof_module_customization.field_hroof_balance_confirmation_wizard__audit_firm_name
+#: model:ir.model.fields,field_description:hroof_module_customization.field_res_company__hroof_audit_firm_name
+msgid "Audit Firm"
+msgstr "مكتب المراجعة"
+
+#. module: hroof_module_customization
+#: model:ir.model.fields,field_description:hroof_module_customization.field_hroof_balance_confirmation_wizard__audit_partner_name
+#: model:ir.model.fields,field_description:hroof_module_customization.field_res_company__hroof_audit_partner_name
+msgid "Audit Partner / Manager"
+msgstr "الشريك / مدير المراجعة"
+
+#. module: hroof_module_customization
+#: model:ir.model.fields,field_description:hroof_module_customization.field_hroof_balance_confirmation_wizard__audit_address
+#: model:ir.model.fields,field_description:hroof_module_customization.field_res_company__hroof_audit_address
+msgid "Auditor Address"
+msgstr "عنوان مراجع الحسابات"
+
+#. module: hroof_module_customization
+#: model:ir.model.fields,field_description:hroof_module_customization.field_hroof_balance_confirmation_wizard__audit_email
+#: model:ir.model.fields,field_description:hroof_module_customization.field_res_company__hroof_audit_email
+msgid "Auditor Email"
+msgstr "البريد الإلكتروني لمراجع الحسابات"
+
+#. module: hroof_module_customization
+#: model:ir.model.fields,field_description:hroof_module_customization.field_hroof_balance_confirmation_wizard__audit_phone
+#: model:ir.model.fields,field_description:hroof_module_customization.field_res_company__hroof_audit_phone
+msgid "Auditor Phone"
+msgstr "هاتف مراجع الحسابات"
+
+#. module: hroof_module_customization
+#: model:ir.model.fields,field_description:hroof_module_customization.field_hroof_balance_confirmation_wizard__reply_days
+msgid "Reply Within (days)"
+msgstr "الرد خلال (أيام)"
+
+#. module: hroof_module_customization
+#: model:ir.model.fields,field_description:hroof_module_customization.field_hroof_balance_confirmation_wizard__signatory_name
+#: model:ir.model.fields,field_description:hroof_module_customization.field_res_company__hroof_bc_signatory_name
+msgid "Authorized Signatory"
+msgstr "المفوض بالتوقيع"
+
+#. module: hroof_module_customization
+#: model:ir.model.fields,field_description:hroof_module_customization.field_res_company__hroof_address_ar
+msgid "Arabic Address"
+msgstr "العنوان بالعربية"
+
+#. module: hroof_module_customization
+#: model:ir.model.fields,field_description:hroof_module_customization.field_hroof_balance_confirmation_wizard__line_ids
+msgid "Open Items"
+msgstr "البنود غير المسددة"

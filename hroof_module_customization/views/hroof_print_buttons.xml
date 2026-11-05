@@ -40,6 +40,16 @@
                         title="Print in English">
                     <i class="fa fa-file-pdf-o me-1"/>Print (English)
                 </button>
+                <button name="action_print_hroof_receipt_ar" type="object"
+                        string="Print Receipt (Arabic)" class="btn-primary"
+                        title="Print Works Receipt (Arabic)">
+                    <i class="fa fa-file-pdf-o me-1"/>Print Receipt (Arabic)
+                </button>
+                <button name="action_print_hroof_receipt_en" type="object"
+                        string="Print Receipt (English)" class="btn-info"
+                        title="Print Works Receipt (English)">
+                    <i class="fa fa-file-pdf-o me-1"/>Print Receipt (English)
+                </button>
             </xpath>
         </field>
     </record>

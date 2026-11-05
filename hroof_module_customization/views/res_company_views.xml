@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_company_form_hroof_short_address" model="ir.ui.view">
+        <field name="name">res.company.form.hroof.short.address</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="base.view_company_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='company_registry']" position="after">
+                <field name="hroof_short_address" placeholder="e.g. RARA7438"/>
+                <field name="hroof_address_ar" placeholder="مبنى 7438 – شارع ...، حي ...، الرياض 13315"/>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Balance Confirmation" name="hroof_balance_confirmation">
+                    <group>
+                        <group string="Auditors">
+                            <field name="hroof_audit_firm_name"/>
+                            <field name="hroof_audit_partner_name"/>
+                            <field name="hroof_audit_address"/>
+                            <field name="hroof_audit_email" widget="email"/>
+                            <field name="hroof_audit_phone" widget="phone"/>
+                        </group>
+                        <group string="Confirmation Letter">
+                            <field name="hroof_audit_reply_days"/>
+                            <field name="hroof_bc_signatory_name"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>
