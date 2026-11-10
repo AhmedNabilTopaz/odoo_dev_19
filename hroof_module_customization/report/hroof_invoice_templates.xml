@@ -791,6 +791,46 @@
                         </table>
                     </div>
 
+                    <!-- ===== BANK TRANSFER INFO (PARTNER 15780) ===== -->
+                    <div t-if="o.partner_id.id == 15780" class="hroof-total-box" style="margin-top: 10px;">
+                        <div style="border-bottom: 2px solid #57C37A; padding-bottom: 6px; margin-bottom: 8px;">
+                            <span class="hroof-bullet">
+                                <span class="hroof-bullet-inner"/>
+                            </span>
+                            <span style="font-size: 33px; font-weight: 400; color: #222;" t-out="o.hroof_label('Bank transfer details')"/>
+                        </div>
+                        <table class="hroof-fields-row">
+                            <tr>
+                                <td class="hroof-field-divider"
+                                    style="width: 28%; vertical-align: top; padding: 0 10px;">
+                                    <div class="hroof-field-label" t-out="o.hroof_label('Bank')"/>
+                                    <div class="hroof-field-value" t-out="o.hroof_label('Riyadh Bank')"/>
+                                </td>
+                                <td class="hroof-field-divider" style="width: 44%;">
+                                    <div class="hroof-field-label" t-out="o.hroof_label('Account name')"/>
+                                    <div class="hroof-field-value" t-out="o.hroof_label(&quot;Hawas Al Ma'rifa Trading Co. Ltd.&quot;)"/>
+                                </td>
+                                <td class="hroof-field-divider" style="width: 28%;">
+                                    <div class="hroof-field-label" t-out="o.hroof_label('Account no.')"/>
+                                    <div class="hroof-field-value hroof-field-value-ltr">9921760259940</div>
+                                </td>
+                            </tr>
+                        </table>
+                        <table class="hroof-fields-row" style="margin-top: 8px;">
+                            <tr>
+                                <td class="hroof-field-divider"
+                                    style="width: 50%; vertical-align: top; padding: 0 10px;">
+                                    <div class="hroof-field-label" t-out="o.hroof_label('Swift Code')"/>
+                                    <div class="hroof-field-value hroof-field-value-ltr">RIBLSARIXXX</div>
+                                </td>
+                                <td class="hroof-field-divider" style="width: 50%;">
+                                    <div class="hroof-field-label" t-out="o.hroof_label('IBAN')"/>
+                                    <div class="hroof-field-value hroof-field-value-ltr">SA9020000009921760259940</div>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+
                 </div>
             </t>
         </t>
