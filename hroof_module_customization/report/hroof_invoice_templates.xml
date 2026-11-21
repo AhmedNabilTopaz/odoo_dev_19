@@ -263,6 +263,10 @@
                     .hroof-cr-card table.hroof-fields-row {
                     margin-top: 35px;
                     }
+                    .hroof-cr-card .hroof-field-label {
+                    white-space: normal !important;
+                    word-break: break-word;
+                    }
                     .hroof-field-label {
                     font-weight: 300;
                     color: #000000;
@@ -499,9 +503,21 @@
                                         </td>
                                         <td>
                                             <span class="hroof-info-row-label" t-out="o.hroof_label('Date')"/>
-                                            <span class="hroof-info-row-value"
-                                                  t-field="o.create_date"
-                                                  t-options='{"widget": "datetime", "format": "yyyy/ MM / dd - HH:mm:ss"}'/>
+                                            <t t-if="o.einv_sa_confirmation_datetime">
+                                                <span class="hroof-info-row-value"
+                                                      t-field="o.einv_sa_confirmation_datetime"
+                                                      t-options='{"widget": "datetime", "format": "yyyy/ MM / dd - HH:mm:ss"}'/>
+                                            </t>
+                                            <t t-elif="o.invoice_date">
+                                                <span class="hroof-info-row-value"
+                                                      t-field="o.invoice_date"
+                                                      t-options='{"widget": "date", "format": "yyyy/ MM / dd"}'/>
+                                            </t>
+                                            <t t-else="">
+                                                <span class="hroof-info-row-value"
+                                                      t-field="o.date"
+                                                      t-options='{"widget": "date", "format": "yyyy/ MM / dd"}'/>
+                                            </t>
                                         </td>
                                     </tr>
                                 </table>
@@ -523,13 +539,13 @@
                                     </div>
                                     <table class="hroof-fields-row">
                                         <tr>
-                                            <td class="hroof-field-divider" style="width: 34%;">
+                                            <td class="hroof-field-divider" style="width: 30%;">
                                                 <div class="hroof-field-label" t-out="o.hroof_label('Name')"/>
                                                 <div class="hroof-field-value">
                                                     <span t-field="o.company_id.display_name"/>
                                                 </div>
                                             </td>
-                                            <td class="hroof-field-divider" style="width: 60%;">
+                                            <td class="hroof-field-divider" style="width: 42%;">
                                                 <div class="hroof-field-label" t-out="o.hroof_label('Seller address')"/>
                                                 <div class="hroof-field-value">
                                                     <span t-esc="', '.join(filter(None, [
@@ -541,7 +557,7 @@
     ]))"/>
                                                 </div>
                                             </td>
-                                            <td class="hroof-field-divider" style="width: 15%;">
+                                            <td class="hroof-field-divider" style="width: 28%;">
                                                 <div class="hroof-field-label" t-out="o.hroof_label('Seller VAT registration number')"/>
                                                 <div class="hroof-field-value hroof-field-value-ltr">
                                                     <span t-field="o.company_id.vat"/>
@@ -556,8 +572,9 @@
                                             <td class="hroof-field-divider">
                                                 <div class="hroof-field-label" t-out="o.hroof_label('Commercial registration number')"/>
                                                 <div class="hroof-field-value hroof-field-value-ltr">
-                                                    <t t-if="o.company_id.company_registry">
-                                                        <span t-field="o.company_id.company_registry"/>
+                                                    <t t-set="seller_cr" t-value="o.get_hroof_seller_cr()"/>
+                                                    <t t-if="seller_cr">
+                                                        <span t-esc="seller_cr"/>
                                                     </t>
                                                     <t t-else="">
                                                         - - - - - - - -
@@ -584,13 +601,13 @@
                                     </div>
                                     <table class="hroof-fields-row">
                                         <tr>
-                                            <td class="hroof-field-divider" style="width: 34%;">
+                                            <td class="hroof-field-divider" style="width: 30%;">
                                                 <div class="hroof-field-label" t-out="o.hroof_label('Name')"/>
                                                 <div class="hroof-field-value">
                                                     <span t-field="o.partner_id.display_name"/>
                                                 </div>
                                             </td>
-                                            <td class="hroof-field-divider" style="width: 60%;">
+                                            <td class="hroof-field-divider" style="width: 42%;">
                                                 <div class="hroof-field-label" t-out="o.hroof_label('Buyer address')"/>
                                                 <div class="hroof-field-value">
                                                     <span t-esc="', '.join(filter(None, [
@@ -602,10 +619,11 @@
                             ]))"/>
                                                 </div>
                                             </td>
-                                            <td class="hroof-field-divider" style="width: 15%;">
+                                            <td class="hroof-field-divider" style="width: 28%;">
                                                 <div class="hroof-field-label" t-out="o.hroof_label('Buyer VAT registration number')"/>
                                                 <div class="hroof-field-value hroof-field-value-ltr">
-                                                    <span t-field="o.partner_id.vat"/>
+                                                    <t t-set="buyer_vat" t-value="o.partner_id.vat or o.partner_id.commercial_partner_id.vat"/>
+                                                    <span t-esc="buyer_vat or '- - - - - - - -'"/>
                                                 </div>
                                             </td>
                                         </tr>
@@ -617,8 +635,9 @@
                                             <td class="hroof-field-divider">
                                                 <div class="hroof-field-label" t-out="o.hroof_label('Commercial registration number')"/>
                                                 <div class="hroof-field-value hroof-field-value-ltr">
-                                                    <t t-if="o.partner_id.company_registry">
-                                                        <span t-field="o.partner_id.company_registry"/>
+                                                    <t t-set="buyer_cr" t-value="o.get_hroof_buyer_cr()"/>
+                                                    <t t-if="buyer_cr">
+                                                        <span t-esc="buyer_cr"/>
                                                     </t>
                                                     <t t-else="">
                                                         - - - - - - - -
@@ -791,8 +810,8 @@
                         </table>
                     </div>
 
-                    <!-- ===== BANK TRANSFER INFO (PARTNER 412) ===== -->
-                    <div t-if="o.partner_id.id == 412" class="hroof-total-box" style="margin-top: 10px;">
+                    <!-- ===== BANK TRANSFER INFO (PARTNER 15780) ===== -->
+                    <div t-if="o.partner_id.id == 15780" class="hroof-total-box" style="margin-top: 10px;">
                         <div style="border-bottom: 2px solid #57C37A; padding-bottom: 6px; margin-bottom: 8px;">
                             <span class="hroof-bullet">
                                 <span class="hroof-bullet-inner"/>

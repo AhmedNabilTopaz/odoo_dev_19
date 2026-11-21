@@ -603,7 +603,8 @@
                             margin: 0 0 0 6px;
                             }
                             .hroof-po .hroof-wr-check-on {
-                            background: #57C37A;
+                            background: #FFFFFF;
+                            border: 1.5px solid #57C37A;
                             }
                             .hroof-po .hroof-wr-check-on::after {
                             content: "✓";
@@ -611,8 +612,8 @@
                             top: 50%;
                             left: 50%;
                             transform: translate(-50%, -50%);
-                            color: #FFFFFF;
-                            font-size: 11px;
+                            color: #57C37A;
+                            font-size: 12px;
                             font-weight: 700;
                             line-height: 1;
                             }
@@ -1144,7 +1145,20 @@
                             margin-right: 8px;
                             }
                             .hroof-po.hroof-wr .hroof-wr-check-on {
-                            background: #57C37A;
+                            background: #FFFFFF;
+                            border: 1.5px solid #57C37A;
+                            position: relative;
+                            }
+                            .hroof-po.hroof-wr .hroof-wr-check-on::after {
+                            content: "✓";
+                            position: absolute;
+                            top: 50%;
+                            left: 50%;
+                            transform: translate(-50%, -50%);
+                            color: #57C37A;
+                            font-size: 13px;
+                            font-weight: 700;
+                            line-height: 1;
                             }
                             .hroof-po.hroof-wr .hroof-notes-label {
                             font-size: 21px;
@@ -1364,11 +1378,6 @@
                                                       t-options='{"widget": "date", "format": "yyyy/MM/dd"}'/>
                                             </div>
                                         </div>
-                                        <div class="hroof-field-item" style="margin-bottom: 0;">
-                                            <div class="hroof-item-label"
-                                                 t-out="o.hroof_label('Delivery method / location')"/>
-                                            <div class="hroof-item-value" t-out="o.delivery_method_location or ''"/>
-                                        </div>
                                     </div>
                                     <div class="hroof-details-col">
                                         <div class="hroof-field-item">
@@ -1384,39 +1393,11 @@
                                                 </t>
                                             </div>
                                         </div>
-                                        <div class="hroof-field-item">
+                                        <div class="hroof-field-item" style="margin-bottom: 0;">
                                             <div class="hroof-item-label"
                                                  t-out="o.hroof_label('Actual delivery date')"/>
                                             <div class="hroof-item-value" t-field="o.actual_delivery_date"
                                                  t-options='{"widget": "date", "format": "yyyy/MM/dd"}'/>
-                                        </div>
-                                        <div class="hroof-field-item" style="margin-bottom: 0;">
-                                            <div class="hroof-item-label"
-                                                 t-out="o.hroof_label('Files link / attachments')"/>
-                                            <div class="hroof-item-value">
-                                                <t t-set="attachments" t-value="o.get_hroof_receipt_attachments()"/>
-                                                <t t-if="attachments">
-                                                    <t t-foreach="attachments" t-as="att">
-                                                        <a t-att-href="'/web/content/%s' % att.id" target="_blank"
-                                                           style="color: #57C37A; text-decoration: underline; display: block; margin-bottom: 2px;">
-                                                            <t t-out="att.name"/>
-                                                        </a>
-                                                    </t>
-                                                </t>
-                                                <t t-else="">
-                                                    <t t-set="attach_label"
-                                                       t-value="o.get_hroof_receipt_attachments_label()"/>
-                                                    <t t-if="attach_label and attach_label.startswith('http')">
-                                                        <a t-att-href="attach_label" target="_blank"
-                                                           style="color: #57C37A; text-decoration: underline;">
-                                                            <t t-out="attach_label"/>
-                                                        </a>
-                                                    </t>
-                                                    <t t-else="">
-                                                        <t t-out="attach_label or ''"/>
-                                                    </t>
-                                                </t>
-                                            </div>
                                         </div>
                                     </div>
                                 </div>
@@ -1496,7 +1477,8 @@
                                 <t t-foreach="o.get_hroof_receipt_clauses()" t-as="clause">
                                     <div class="hroof-wr-clause">
                                         <span class="hroof-wr-clause-num"
-                                              t-out="'(%s ' % clause['number'] if hroof_is_ar else '%s) ' % clause['number']"/>
+                                              style="display: inline-block; unicode-bidi: isolate; margin-left: 4px; margin-right: 4px;"
+                                              t-out="'(%s)' % clause['number']"/>
                                         <span t-out="clause['text']"/>
                                     </div>
                                     <t t-if="clause.get('options')">

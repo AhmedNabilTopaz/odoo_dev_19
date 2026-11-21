@@ -289,11 +289,11 @@
                        full-width bug). */
                     .hroof-po .hroof-po-auth-block {
                     direction: ltr;
-                    text-align: left;
+                    text-align: center;
                     }
                     .hroof-po .hroof-po-auth-row {
-                    width: 30%;
-                    margin: 0;
+                    width: 35%;
+                    margin: 0 auto;
                     table-layout: fixed;
                     border-collapse: separate;
                     border-spacing: 0;
@@ -303,7 +303,7 @@
                     width: 100%;
                     padding: 0;
                     vertical-align: top;
-                    text-align: left;
+                    text-align: center;
                     }
                     .hroof-po .hroof-po-auth-card {
                     padding: 6px 10px 10px 10px;
@@ -509,7 +509,8 @@
                                                 <td class="hroof-field-divider hroof-field-first" style="width: 40%;">
                                                     <div class="hroof-field-label" t-out="o.hroof_label('Project')"/>
                                                     <div class="hroof-field-value">
-                                                        <t t-if="'project_id' in o._fields and o.project_id" t-out="o.project_id.display_name"/>
+                                                        <t t-set="hroof_so_project" t-value="o.get_hroof_project()"/>
+                                                        <t t-if="hroof_so_project" t-out="hroof_so_project"/>
                                                         <t t-else="">—</t>
                                                     </div>
                                                 </td>
@@ -685,8 +686,8 @@
                     </div>
 
                     <!-- ===== AUTHORIZED BY HROOF (same as the PO report) ===== -->
-                    <div class="hroof-party-block hroof-po-auth-block">
-                        <table class="hroof-po-auth-row">
+                    <div class="hroof-party-block hroof-po-auth-block" style="text-align: center; margin: 15px auto;">
+                        <table class="hroof-po-auth-row" style="margin: 0 auto; width: 35%;">
                             <tr>
                                 <td class="hroof-po-auth-cell">
                                     <div class="hroof-card-box hroof-info-card hroof-po-auth-card">

@@ -385,6 +385,7 @@
                         border-radius: 6px;
                         padding: 9px 12px;
                         margin-bottom: 7px;
+                        page-break-inside: avoid;
                     }
                     .hroof-bc .bc-checkbox-line {
                         font-size: 16.2px;
@@ -741,13 +742,14 @@
                     </table>
 
                     <!-- ================= PART B ================= -->
-                    <div class="bc-sec-title">
-                        <span class="bc-bullet"/>
-                        <t t-if="hroof_is_ar">الجزء (ب) – مصادقة [<span t-field="o.partner_id.name"/>]</t>
-                        <t t-else="">Part B – Confirmation by [<span t-field="o.partner_id.name"/>]</t>
-                    </div>
+                    <div style="page-break-inside: avoid;">
+                        <div class="bc-sec-title">
+                            <span class="bc-bullet"/>
+                            <t t-if="hroof_is_ar">الجزء (ب) – مصادقة [<span t-field="o.partner_id.name"/>]</t>
+                            <t t-else="">Part B – Confirmation by [<span t-field="o.partner_id.name"/>]</t>
+                        </div>
 
-                    <div class="bc-part-b-box">
+                        <div class="bc-part-b-box">
                         <!-- Checkbox 1: Agrees -->
                         <div class="bc-checkbox-line">
                             <span class="bc-chk-box"/>
@@ -830,6 +832,7 @@
                             </tr>
                         </table>
                     </div>
+                </div>
 
                     <!-- ================= FOOTER ================= -->
                     <table class="bc-footer">

@@ -44,8 +44,8 @@
                             <field name="work_receipt_number" readonly="1"/>
                             <field name="work_receipt_date"/>
                             <field name="actual_delivery_date"/>
-                            <field name="delivery_method_location"/>
-                            <field name="receipt_attachment_ids" widget="many2many_binary"/>
+                            <field name="delivery_method_location" invisible="1"/>
+                            <field name="receipt_attachment_ids" widget="many2many_binary" invisible="1"/>
                         </group>
                         <group string="Acceptance">
                             <field name="receipt_acceptance_type" widget="radio"/>

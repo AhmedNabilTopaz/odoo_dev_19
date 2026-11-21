@@ -228,26 +228,11 @@ class HroofStatementWizard(models.TransientModel):
         return self._statement_latin_digits(text)
 
     def hroof_format_amount(self, value, currency=None):
-        """Format a monetary amount with Western digits.
-
-        In English the exact same converter the ``monetary`` widget used is
-        called, so the output is byte-for-byte identical to the previous
-        ``t-field`` rendering. In Arabic the number is formatted without the
-        currency symbol first so that the symbol's own dots are never altered
-        by the digit conversion.
-        """
+        """Format a monetary amount with Western digits without currency symbol (pure number)."""
         if value is False or value is None or value == '':
             return ''
-        if not self._statement_is_arabic():
-            return self.env['ir.qweb.field.monetary'].value_to_html(
-                value, {'display_currency': currency})
         digits = currency.decimal_places if currency else 2
         number = self._statement_latin_digits(formatLang(self.env, value, digits=digits))
-        if currency and currency.symbol:
-            symbol = self._statement_currency_symbol(currency)
-            if currency.position == 'after':
-                return '%s\u00a0%s' % (number, symbol)
-            return '%s\u00a0%s' % (symbol, number)
         return number
 
     def action_print_statement(self):

@@ -284,11 +284,11 @@
                        full-width bug). */
                     .hroof-po .hroof-po-auth-block {
                     direction: ltr;
-                    text-align: left;
+                    text-align: center;
                     }
                     .hroof-po .hroof-po-auth-row {
-                    width: 30%;
-                    margin: 0;
+                    width: 35%;
+                    margin: 0 auto;
                     table-layout: fixed;
                     border-collapse: separate;
                     border-spacing: 0;
@@ -298,7 +298,7 @@
                     width: 100%;
                     padding: 0;
                     vertical-align: top;
-                    text-align: left;
+                    text-align: center;
                     }
                     .hroof-po .hroof-po-auth-card {
                     padding: 6px 10px 10px 10px;
@@ -609,12 +609,11 @@
                             <thead>
                                 <tr>
                                     <th style="width: 7%;" t-out="o.hroof_label('No.')"/>
-                                    <th class="hroof-po-l" style="width: 35%;" t-out="o.hroof_label('Service description')"/>
-                                    <th class="hroof-po-r" style="width: 8.5%;" t-out="o.hroof_label('Qty')"/>
-                                    <th class="hroof-po-l" style="width: 11.5%;" t-out="o.hroof_label('Unit')"/>
+                                    <th class="hroof-po-l" style="width: 42%;" t-out="o.hroof_label('Service description')"/>
+                                    <th class="hroof-po-r" style="width: 9%;" t-out="o.hroof_label('Qty')"/>
                                     <th class="hroof-po-r" style="width: 14%;" t-out="o.hroof_label('Unit price')"/>
-                                    <th class="hroof-po-r" style="width: 9.5%;" t-out="o.hroof_label('VAT')"/>
-                                    <th class="hroof-po-r" style="width: 14.5%;" t-out="o.hroof_label('Amount')"/>
+                                    <th class="hroof-po-r" style="width: 14%;" t-out="o.hroof_label('VAT')"/>
+                                    <th class="hroof-po-r" style="width: 14%;" t-out="o.hroof_label('Amount')"/>
                                 </tr>
                             </thead>
                             <tbody>
@@ -631,16 +630,14 @@
                                         <td class="hroof-po-r">
                                             <t t-esc="'%g' % line.product_qty"/>
                                         </td>
-                                        <td class="hroof-po-l">
-                                            <span t-field="line.product_uom_id.name"/>
-                                        </td>
                                         <td class="hroof-po-r">
                                             <span t-esc="line.price_unit"
                                                   t-options='{"widget": "float", "precision": o.currency_id.decimal_places}'/>
                                         </td>
                                         <td class="hroof-po-r">
-                                            <t t-set="line_tax" t-value="sum(line.tax_ids.mapped('amount'))"/>
-                                            <t t-esc="'{0:g}%'.format(line_tax)"/>
+                                            <t t-set="line_vat" t-value="line.price_total - line.price_subtotal"/>
+                                            <span t-esc="line_vat"
+                                                  t-options='{"widget": "float", "precision": o.currency_id.decimal_places}'/>
                                         </td>
                                         <td class="hroof-po-r">
                                             <span t-esc="line.price_subtotal"
@@ -710,8 +707,8 @@
                         </div>
                     </div>
                     <!-- ===== AUTHORIZED BY HROOF ===== -->
-                    <div class="hroof-party-block hroof-po-auth-block">
-                        <table class="hroof-po-auth-row">
+                    <div class="hroof-party-block hroof-po-auth-block" style="text-align: center; margin: 15px auto;">
+                        <table class="hroof-po-auth-row" style="margin: 0 auto; width: 35%;">
                             <tr>
                                 <td class="hroof-po-auth-cell">
                                     <div class="hroof-card-box hroof-info-card hroof-po-auth-card">

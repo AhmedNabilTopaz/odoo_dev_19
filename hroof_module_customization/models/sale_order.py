@@ -80,3 +80,37 @@ class SaleOrder(models.Model):
             self.env._("6. Additional work is quoted separately before it starts."),
         ]
         return terms
+
+    def _hroof_so_analytic_accounts(self):
+        """Analytic accounts carried by the SO lines or related invoice lines (like PO)."""
+        self.ensure_one()
+        Account = self.env['account.analytic.account']
+        account_ids = set()
+        for line in self.order_line.filtered(lambda l: not l.display_type):
+            for key in (line.analytic_distribution or {}):
+                account_ids.update(
+                    int(account_id) for account_id in str(key).split(',')
+                    if account_id.strip().isdigit()
+                )
+        if not account_ids and hasattr(self, 'invoice_ids'):
+            for move in self.invoice_ids:
+                for line in move.invoice_line_ids.filtered(lambda l: not l.display_type):
+                    for key in (line.analytic_distribution or {}):
+                        account_ids.update(
+                            int(account_id) for account_id in str(key).split(',')
+                            if account_id.strip().isdigit()
+                        )
+        return Account.browse(sorted(account_ids))
+
+    def get_hroof_project(self):
+        """Project name taken from analytic accounts of the SO / invoice lines, matching PO behavior."""
+        self.ensure_one()
+        accounts = self._hroof_so_analytic_accounts()
+        if accounts:
+            client_accounts = accounts.filtered('partner_id')
+            if client_accounts:
+                accounts = client_accounts
+            return ', '.join(accounts.mapped('display_name'))
+        if 'project_id' in self._fields and self.project_id:
+            return self.project_id.display_name
+        return ''
