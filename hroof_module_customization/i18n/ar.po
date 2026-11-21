@@ -1471,3 +1471,9 @@ msgstr "العنوان بالعربية"
 #: model:ir.model.fields,field_description:hroof_module_customization.field_hroof_balance_confirmation_wizard__line_ids
 msgid "Open Items"
 msgstr "البنود غير المسددة"
+
+#. module: hroof_module_customization
+#. odoo-python
+#: code:addons/hroof_module_customization/models/hroof_report_mixin.py:0
+msgid "CR"
+msgstr "رقم السجل التجاري"

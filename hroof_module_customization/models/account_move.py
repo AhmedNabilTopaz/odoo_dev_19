@@ -23,11 +23,11 @@ def generate_tlv_base64(*args):
 class AccountMove(models.Model):
     _name = "account.move"
     _inherit = ["account.move", "hroof.report.label.mixin", "hroof.report.lang.mixin"]
-    einv_amount_sale_total = fields.Monetary(string="Amount sale total", compute="_compute_total", store='True',
+    einv_amount_sale_total = fields.Monetary(string="Amount sale total", compute="_compute_total", store=True,
                                              help="")
-    einv_amount_discount_total = fields.Monetary(string="Amount discount total", compute="_compute_total", store='True',
+    einv_amount_discount_total = fields.Monetary(string="Amount discount total", compute="_compute_total", store=True,
                                                  help="")
-    einv_amount_tax_total = fields.Monetary(string="Amount tax total", compute="_compute_total", store='True', help="")
+    einv_amount_tax_total = fields.Monetary(string="Amount tax total", compute="_compute_total", store=True, help="")
 
     # einv_qr = fields.Char(string="Amount tax total", compute="_compute_total", store='True', help="", readonly=True)
 
@@ -51,13 +51,47 @@ class AccountMove(models.Model):
         return self._hroof_print(
             'hroof_module_customization.action_hroof_tax_invoice', self.HROOF_LANG_EN)
 
+    def get_hroof_buyer_cr(self):
+        """Return the Commercial Registration Number for the buyer.
+        Checks Saudi localization fields (scheme == 'CRN' and identification number)
+        on partner and commercial partner, then standard company_registry.
+        """
+        self.ensure_one()
+        partner = self.partner_id
+        if not partner:
+            return False
+        commercial = partner.commercial_partner_id or partner
+        for p in (partner, commercial):
+            if getattr(p, 'l10n_sa_edi_additional_identification_scheme', False) == 'CRN' and getattr(p, 'l10n_sa_edi_additional_identification_number', False):
+                return p.l10n_sa_edi_additional_identification_number
+        for p in (partner, commercial):
+            number = getattr(p, 'l10n_sa_edi_additional_identification_number', False)
+            if number:
+                return number
+            if getattr(p, 'company_registry', False):
+                return p.company_registry
+        return False
+
+    def get_hroof_seller_cr(self):
+        """Return the Commercial Registration Number for the seller (company)."""
+        self.ensure_one()
+        company = self.company_id
+        if not company:
+            return False
+        for p in (company.partner_id, company):
+            if getattr(p, 'l10n_sa_edi_additional_identification_scheme', False) == 'CRN' and getattr(p, 'l10n_sa_edi_additional_identification_number', False):
+                return p.l10n_sa_edi_additional_identification_number
+            if getattr(p, 'company_registry', False):
+                return p.company_registry
+        return False
+
     def _compute_einv_sa_confirmation_datetime(self):
         for move in self:
             move.einv_sa_confirmed = False
             if not move.einv_sa_confirmation_datetime and move.state == 'posted' \
                     and move.move_type in ('out_invoice', 'out_refund'):
                 move.einv_sa_confirmed = True
-                move.einv_sa_confirmation_datetime = move.create_date
+                move.einv_sa_confirmation_datetime = move.write_date or fields.Datetime.now()
 
     @api.depends('country_code', 'move_type')
     def _compute_einv_show_delivery_date(self):
@@ -99,11 +133,11 @@ class AccountMove(models.Model):
         res = super()._post(soft)
         for record in self:
             if record.country_code == 'SA' and record.move_type in ('out_invoice', 'out_refund'):
-                if not record.einv_sa_show_delivery_date:
+                if not record.einv_sa_delivery_date:
                     raise UserError(_('Delivery Date cannot be empty'))
                 if record.einv_sa_delivery_date < record.invoice_date:
                     raise UserError(_('Delivery Date cannot be before Invoice Date'))
-                self.write({
+                record.write({
                     'einv_sa_confirmation_datetime': fields.Datetime.now()
                 })
         return res
@@ -122,9 +156,9 @@ class AccountMove(models.Model):
 class AccountMoveLine(models.Model):
     _inherit = 'account.move.line'
 
-    einv_amount_discount = fields.Monetary(string="Amount discount", compute="_compute_amount_discount", store='True',
+    einv_amount_discount = fields.Monetary(string="Amount discount", compute="_compute_amount_discount", store=True,
                                            help="")
-    einv_amount_tax = fields.Monetary(string="Amount tax", compute="_compute_amount_tax", store='True', help="")
+    einv_amount_tax = fields.Monetary(string="Amount tax", compute="_compute_amount_tax", store=True, help="")
 
     @api.depends('discount', 'quantity', 'price_unit')
     def _compute_amount_discount(self):

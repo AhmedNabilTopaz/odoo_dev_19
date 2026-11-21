@@ -558,7 +558,7 @@
                                                 </div>
                                             </td>
                                             <td class="hroof-field-divider" style="width: 28%;">
-                                                <div class="hroof-field-label" t-out="o.hroof_label('Seller VAT registration number')"/>
+                                                <div class="hroof-field-label" t-out="o.hroof_label('VAT')"/>
                                                 <div class="hroof-field-value hroof-field-value-ltr">
                                                     <span t-field="o.company_id.vat"/>
                                                 </div>
@@ -570,7 +570,7 @@
                                     <table class="hroof-fields-row">
                                         <tr>
                                             <td class="hroof-field-divider">
-                                                <div class="hroof-field-label" t-out="o.hroof_label('Commercial registration number')"/>
+                                                <div class="hroof-field-label" t-out="o.hroof_label('CR')"/>
                                                 <div class="hroof-field-value hroof-field-value-ltr">
                                                     <t t-set="seller_cr" t-value="o.get_hroof_seller_cr()"/>
                                                     <t t-if="seller_cr">
@@ -633,7 +633,7 @@
                                     <table class="hroof-fields-row">
                                         <tr>
                                             <td class="hroof-field-divider">
-                                                <div class="hroof-field-label" t-out="o.hroof_label('Commercial registration number')"/>
+                                                <div class="hroof-field-label" t-out="o.hroof_label('CR')"/>
                                                 <div class="hroof-field-value hroof-field-value-ltr">
                                                     <t t-set="buyer_cr" t-value="o.get_hroof_buyer_cr()"/>
                                                     <t t-if="buyer_cr">
