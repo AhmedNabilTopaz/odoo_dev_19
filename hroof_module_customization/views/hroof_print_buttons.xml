@@ -19,6 +19,18 @@
                         title="Print in English">
                     <i class="fa fa-file-pdf-o me-1"/>Print (English)
                 </button>
+                <button name="action_print_hroof_delivery_note_ar" type="object"
+                        string="Delivery Note (Arabic)" class="btn-primary"
+                        invisible="move_type not in ('out_invoice','out_refund')"
+                        title="Print Delivery Note (Arabic)">
+                    <i class="fa fa-truck me-1"/>Delivery Note (Arabic)
+                </button>
+                <button name="action_print_hroof_delivery_note_en" type="object"
+                        string="Delivery Note (English)" class="btn-info"
+                        invisible="move_type not in ('out_invoice','out_refund')"
+                        title="Print Delivery Note (English)">
+                    <i class="fa fa-truck me-1"/>Delivery Note (English)
+                </button>
             </xpath>
         </field>
     </record>

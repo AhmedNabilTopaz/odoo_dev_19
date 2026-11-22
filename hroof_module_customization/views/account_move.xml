@@ -12,6 +12,43 @@
                        invisible="not einv_sa_show_delivery_date"
                        required="einv_sa_show_delivery_date"/>
             </field>
+
+            <!-- Delivery Note details tab in notebook -->
+            <xpath expr="//notebook" position="inside">
+                <page id="hroof_delivery_note_page" string="Delivery Note" invisible="move_type not in ('out_invoice', 'out_refund')">
+                    <field name="hroof_picking_ids" invisible="1"/>
+                    <group>
+                        <group string="Connected Delivery / إذن التسليم المرتبط">
+                            <field name="hroof_picking_id" domain="[('id', 'in', hroof_picking_ids)]" options="{'no_create': True}" placeholder="Select connected delivery order..."/>
+                            <field name="hroof_delivery_note_number" readonly="1"/>
+                        </group>
+                        <group string="Delivery Method &amp; Packages / طريقة وطرود التسليم">
+                            <field name="hroof_delivery_method" placeholder="e.g. Hroof vehicle / Courier"/>
+                            <field name="hroof_delivery_packages" placeholder="e.g. 3 boxes"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Destination &amp; Recipient / الوجهة والمستلم">
+                            <field name="hroof_delivery_location" placeholder="e.g. Delivery address / موقع التسليم"/>
+                            <field name="hroof_delivery_contact" placeholder="e.g. Contact Person · Mobile"/>
+                        </group>
+                        <group string="Status &amp; Sign-off / الحالة والاعتماد">
+                            <field name="hroof_delivery_status" widget="radio" options="{'horizontal': true}"/>
+                            <field name="hroof_dn_signatory_name" placeholder="Delivered by (Hroof) name"/>
+                            <field name="hroof_delivery_damage_notes" placeholder="Notes / damages / shortages / ملاحظات وتلفيات ونواقص"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+
+            <!-- Optional ordered qty, delivered qty, and delivery notes in invoice lines list -->
+            <xpath expr="//field[@name='invoice_line_ids']/list/field[@name='quantity']" position="before">
+                <field name="hroof_dn_ordered_qty" optional="hide"/>
+            </xpath>
+            <xpath expr="//field[@name='invoice_line_ids']/list/field[@name='quantity']" position="after">
+                <field name="hroof_dn_delivered_qty" optional="hide"/>
+                <field name="hroof_dn_notes" optional="hide"/>
+            </xpath>
         </field>
     </record>
 </odoo>

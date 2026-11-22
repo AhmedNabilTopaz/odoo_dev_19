@@ -3,10 +3,11 @@
     'version': '19.0.1.1.0',
     'author': 'Mohamed Azaz | Senior Odoo Developer',
     'category': 'Accounting/Reporting',
-    'summary': 'Custom HROOF Tax Invoice, Purchase Order, Quotation, Statement and Works Receipt printable reports',
+    'summary': 'Custom HROOF Tax Invoice, Purchase Order, Quotation, Delivery Note, Statement and Works Receipt printable reports',
     'description': """
 Adds custom HROOF printable PDF reports:
 - HROOF Tax Invoice (account.move)
+- HROOF Delivery Note (account.move)
 - Hroof P.O Report (purchase.order)
 - Hroof Quotation Report (sale.order)
 - Statement of Account
@@ -20,6 +21,8 @@ Leaves the default Odoo reports untouched.
         'l10n_sa',
         'purchase',
         'sale',
+        'stock',
+        'sale_stock',
     ],
     'data': [
         'security/ir.model.access.csv',
@@ -45,6 +48,8 @@ Leaves the default Odoo reports untouched.
         'report/hroof_quotation_templates.xml',
         'report/hroof_receipt_report.xml',
         'report/hroof_receipt_templates.xml',
+        'report/hroof_delivery_note_report.xml',
+        'report/hroof_delivery_note_templates.xml',
     ],
     'assets': {
         'web.report_assets_common': [
