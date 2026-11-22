@@ -691,7 +691,7 @@ msgid ""
 "\"Supplier\" means the party named as supplier. \"Services\" means the "
 "services and deliverables described in the PO."
 msgstr ""
-"«هروف» تعني المشتري المذكور في أمر الشراء هذا («الأمر»). و«المورد» تعني "
+"«حروف» تعني المشتري المذكور في أمر الشراء هذا («الأمر»). و«المورد» تعني "
 "الطرف المذكور كمورد. و«الخدمات» تعني الخدمات والمخرجات الموضحة في الأمر."
 
 #. module: hroof_module_customization
@@ -710,7 +710,7 @@ msgid ""
 msgstr ""
 "تحكم هذه الشروط أمر الشراء وتعلو على أي شروط يصدرها المورد. ويُعد البدء في "
 "تقديم الخدمات أو إصدار فاتورة استنادًا إلى الأمر قبولًا لهذه الشروط. ولا "
-"يكون أي تعديل صحيحًا إلا إذا وافق عليه هروف كتابيًا."
+"يكون أي تعديل صحيحًا إلا إذا وافق عليه حروف كتابيًا."
 
 #. module: hroof_module_customization
 #. odoo-python
@@ -744,8 +744,8 @@ msgid ""
 "of any expected delay. If the Supplier fails to deliver on time, Hroof may "
 "cancel the affected Services without liability."
 msgstr ""
-"التواريخ المذكورة في أمر الشراء ملزمة. وعلى المورد إخطار هروف فورًا بأي "
-"تأخير متوقع. وإذا لم يلتزم المورد بالتسليم في الموعد، يجوز لهروف إلغاء "
+"التواريخ المذكورة في أمر الشراء ملزمة. وعلى المورد إخطار حروف فورًا بأي "
+"تأخير متوقع. وإذا لم يلتزم المورد بالتسليم في الموعد، يجوز لحروف إلغاء "
 "الخدمات المتأثرة دون أي التزام."
 
 #. module: hroof_module_customization
@@ -762,7 +762,7 @@ msgid ""
 "the brief. The Supplier shall correct them promptly at no extra cost. "
 "Payment alone does not constitute acceptance."
 msgstr ""
-"يجوز لهروف مراجعة جميع المخرجات ورفض أي منها لا يستوفي أمر الشراء أو الموجز."
+"يجوز لحروف مراجعة جميع المخرجات ورفض أي منها لا يستوفي أمر الشراء أو الموجز."
 " وعلى المورد تصحيحها فورًا دون أي تكلفة إضافية. ولا يُعد السداد وحده قبولًا "
 "لها."
 
@@ -781,7 +781,7 @@ msgid ""
 "writing before it starts."
 msgstr ""
 "الأسعار الواردة في أمر الشراء ثابتة وتشمل جميع التكاليف والمصروفات ما لم ينص"
-" الأمر على خلاف ذلك. ولا يستحق أي عمل إضافي إلا إذا وافقت عليه هروف كتابيًا "
+" الأمر على خلاف ذلك. ولا يستحق أي عمل إضافي إلا إذا وافقت عليه حروف كتابيًا "
 "قبل بدئه."
 
 #. module: hroof_module_customization
@@ -798,7 +798,7 @@ msgid ""
 "Hroof shall pay undisputed amounts according to the payment terms stated in "
 "the PO. VAT applies at the prevailing rate."
 msgstr ""
-"يصدر المورد فاتورة ضريبية صحيحة تشير إلى رقم أمر الشراء. وتدفع هروف المبالغ "
+"يصدر المورد فاتورة ضريبية صحيحة تشير إلى رقم أمر الشراء. وتدفع حروف المبالغ "
 "غير المتنازع عليها وفقًا لشروط الدفع المذكورة في الأمر. وتُطبق ضريبة القيمة "
 "المضافة بالسعر السائد."
 
@@ -816,7 +816,7 @@ msgid ""
 "Hroof. The Supplier warrants that the deliverables are original, infringe no"
 " third-party rights, and that it holds every licence and release required."
 msgstr ""
-"تنتقل إلى هروف، عند السداد، جميع الحقوق في المخرجات المنشأة بموجب أمر "
+"تنتقل إلى حروف، عند السداد، جميع الحقوق في المخرجات المنشأة بموجب أمر "
 "الشراء. ويضمن المورد أن المخرجات أصلية ولا تنتهك أي حقوق لأطراف ثالثة، وأنه "
 "يحوز كل التراخيص والإقرارات المطلوبة."
 
@@ -834,9 +834,9 @@ msgid ""
 "clients and use it only to perform the Services. The Supplier shall not "
 "publish or showcase the work without Hroof’s written consent."
 msgstr ""
-"يلتزم المورد بالحفاظ على سرية جميع المعلومات المتعلقة بهروف وعملائه، وبعدم "
+"يلتزم المورد بالحفاظ على سرية جميع المعلومات المتعلقة بحروف وعملائه، وبعدم "
 "استخدامها إلا لأداء الخدمات. ولا يجوز للمورد نشر الأعمال أو عرضها دون موافقة"
-" هروف الكتابية."
+" حروف الكتابية."
 
 #. module: hroof_module_customization
 #. odoo-python
@@ -852,7 +852,7 @@ msgid ""
 "written consent, and remains fully responsible for the work of its "
 "subcontractors."
 msgstr ""
-"لا يجوز للمورد إحالة أمر الشراء أو التعاقد من الباطن بشأنه دون موافقة هروف "
+"لا يجوز للمورد إحالة أمر الشراء أو التعاقد من الباطن بشأنه دون موافقة حروف "
 "الكتابية المسبقة، ويظل مسؤولًا مسؤولية كاملة عن أعمال مقاوليه من الباطن."
 
 #. module: hroof_module_customization
@@ -869,7 +869,7 @@ msgid ""
 "for Services properly performed up to the cancellation date. No other "
 "compensation is due."
 msgstr ""
-"يجوز لهروف إلغاء أمر الشراء كليًا أو جزئيًا بإشعار كتابي. وتدفع هروف مقابل "
+"يجوز لحروف إلغاء أمر الشراء كليًا أو جزئيًا بإشعار كتابي. وتدفع حروف مقابل "
 "الخدمات المؤداة أداءً صحيحًا حتى تاريخ الإلغاء. ولا يستحق أي تعويض آخر."
 
 #. module: hroof_module_customization
@@ -886,7 +886,7 @@ msgid ""
 "from the Supplier’s breach of the PO, its negligence, or any infringement of"
 " third-party rights."
 msgstr ""
-"يعوّض المورد هروف عن أي خسائر أو مطالبات أو تكاليف تنشأ عن إخلال المورد بأمر"
+"يعوّض المورد حروف عن أي خسائر أو مطالبات أو تكاليف تنشأ عن إخلال المورد بأمر"
 " الشراء أو إهماله أو أي انتهاك لحقوق أطراف ثالثة."
 
 #. module: hroof_module_customization
