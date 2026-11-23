@@ -10,13 +10,11 @@
                 <t t-set="product_lines" t-value="o.invoice_line_ids.filtered(lambda l: l.display_type == 'product')"/>
 
                 <!-- ARTICLE BODY -->
-                <div class="article o_ignore_layout_styling"
-                     t-att-data-oe-model="o and o._name" t-att-data-oe-id="o and o.id"
-                     t-att-data-oe-lang="o and o.env.context.get('lang')">
+                <div class="article o_ignore_layout_styling" t-att-data-oe-model="o and o._name" t-att-data-oe-id="o and o.id" t-att-data-oe-lang="o and o.env.context.get('lang')">
                     <div class="page">
                         <style>
                             <![CDATA[
-/* ===== embedded fonts ===== */
+                            /* ===== embedded fonts ===== */
                             @font-face {
                             font-family: 'Plus Jakarta Sans';
                             font-style: normal;
@@ -302,14 +300,16 @@
                                 box-sizing: border-box;
                             }
                             .hroof-dn-card-title-en {
+                                font-family: 'Plus Jakarta Sans', Arial, Helvetica, sans-serif !important;
                                 font-size: 16.5px;
-                                font-weight: 700;
+                                font-weight: 700 !important;
                                 color: #111111;
                                 vertical-align: middle;
                             }
                             .hroof-dn-card-title-ar {
+                                font-family: 'Cairo', 'Sarmady', Tahoma, Arial, sans-serif !important;
                                 font-size: 17.5px;
-                                font-weight: 700;
+                                font-weight: 700 !important;
                                 color: #111111;
                                 direction: rtl;
                                 vertical-align: middle;
@@ -484,10 +484,11 @@
                             /* Pinned signatures to bottom 3px above footer, last page only */
                             .page {
                                 width: 100% !important;
-                                min-height: 1280px !important;
+                                min-height: 960px !important;
                                 position: relative !important;
-                                padding-bottom: 220px !important;
+                                padding-bottom: 160px !important;
                                 box-sizing: border-box !important;
+                                page-break-inside: avoid !important;
                             }
                             .hroof-dn-signs-bottom {
                                 position: absolute !important;
@@ -496,6 +497,9 @@
                                 right: 0 !important;
                                 width: 100% !important;
                                 box-sizing: border-box !important;
+                                page-break-inside: avoid !important;
+                                break-inside: avoid !important;
+                                font-family: 'Plus Jakarta Sans', 'Sarmady', 'Cairo', Arial, sans-serif !important;
                             }
 
                             /* Signatures */
@@ -504,6 +508,8 @@
                                 width: 100%;
                                 table-layout: fixed;
                                 margin-bottom: 6px;
+                                page-break-inside: avoid !important;
+                                break-inside: avoid !important;
                             }
                             .hroof-dn-sign-card {
                                 display: table-cell;
@@ -518,6 +524,8 @@
                                 padding: 8px 12px !important;
                                 background: #FFFFFF !important;
                                 box-sizing: border-box;
+                                page-break-inside: avoid !important;
+                                break-inside: avoid !important;
                             }
                             .hroof-dn-sign-gap {
                                 display: table-cell;
@@ -550,8 +558,9 @@
                             .hroof-dn-sign-lbl {
                                 display: table-cell;
                                 white-space: nowrap;
+                                font-family: 'Plus Jakarta Sans', Arial, Helvetica, sans-serif !important;
                                 font-size: 14.5px;
-                                font-weight: 700;
+                                font-weight: 700 !important;
                                 color: #111111;
                                 vertical-align: bottom;
                                 padding-right: 8px;
@@ -559,7 +568,7 @@
                             }
                             .hroof-dn-sign-line {
                                 display: table-cell;
-                                border-bottom: 1.2px solid #111111 !important;
+                                border-bottom: 1.5px solid #111111 !important;
                                 vertical-align: bottom;
                                 height: 14px;
                                 width: 99%;
@@ -591,7 +600,8 @@
                                 text-align: center;
                                 padding-top: 14px !important;
                                 color: #333333;
-                                font-weight: 700;
+                                font-weight: 700 !important;
+                                font-family: 'Plus Jakarta Sans', Arial, sans-serif !important;
                                 font-size: 14px;
                                 line-height: 1.3;
                                 box-sizing: border-box;
@@ -605,10 +615,7 @@
                             <div class="hroof-dn-hdr-row">
                                 <!-- Left Column: HROOF Brand Logo from res.company -->
                                 <div class="hroof-dn-hdr-left">
-                                    <img t-if="company.logo"
-                                         t-att-src="image_data_uri(company.logo)"
-                                         t-att-alt="company.display_name"
-                                         class="hroof-dn-logo-img"/>
+                                    <img t-if="company.logo" t-att-src="image_data_uri(company.logo)" t-att-alt="company.display_name" class="hroof-dn-logo-img"/>
                                     <div t-else="" style="font-size: 30px; font-weight: 700; color: #43AA8B; font-family: 'Cairo', sans-serif;" t-field="company.display_name"/>
                                 </div>
 
@@ -629,8 +636,12 @@
                                         <!-- Column 1: DN No. / رقم الإشعار -->
                                         <div class="hroof-dn-meta-cell" style="width: 36%;">
                                             <div class="hroof-dn-meta-hdr">
-                                                <t t-if="hroof_is_ar"><div class="hroof-dn-meta-hdr-ar">رقم الإشعار</div></t>
-                                                <t t-else=""><div class="hroof-dn-meta-hdr-en">DN No.</div></t>
+                                                <t t-if="hroof_is_ar">
+                                                    <div class="hroof-dn-meta-hdr-ar">رقم الإشعار</div>
+                                                </t>
+                                                <t t-else="">
+                                                    <div class="hroof-dn-meta-hdr-en">DN No.</div>
+                                                </t>
                                             </div>
                                             <div class="hroof-dn-meta-val">
                                                 <t t-out="o.hroof_delivery_note_number or o._hroof_get_or_create_delivery_note_number()"/>
@@ -640,8 +651,12 @@
                                         <!-- Column 2: Date / التاريخ -->
                                         <div class="hroof-dn-meta-cell" style="width: 26%;">
                                             <div class="hroof-dn-meta-hdr">
-                                                <t t-if="hroof_is_ar"><div class="hroof-dn-meta-hdr-ar">التاريخ</div></t>
-                                                <t t-else=""><div class="hroof-dn-meta-hdr-en">Date</div></t>
+                                                <t t-if="hroof_is_ar">
+                                                    <div class="hroof-dn-meta-hdr-ar">التاريخ</div>
+                                                </t>
+                                                <t t-else="">
+                                                    <div class="hroof-dn-meta-hdr-en">Date</div>
+                                                </t>
                                             </div>
                                             <div class="hroof-dn-meta-val">
                                                 <t t-if="o.einv_sa_delivery_date">
@@ -657,8 +672,12 @@
                                         <!-- Column 3: Reference / المرجع -->
                                         <div class="hroof-dn-meta-cell" style="width: 38%;">
                                             <div class="hroof-dn-meta-hdr">
-                                                <t t-if="hroof_is_ar"><div class="hroof-dn-meta-hdr-ar">المرجع</div></t>
-                                                <t t-else=""><div class="hroof-dn-meta-hdr-en">Reference</div></t>
+                                                <t t-if="hroof_is_ar">
+                                                    <div class="hroof-dn-meta-hdr-ar">المرجع</div>
+                                                </t>
+                                                <t t-else="">
+                                                    <div class="hroof-dn-meta-hdr-en">Reference</div>
+                                                </t>
                                             </div>
                                             <div class="hroof-dn-meta-val">
                                                 <t t-out="o.get_hroof_dn_reference()"/>
@@ -675,34 +694,33 @@
                             <div class="hroof-dn-cards-row">
                                 <!-- Customer Card (Left) -->
                                 <div class="hroof-dn-card">
-                                        <!-- Card Header -->
-                                        <div class="hroof-dn-card-hdr">
-                                            <t t-if="hroof_is_ar">
-                                                <div style="direction: rtl; text-align: right;">
-                                                    <span class="hroof-dn-sq-icon" style="margin-left: 5px; margin-right: 0;"/>
-                                                    <span class="hroof-dn-card-title-ar">العميل</span>
-                                                </div>
-                                            </t>
-                                            <t t-else="">
-                                                <div class="hroof-dn-card-hdr-left">
-                                                    <span class="hroof-dn-sq-icon"/>
-                                                    <span class="hroof-dn-card-title-en">Customer</span>
-                                                </div>
-                                            </t>
-                                        </div>
+                                    <!-- Card Header -->
+                                    <div class="hroof-dn-card-hdr">
+                                        <t t-if="hroof_is_ar">
+                                            <div style="direction: rtl; text-align: right;">
+                                                <span class="hroof-dn-sq-icon" style="margin-left: 5px; margin-right: 0;"/>
+                                                <span class="hroof-dn-card-title-ar">العميل</span>
+                                            </div>
+                                        </t>
+                                        <t t-else="">
+                                            <div class="hroof-dn-card-hdr-left">
+                                                <span class="hroof-dn-sq-icon"/>
+                                                <span class="hroof-dn-card-title-en">Customer</span>
+                                            </div>
+                                        </t>
+                                    </div>
 
-                                        <!-- Customer Details with vertical black bar -->
-                                        <div class="hroof-dn-cust-inner">
-                                            <div style="font-size: 15.5px; font-weight: 700; color: #111111; margin-bottom: 2px;"
-                                                 t-field="o.partner_id.display_name"/>
-                                            <div style="font-size: 13.5px; color: #111111; margin-bottom: 2px; line-height: 1.25;">
-                                                <t t-out="(o.partner_id and o.partner_id.get_hroof_address()) or (o.partner_id and o.partner_id.city) or ''"/>
-                                            </div>
-                                            <div style="font-size: 13.5px; color: #111111;">
-                                                <span style="font-weight: 700;">VAT No. </span>
-                                                <span t-out="o.partner_id.vat or '—'"/>
-                                            </div>
+                                    <!-- Customer Details with vertical black bar -->
+                                    <div class="hroof-dn-cust-inner">
+                                        <div style="font-size: 15.5px; font-weight: 700; color: #111111; margin-bottom: 2px;" t-field="o.partner_id.display_name"/>
+                                        <div style="font-size: 13.5px; color: #111111; margin-bottom: 2px; line-height: 1.25;">
+                                            <t t-out="(o.partner_id and o.partner_id.get_hroof_address()) or (o.partner_id and o.partner_id.city) or ''"/>
                                         </div>
+                                        <div style="font-size: 13.5px; color: #111111;">
+                                            <span style="font-weight: 700;">VAT No. </span>
+                                            <span t-out="o.partner_id.vat or '—'"/>
+                                        </div>
+                                    </div>
                                 </div>
 
                                 <!-- Spacer -->
@@ -710,191 +728,230 @@
 
                                 <!-- Delivery Details Card (Right) -->
                                 <div class="hroof-dn-card">
-                                        <!-- Card Header -->
-                                        <div class="hroof-dn-card-hdr">
-                                            <t t-if="hroof_is_ar">
-                                                <div style="direction: rtl; text-align: right;">
-                                                    <span class="hroof-dn-sq-icon" style="margin-left: 5px; margin-right: 0;"/>
-                                                    <span class="hroof-dn-card-title-ar">بيانات التسليم</span>
-                                                </div>
-                                            </t>
-                                            <t t-else="">
-                                                <div class="hroof-dn-card-hdr-left">
-                                                    <span class="hroof-dn-sq-icon"/>
-                                                    <span class="hroof-dn-card-title-en">Delivery details</span>
-                                                </div>
-                                            </t>
-                                        </div>
-
-                                        <!-- 2x2 Grid -->
-                                        <div class="hroof-dn-grid-row">
-                                            <!-- Location -->
-                                            <div class="hroof-dn-grid-left">
-                                                <div class="hroof-dn-grid-lbl">
-                                                    <t t-if="hroof_is_ar"><div class="hroof-dn-grid-lbl-ar">موقع التسليم</div></t>
-                                                    <t t-else=""><div class="hroof-dn-grid-lbl-en">Location</div></t>
-                                                </div>
-                                                <div class="hroof-dn-grid-val">
-                                                    <t t-out="o.hroof_delivery_location or (o.partner_id and o.partner_id.get_hroof_address()) or (o.partner_id and o.partner_id.city) or '—'"/>
-                                                </div>
+                                    <!-- Card Header -->
+                                    <div class="hroof-dn-card-hdr">
+                                        <t t-if="hroof_is_ar">
+                                            <div style="direction: rtl; text-align: right;">
+                                                <span class="hroof-dn-sq-icon" style="margin-left: 5px; margin-right: 0;"/>
+                                                <span class="hroof-dn-card-title-ar">بيانات التسليم</span>
                                             </div>
+                                        </t>
+                                        <t t-else="">
+                                            <div class="hroof-dn-card-hdr-left">
+                                                <span class="hroof-dn-sq-icon"/>
+                                                <span class="hroof-dn-card-title-en">Delivery details</span>
+                                            </div>
+                                        </t>
+                                    </div>
 
-                                            <!-- Contact -->
-                                            <div class="hroof-dn-grid-right">
-                                                <div class="hroof-dn-grid-lbl">
-                                                    <t t-if="hroof_is_ar"><div class="hroof-dn-grid-lbl-ar">المسؤول</div></t>
-                                                    <t t-else=""><div class="hroof-dn-grid-lbl-en">Contact</div></t>
-                                                </div>
-                                                <div class="hroof-dn-grid-val">
-                                                    <t t-out="o.hroof_delivery_contact or o.partner_id.name or '—'"/>
-                                                </div>
+                                    <!-- 2x2 Grid -->
+                                    <div class="hroof-dn-grid-row">
+                                        <!-- Location -->
+                                        <div class="hroof-dn-grid-left">
+                                            <div class="hroof-dn-grid-lbl">
+                                                <t t-if="hroof_is_ar">
+                                                    <div class="hroof-dn-grid-lbl-ar">موقع التسليم</div>
+                                                </t>
+                                                <t t-else="">
+                                                    <div class="hroof-dn-grid-lbl-en">Location</div>
+                                                </t>
+                                            </div>
+                                            <div class="hroof-dn-grid-val">
+                                                <t t-out="o.hroof_delivery_location or (o.partner_id and o.partner_id.get_hroof_address()) or (o.partner_id and o.partner_id.city) or '—'"/>
                                             </div>
                                         </div>
 
-                                        <div class="hroof-dn-grid-row" style="margin-bottom: 0;">
-                                            <!-- Method -->
-                                            <div class="hroof-dn-grid-left">
-                                                <div class="hroof-dn-grid-lbl">
-                                                    <t t-if="hroof_is_ar"><div class="hroof-dn-grid-lbl-ar">طريقة التسليم</div></t>
-                                                    <t t-else=""><div class="hroof-dn-grid-lbl-en">Method</div></t>
-                                                </div>
-                                                <div class="hroof-dn-grid-val">
-                                                    <t t-out="o.hroof_delivery_method or 'Hroof vehicle / Courier'"/>
-                                                </div>
+                                        <!-- Contact -->
+                                        <div class="hroof-dn-grid-right">
+                                            <div class="hroof-dn-grid-lbl">
+                                                <t t-if="hroof_is_ar">
+                                                    <div class="hroof-dn-grid-lbl-ar">المسؤول</div>
+                                                </t>
+                                                <t t-else="">
+                                                    <div class="hroof-dn-grid-lbl-en">Contact</div>
+                                                </t>
                                             </div>
-
-                                            <!-- Packages -->
-                                            <div class="hroof-dn-grid-right">
-                                                <div class="hroof-dn-grid-lbl">
-                                                    <t t-if="hroof_is_ar"><div class="hroof-dn-grid-lbl-ar">عدد الطرود</div></t>
-                                                    <t t-else=""><div class="hroof-dn-grid-lbl-en">Packages</div></t>
-                                                </div>
-                                                <div class="hroof-dn-grid-val">
-                                                    <t t-out="o.hroof_delivery_packages or '1 box'"/>
-                                                </div>
+                                            <div class="hroof-dn-grid-val">
+                                                <t t-out="o.hroof_delivery_contact or o.partner_id.name or '—'"/>
                                             </div>
                                         </div>
+                                    </div>
+
+                                    <div class="hroof-dn-grid-row" style="margin-bottom: 0;">
+                                        <!-- Method -->
+                                        <div class="hroof-dn-grid-left">
+                                            <div class="hroof-dn-grid-lbl">
+                                                <t t-if="hroof_is_ar">
+                                                    <div class="hroof-dn-grid-lbl-ar">طريقة التسليم</div>
+                                                </t>
+                                                <t t-else="">
+                                                    <div class="hroof-dn-grid-lbl-en">Method</div>
+                                                </t>
+                                            </div>
+                                            <div class="hroof-dn-grid-val">
+                                                <t t-out="o.hroof_delivery_method or 'Hroof vehicle / Courier'"/>
+                                            </div>
+                                        </div>
+
+                                        <!-- Packages -->
+                                        <div class="hroof-dn-grid-right">
+                                            <div class="hroof-dn-grid-lbl">
+                                                <t t-if="hroof_is_ar">
+                                                    <div class="hroof-dn-grid-lbl-ar">عدد الطرود</div>
+                                                </t>
+                                                <t t-else="">
+                                                    <div class="hroof-dn-grid-lbl-en">Packages</div>
+                                                </t>
+                                            </div>
+                                            <div class="hroof-dn-grid-val">
+                                                <t t-out="o.hroof_delivery_packages or '1 box'"/>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
 
                             <!-- ===== ITEMS TABLE ===== -->
                             <div class="hroof-dn-table-wrap">
                                 <table t-attf-class="hroof-dn-items-tbl o_ignore_layout_styling #{'hroof-dn-items-tbl-ar' if hroof_is_ar else ''}">
-                                <thead>
-                                    <tr>
-                                        <!-- Col 1: # -->
-                                        <th style="width: 5%; text-align: center;"><t t-if="hroof_is_ar">م</t><t t-else="">#</t></th>
-
-                                        <!-- Col 2: Description / الوصف -->
-                                        <th t-att-style="'width: 43%; text-align: right;' if hroof_is_ar else 'width: 43%; text-align: left;'">
-                                            <t t-if="hroof_is_ar"><span style="display: block; text-align: right; direction: rtl;">الوصف</span></t>
-                                            <t t-else=""><span style="display: block; text-align: left;">Description</span></t>
-                                        </th>
-
-                                        <!-- Col 3: Unit / الوحدة -->
-                                        <th style="width: 10%; text-align: center;">
-                                            <t t-if="hroof_is_ar"><div style="direction: rtl; font-size: 12.5px;">الوحدة</div></t>
-                                            <t t-else=""><div>Unit</div></t>
-                                        </th>
-
-                                        <!-- Col 4: Ordered / المطلوب -->
-                                        <th style="width: 13%; text-align: center;">
-                                            <t t-if="hroof_is_ar"><div style="direction: rtl; font-size: 12.5px;">المطلوب</div></t>
-                                            <t t-else=""><div>Ordered</div></t>
-                                        </th>
-
-                                        <!-- Col 5: Delivered / المُسلّم -->
-                                        <th style="width: 13%; text-align: center;">
-                                            <t t-if="hroof_is_ar"><div style="direction: rtl; font-size: 12.5px;">المُسلّم</div></t>
-                                            <t t-else=""><div>Delivered</div></t>
-                                        </th>
-
-                                        <!-- Col 6: Notes / ملاحظات -->
-                                        <th style="width: 16%; text-align: center;">
-                                            <t t-if="hroof_is_ar"><div style="direction: rtl; font-size: 12.5px;">ملاحظات</div></t>
-                                            <t t-else=""><div>Notes</div></t>
-                                        </th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <t t-foreach="product_lines" t-as="line">
+                                    <thead>
                                         <tr>
-                                            <!-- # -->
-                                            <td style="text-align: center; font-weight: 700;">
-                                                <t t-esc="line_index + 1"/>
-                                            </td>
+                                            <!-- Col 1: # -->
+                                            <th style="width: 5%; text-align: center;">
+                                                <t t-if="hroof_is_ar">م</t>
+                                                <t t-else="">#</t>
+                                            </th>
 
-                                            <!-- Description -->
-                                            <td t-att-style="'text-align: right; direction: rtl;' if hroof_is_ar else 'text-align: left;'">
-                                                <div style="font-weight: 700; color: #111111;" t-field="line.name"/>
-                                            </td>
-
-                                            <!-- Unit -->
-                                            <td style="text-align: center; font-weight: 700; font-size: 14.5px;">
-                                                <t t-out="line.get_hroof_dn_uom_label()"/>
-                                            </td>
-
-                                            <!-- Ordered -->
-                                            <td style="text-align: center; font-weight: 700; direction: ltr;">
-                                                <t t-set="ord_val" t-value="line.hroof_dn_ordered_qty if line.hroof_dn_ordered_qty else line.quantity"/>
-                                                <t t-if="ord_val == int(ord_val)">
-                                                    <t t-esc="'{:,}'.format(int(ord_val))"/>
+                                            <!-- Col 2: Description / الوصف -->
+                                            <th t-att-style="'width: 43%; text-align: right;' if hroof_is_ar else 'width: 43%; text-align: left;'">
+                                                <t t-if="hroof_is_ar">
+                                                    <span style="display: block; text-align: right; direction: rtl;">الوصف</span>
                                                 </t>
                                                 <t t-else="">
-                                                    <t t-esc="'{:,.2f}'.format(ord_val)"/>
+                                                    <span style="display: block; text-align: left;">Description</span>
                                                 </t>
-                                            </td>
+                                            </th>
 
-                                            <!-- Delivered -->
-                                            <td style="text-align: center; font-weight: 700; direction: ltr;">
-                                                <t t-set="deliv_val" t-value="line.hroof_dn_delivered_qty if (line.hroof_dn_delivered_qty is not False and line.hroof_dn_delivered_qty &gt; 0) else line.quantity"/>
-                                                <t t-if="deliv_val == int(deliv_val)">
-                                                    <t t-esc="'{:,}'.format(int(deliv_val))"/>
+                                            <!-- Col 3: Unit / الوحدة -->
+                                            <th style="width: 10%; text-align: center;">
+                                                <t t-if="hroof_is_ar">
+                                                    <div style="direction: rtl; font-size: 12.5px;">الوحدة</div>
                                                 </t>
                                                 <t t-else="">
-                                                    <t t-esc="'{:,.2f}'.format(deliv_val)"/>
+                                                    <div>Unit</div>
                                                 </t>
-                                            </td>
+                                            </th>
 
-                                            <!-- Notes -->
-                                            <td style="text-align: center; font-size: 13.5px; color: #111111; vertical-align: middle;">
-                                                <t t-set="deliv_val" t-value="line.hroof_dn_delivered_qty if (line.hroof_dn_delivered_qty is not False and line.hroof_dn_delivered_qty &gt; 0) else line.quantity"/>
-                                                <t t-set="ord_val" t-value="line.hroof_dn_ordered_qty if line.hroof_dn_ordered_qty else line.quantity"/>
-                                                <t t-if="line.hroof_dn_notes">
-                                                    <t t-if="not hroof_is_ar and ' / ' in line.hroof_dn_notes">
-                                                        <t t-esc="line.hroof_dn_notes.split(' / ')[0]"/>
-                                                    </t>
-                                                    <t t-elif="hroof_is_ar and ' / ' in line.hroof_dn_notes">
-                                                        <t t-esc="line.hroof_dn_notes.split(' / ')[1]"/>
-                                                    </t>
-                                                    <t t-else="">
-                                                        <t t-out="line.hroof_dn_notes"/>
-                                                    </t>
+                                            <!-- Col 4: Ordered / المطلوب -->
+                                            <th style="width: 13%; text-align: center;">
+                                                <t t-if="hroof_is_ar">
+                                                    <div style="direction: rtl; font-size: 12.5px;">المطلوب</div>
                                                 </t>
-                                                <t t-elif="deliv_val &lt; ord_val">
-                                                    <t t-set="rem_qty" t-value="ord_val - deliv_val"/>
-                                                    <t t-if="not hroof_is_ar">
-                                                        <t t-if="rem_qty == int(rem_qty)">
-                                                            <t t-esc="'{:,} to follow'.format(int(rem_qty))"/>
-                                                        </t>
-                                                        <t t-else="">
-                                                            <t t-esc="'{:,.2f} to follow'.format(rem_qty)"/>
-                                                        </t>
-                                                    </t>
-                                                    <t t-else="">
-                                                        <t t-if="rem_qty == int(rem_qty)">
-                                                            <t t-esc="'{:,} تُسلّم لاحقاً'.format(int(rem_qty))"/>
-                                                        </t>
-                                                        <t t-else="">
-                                                            <t t-esc="'{:,.2f} تُسلّم لاحقاً'.format(rem_qty)"/>
-                                                        </t>
-                                                    </t>
+                                                <t t-else="">
+                                                    <div>Ordered</div>
                                                 </t>
-                                                <t t-else="">—</t>
-                                            </td>
+                                            </th>
+
+                                            <!-- Col 5: Delivered / المُسلّم -->
+                                            <th style="width: 13%; text-align: center;">
+                                                <t t-if="hroof_is_ar">
+                                                    <div style="direction: rtl; font-size: 12.5px;">المُسلّم</div>
+                                                </t>
+                                                <t t-else="">
+                                                    <div>Delivered</div>
+                                                </t>
+                                            </th>
+
+                                            <!-- Col 6: Notes / ملاحظات -->
+                                            <th style="width: 16%; text-align: center;">
+                                                <t t-if="hroof_is_ar">
+                                                    <div style="direction: rtl; font-size: 12.5px;">ملاحظات</div>
+                                                </t>
+                                                <t t-else="">
+                                                    <div>Notes</div>
+                                                </t>
+                                            </th>
                                         </tr>
-                                    </t>
-                                </tbody>
+                                    </thead>
+                                    <tbody>
+                                        <t t-foreach="product_lines" t-as="line">
+                                            <tr>
+                                                <!-- # -->
+                                                <td style="text-align: center; font-weight: 700;">
+                                                    <t t-esc="line_index + 1"/>
+                                                </td>
+
+                                                <!-- Description -->
+                                                <td t-att-style="'text-align: right; direction: rtl;' if hroof_is_ar else 'text-align: left;'">
+                                                    <div style="font-weight: 700; color: #111111;" t-field="line.name"/>
+                                                </td>
+
+                                                <!-- Unit -->
+                                                <td style="text-align: center; font-weight: 700; font-size: 14.5px;">
+                                                    <t t-out="line.get_hroof_dn_uom_label()"/>
+                                                </td>
+
+                                                <!-- Ordered -->
+                                                <td style="text-align: center; font-weight: 700; direction: ltr;">
+                                                    <t t-set="ord_val" t-value="line.hroof_dn_ordered_qty if line.hroof_dn_ordered_qty else line.quantity"/>
+                                                    <t t-if="ord_val == int(ord_val)">
+                                                        <t t-esc="'{:,}'.format(int(ord_val))"/>
+                                                    </t>
+                                                    <t t-else="">
+                                                        <t t-esc="'{:,.2f}'.format(ord_val)"/>
+                                                    </t>
+                                                </td>
+
+                                                <!-- Delivered -->
+                                                <td style="text-align: center; font-weight: 700; direction: ltr;">
+                                                    <t t-set="deliv_val" t-value="line.hroof_dn_delivered_qty if (line.hroof_dn_delivered_qty is not False and line.hroof_dn_delivered_qty &gt; 0) else line.quantity"/>
+                                                    <t t-if="deliv_val == int(deliv_val)">
+                                                        <t t-esc="'{:,}'.format(int(deliv_val))"/>
+                                                    </t>
+                                                    <t t-else="">
+                                                        <t t-esc="'{:,.2f}'.format(deliv_val)"/>
+                                                    </t>
+                                                </td>
+
+                                                <!-- Notes -->
+                                                <td style="text-align: center; font-size: 13.5px; color: #111111; vertical-align: middle;">
+                                                    <t t-set="deliv_val" t-value="line.hroof_dn_delivered_qty if (line.hroof_dn_delivered_qty is not False and line.hroof_dn_delivered_qty &gt; 0) else line.quantity"/>
+                                                    <t t-set="ord_val" t-value="line.hroof_dn_ordered_qty if line.hroof_dn_ordered_qty else line.quantity"/>
+                                                    <t t-if="line.hroof_dn_notes">
+                                                        <t t-if="not hroof_is_ar and ' / ' in line.hroof_dn_notes">
+                                                            <t t-esc="line.hroof_dn_notes.split(' / ')[0]"/>
+                                                        </t>
+                                                        <t t-elif="hroof_is_ar and ' / ' in line.hroof_dn_notes">
+                                                            <t t-esc="line.hroof_dn_notes.split(' / ')[1]"/>
+                                                        </t>
+                                                        <t t-else="">
+                                                            <t t-out="line.hroof_dn_notes"/>
+                                                        </t>
+                                                    </t>
+                                                    <t t-elif="deliv_val &lt; ord_val">
+                                                        <t t-set="rem_qty" t-value="ord_val - deliv_val"/>
+                                                        <t t-if="not hroof_is_ar">
+                                                            <t t-if="rem_qty == int(rem_qty)">
+                                                                <t t-esc="'{:,} to follow'.format(int(rem_qty))"/>
+                                                            </t>
+                                                            <t t-else="">
+                                                                <t t-esc="'{:,.2f} to follow'.format(rem_qty)"/>
+                                                            </t>
+                                                        </t>
+                                                        <t t-else="">
+                                                            <t t-if="rem_qty == int(rem_qty)">
+                                                                <t t-esc="'{:,} تُسلّم لاحقاً'.format(int(rem_qty))"/>
+                                                            </t>
+                                                            <t t-else="">
+                                                                <t t-esc="'{:,.2f} تُسلّم لاحقاً'.format(rem_qty)"/>
+                                                            </t>
+                                                        </t>
+                                                    </t>
+                                                    <t t-else="">—</t>
+                                                </td>
+                                            </tr>
+                                        </t>
+                                    </tbody>
                                 </table>
                             </div>
 
@@ -955,14 +1012,12 @@
                                 </div>
 
                                 <!-- Stored Damage / Shortage Notes (if any) -->
-                                <div t-if="o.hroof_delivery_damage_notes" style="font-size: 13.5px; color: #111111; padding: 2px 0;"
-                                     t-field="o.hroof_delivery_damage_notes"/>
+                                <div t-if="o.hroof_delivery_damage_notes" style="font-size: 13.5px; color: #111111; padding: 2px 0;" t-field="o.hroof_delivery_damage_notes"/>
 
                                 <!-- Dotted Blank Lines for Manual Notes -->
                                 <div class="hroof-dn-dotted-line"/>
                                 <div class="hroof-dn-dotted-line"/>
                             </div>
-                        </div>
 
                         <!-- Bottom Signatures Row: pinned 3px above footer, last page only -->
                         <div class="hroof-dn-signs-bottom">
@@ -974,24 +1029,24 @@
                                         <!-- Header (Arabic RTL) -->
                                         <div class="hroof-dn-sign-hdr" style="direction: rtl; text-align: right;">
                                             <span class="hroof-dn-sq-icon" style="margin-left: 5px; margin-right: 0;"/>
-                                            <span class="hroof-dn-card-title-ar">&#x200F;المُسلّم (حروف)&#x200F;</span>
+                                            <span class="hroof-dn-card-title-ar" style="font-family: 'Cairo', 'Sarmady', Tahoma, Arial, sans-serif !important; font-weight: 700 !important;">&#x200F;المُسلّم (حروف)&#x200F;</span>
                                         </div>
 
                                         <!-- Name Line -->
                                         <div class="hroof-dn-sign-row" style="direction: rtl;">
-                                            <span class="hroof-dn-sign-lbl" style="padding-left: 8px; padding-right: 0; text-align: right;">الاسم</span>
+                                            <span class="hroof-dn-sign-lbl" style="padding-left: 8px; padding-right: 0; text-align: right; font-family: 'Cairo', 'Sarmady', Tahoma, Arial, sans-serif !important; font-weight: 700 !important;">الاسم</span>
                                             <span class="hroof-dn-sign-line"/>
                                         </div>
 
                                         <!-- Signature Line -->
                                         <div class="hroof-dn-sign-row" style="direction: rtl;">
-                                            <span class="hroof-dn-sign-lbl" style="padding-left: 8px; padding-right: 0; text-align: right;">التوقيع</span>
+                                            <span class="hroof-dn-sign-lbl" style="padding-left: 8px; padding-right: 0; text-align: right; font-family: 'Cairo', 'Sarmady', Tahoma, Arial, sans-serif !important; font-weight: 700 !important;">التوقيع</span>
                                             <span class="hroof-dn-sign-line"/>
                                         </div>
 
                                         <!-- Date & Time Line -->
                                         <div class="hroof-dn-sign-row" style="direction: rtl; margin-bottom: 0 !important;">
-                                            <span class="hroof-dn-sign-lbl" style="padding-left: 8px; padding-right: 0; text-align: right;">التاريخ والوقت</span>
+                                            <span class="hroof-dn-sign-lbl" style="padding-left: 8px; padding-right: 0; text-align: right; font-family: 'Cairo', 'Sarmady', Tahoma, Arial, sans-serif !important; font-weight: 700 !important;">التاريخ والوقت</span>
                                             <span class="hroof-dn-sign-line"/>
                                         </div>
                                     </t>
@@ -1000,25 +1055,25 @@
                                         <div class="hroof-dn-sign-hdr">
                                             <div class="hroof-dn-sign-hdr-left">
                                                 <span class="hroof-dn-sq-icon"/>
-                                                <span class="hroof-dn-card-title-en">Delivered by (Hroof)</span>
+                                                <span class="hroof-dn-card-title-en" style="font-family: 'Plus Jakarta Sans', Arial, Helvetica, sans-serif !important; font-weight: 700 !important;">Delivered by (Hroof)</span>
                                             </div>
                                         </div>
 
                                         <!-- Name Line -->
                                         <div class="hroof-dn-sign-row">
-                                            <span class="hroof-dn-sign-lbl">Name</span>
+                                            <span class="hroof-dn-sign-lbl" style="font-family: 'Plus Jakarta Sans', Arial, Helvetica, sans-serif !important; font-weight: 700 !important;">Name</span>
                                             <span class="hroof-dn-sign-line"/>
                                         </div>
 
                                         <!-- Signature Line -->
                                         <div class="hroof-dn-sign-row">
-                                            <span class="hroof-dn-sign-lbl">Signature</span>
+                                            <span class="hroof-dn-sign-lbl" style="font-family: 'Plus Jakarta Sans', Arial, Helvetica, sans-serif !important; font-weight: 700 !important;">Signature</span>
                                             <span class="hroof-dn-sign-line"/>
                                         </div>
 
                                         <!-- Date & Time Line -->
                                         <div class="hroof-dn-sign-row" style="margin-bottom: 0 !important;">
-                                            <span class="hroof-dn-sign-lbl">Date &amp; time</span>
+                                            <span class="hroof-dn-sign-lbl" style="font-family: 'Plus Jakarta Sans', Arial, Helvetica, sans-serif !important; font-weight: 700 !important;">Date &amp; time</span>
                                             <span class="hroof-dn-sign-line"/>
                                         </div>
                                     </t>
@@ -1033,7 +1088,7 @@
                                         <!-- Header (Arabic RTL) -->
                                         <div class="hroof-dn-sign-hdr" style="direction: rtl; text-align: right;">
                                             <span class="hroof-dn-sq-icon" style="margin-left: 5px; margin-right: 0;"/>
-                                            <span class="hroof-dn-card-title-ar">&#x200F;المُستلِم (العميل)&#x200F;</span>
+                                            <span class="hroof-dn-card-title-ar" style="font-family: 'Cairo', 'Sarmady', Tahoma, Arial, sans-serif !important; font-weight: 700 !important;">&#x200F;المُستلِم (العميل)&#x200F;</span>
                                         </div>
 
                                         <!-- Inner Fields & Stamp (Arabic RTL: Fields on right, Stamp on left) -->
@@ -1041,19 +1096,19 @@
                                             <div class="hroof-dn-rcv-fields" style="padding-left: 12px; padding-right: 0;">
                                                 <!-- Name Line -->
                                                 <div class="hroof-dn-sign-row" style="direction: rtl;">
-                                                    <span class="hroof-dn-sign-lbl" style="padding-left: 8px; padding-right: 0; text-align: right;">الاسم</span>
+                                                    <span class="hroof-dn-sign-lbl" style="padding-left: 8px; padding-right: 0; text-align: right; font-family: 'Cairo', 'Sarmady', Tahoma, Arial, sans-serif !important; font-weight: 700 !important;">الاسم</span>
                                                     <span class="hroof-dn-sign-line"/>
                                                 </div>
 
                                                 <!-- Signature Line -->
                                                 <div class="hroof-dn-sign-row" style="direction: rtl;">
-                                                    <span class="hroof-dn-sign-lbl" style="padding-left: 8px; padding-right: 0; text-align: right;">التوقيع</span>
+                                                    <span class="hroof-dn-sign-lbl" style="padding-left: 8px; padding-right: 0; text-align: right; font-family: 'Cairo', 'Sarmady', Tahoma, Arial, sans-serif !important; font-weight: 700 !important;">التوقيع</span>
                                                     <span class="hroof-dn-sign-line"/>
                                                 </div>
 
                                                 <!-- Date Line -->
                                                 <div class="hroof-dn-sign-row" style="direction: rtl; margin-bottom: 0 !important;">
-                                                    <span class="hroof-dn-sign-lbl" style="padding-left: 8px; padding-right: 0; text-align: right;">التاريخ</span>
+                                                    <span class="hroof-dn-sign-lbl" style="padding-left: 8px; padding-right: 0; text-align: right; font-family: 'Cairo', 'Sarmady', Tahoma, Arial, sans-serif !important; font-weight: 700 !important;">التاريخ</span>
                                                     <span class="hroof-dn-sign-line"/>
                                                 </div>
                                             </div>
@@ -1061,7 +1116,7 @@
                                             <!-- Stamp Box (Left in RTL) -->
                                             <div class="hroof-dn-rcv-stamp">
                                                 <div class="hroof-dn-stamp-box">
-                                                    <div style="direction: rtl; padding-top: 15px;">الختم</div>
+                                                    <div style="direction: rtl; padding-top: 15px; font-family: 'Cairo', 'Sarmady', Tahoma, Arial, sans-serif !important; font-weight: 700 !important;">الختم</div>
                                                 </div>
                                             </div>
                                         </div>
@@ -1071,7 +1126,7 @@
                                         <div class="hroof-dn-sign-hdr">
                                             <div class="hroof-dn-sign-hdr-left">
                                                 <span class="hroof-dn-sq-icon"/>
-                                                <span class="hroof-dn-card-title-en">Received by (Customer)</span>
+                                                <span class="hroof-dn-card-title-en" style="font-family: 'Plus Jakarta Sans', Arial, Helvetica, sans-serif !important; font-weight: 700 !important;">Received by (Customer)</span>
                                             </div>
                                         </div>
 
@@ -1080,19 +1135,19 @@
                                             <div class="hroof-dn-rcv-fields">
                                                 <!-- Name Line -->
                                                 <div class="hroof-dn-sign-row">
-                                                    <span class="hroof-dn-sign-lbl">Name</span>
+                                                    <span class="hroof-dn-sign-lbl" style="font-family: 'Plus Jakarta Sans', Arial, Helvetica, sans-serif !important; font-weight: 700 !important;">Name</span>
                                                     <span class="hroof-dn-sign-line"/>
                                                 </div>
 
                                                 <!-- Signature Line -->
                                                 <div class="hroof-dn-sign-row">
-                                                    <span class="hroof-dn-sign-lbl">Signature</span>
+                                                    <span class="hroof-dn-sign-lbl" style="font-family: 'Plus Jakarta Sans', Arial, Helvetica, sans-serif !important; font-weight: 700 !important;">Signature</span>
                                                     <span class="hroof-dn-sign-line"/>
                                                 </div>
 
                                                 <!-- Date Line -->
                                                 <div class="hroof-dn-sign-row" style="margin-bottom: 0 !important;">
-                                                    <span class="hroof-dn-sign-lbl">Date</span>
+                                                    <span class="hroof-dn-sign-lbl" style="font-family: 'Plus Jakarta Sans', Arial, Helvetica, sans-serif !important; font-weight: 700 !important;">Date</span>
                                                     <span class="hroof-dn-sign-line"/>
                                                 </div>
                                             </div>
@@ -1100,13 +1155,14 @@
                                             <!-- Stamp Box (Right in LTR) -->
                                             <div class="hroof-dn-rcv-stamp">
                                                 <div class="hroof-dn-stamp-box">
-                                                    <div style="padding-top: 15px;">Stamp</div>
+                                                    <div style="padding-top: 15px; font-family: 'Plus Jakarta Sans', Arial, Helvetica, sans-serif !important; font-weight: 700 !important;">Stamp</div>
                                                 </div>
                                             </div>
                                         </div>
                                     </t>
                                 </div>
                             </div>
+                        </div>
                         </div>
 
                     </div>
@@ -1140,15 +1196,18 @@
                         <!-- Line 2: CR, VAT, Short Address, Legal Note -->
                         <div style="direction: ltr; text-align: center; font-family: 'Plus Jakarta Sans', Arial, sans-serif; font-size: 11.5px; line-height: 1.4; color: #222222;">
                             <t t-if="company.company_registry">
-                                <span>C.R. </span><span t-field="company.company_registry"/>
+                                <span>C.R. </span>
+                                <span t-field="company.company_registry"/>
                                 &#183;
                             </t>
                             <t t-if="company.vat">
-                                <span>VAT </span><span t-field="company.vat"/>
+                                <span>VAT </span>
+                                <span t-field="company.vat"/>
                                 &#183;
                             </t>
                             <t t-if="company.hroof_short_address">
-                                <span>Short address </span><span t-field="company.hroof_short_address"/>
+                                <span>Short address </span>
+                                <span t-field="company.hroof_short_address"/>
                                 &#183;
                             </t>
                             <span>This note confirms delivery only; it is not an invoice.</span>
