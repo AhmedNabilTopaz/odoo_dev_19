@@ -380,19 +380,33 @@ class AccountMoveLine(models.Model):
 
     def get_hroof_dn_uom_label(self):
         self.ensure_one()
+        is_ar = self.env.context.get('lang', '').startswith('ar')
         uom_name = (self.product_uom_id.name or '').strip()
         lower_uom = uom_name.lower()
-        if lower_uom in ('units', 'unit', 'pc', 'pcs', 'قطعة', 'قطعة pc'):
-            return "قطعة Pc"
-        elif lower_uom in ('hours', 'hour', 'hr', 'hrs', 'ساعة'):
-            return "ساعة Hr"
-        elif lower_uom in ('days', 'day', 'يوم'):
-            return "يوم Day"
-        elif lower_uom in ('kg', 'kgs', 'كيلو', 'كيلوجرام'):
-            return "كجم Kg"
-        elif lower_uom in ('m', 'meter', 'meters', 'متر'):
-            return "متر M"
-        return uom_name or "قطعة Pc"
+        if not is_ar:
+            if lower_uom in ('units', 'unit', 'pc', 'pcs', 'قطعة', 'قطعة pc'):
+                return "Pc"
+            elif lower_uom in ('hours', 'hour', 'hr', 'hrs', 'ساعة', 'ساعة hr'):
+                return "Hr"
+            elif lower_uom in ('days', 'day', 'يوم', 'يوم day'):
+                return "Day"
+            elif lower_uom in ('kg', 'kgs', 'كيلو', 'كيلوجرام', 'كجم', 'كجم kg'):
+                return "Kg"
+            elif lower_uom in ('m', 'meter', 'meters', 'متر', 'متر m'):
+                return "M"
+            return uom_name or "Pc"
+        else:
+            if lower_uom in ('units', 'unit', 'pc', 'pcs', 'قطعة', 'قطعة pc'):
+                return "قطعة Pc"
+            elif lower_uom in ('hours', 'hour', 'hr', 'hrs', 'ساعة'):
+                return "ساعة Hr"
+            elif lower_uom in ('days', 'day', 'يوم'):
+                return "يوم Day"
+            elif lower_uom in ('kg', 'kgs', 'كيلو', 'كيلوجرام'):
+                return "كجم Kg"
+            elif lower_uom in ('m', 'meter', 'meters', 'متر'):
+                return "متر M"
+            return uom_name or "قطعة Pc"
 
     @api.depends('discount', 'quantity', 'price_unit')
     def _compute_amount_discount(self):
