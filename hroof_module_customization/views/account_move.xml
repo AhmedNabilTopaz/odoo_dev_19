@@ -16,15 +16,13 @@
             <!-- Delivery Note details tab in notebook -->
             <xpath expr="//notebook" position="inside">
                 <page id="hroof_delivery_note_page" string="Delivery Note" invisible="move_type not in ('out_invoice', 'out_refund')">
-                    <field name="hroof_picking_ids" invisible="1"/>
                     <group>
-                        <group string="Connected Delivery / إذن التسليم المرتبط">
-                            <field name="hroof_picking_id" domain="[('id', 'in', hroof_picking_ids)]" options="{'no_create': True}" placeholder="Select connected delivery order..."/>
+                        <group string="Delivery Note / إشعار التسليم">
                             <field name="hroof_delivery_note_number" readonly="1"/>
                         </group>
                         <group string="Delivery Method &amp; Packages / طريقة وطرود التسليم">
                             <field name="hroof_delivery_method" placeholder="e.g. Hroof vehicle / Courier"/>
-                            <field name="hroof_delivery_packages" placeholder="e.g. 3 boxes"/>
+                            <field name="hroof_delivery_packages" placeholder="e.g. 1 box"/>
                         </group>
                     </group>
                     <group>

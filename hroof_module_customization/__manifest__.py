@@ -21,8 +21,6 @@ Leaves the default Odoo reports untouched.
         'l10n_sa',
         'purchase',
         'sale',
-        'stock',
-        'sale_stock',
     ],
     'data': [
         'security/ir.model.access.csv',

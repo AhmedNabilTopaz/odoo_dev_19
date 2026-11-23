@@ -41,23 +41,8 @@ class AccountMove(models.Model):
     due_date = fields.Date(string='Due Date', default=fields.Date.context_today)
 
     # ------------------------------------------------------------------
-    # Delivery Note (إشعار تسليم) & Stock Picking Connection
+    # Delivery Note (إشعار تسليم) Notebook Fields
     # ------------------------------------------------------------------
-    hroof_picking_ids = fields.Many2many(
-        'stock.picking',
-        string="Connected Deliveries",
-        compute='_compute_hroof_picking_ids',
-        help="All delivery orders connected to this invoice via sales orders.",
-    )
-    hroof_picking_id = fields.Many2one(
-        'stock.picking',
-        string="Delivery Order",
-        compute='_compute_hroof_picking_id',
-        store=True,
-        readonly=False,
-        copy=False,
-        help="Primary delivery order connected with this invoice.",
-    )
     hroof_delivery_note_number = fields.Char(
         string="Delivery Note No.",
         copy=False,
@@ -83,19 +68,17 @@ class AccountMove(models.Model):
     )
     hroof_delivery_method = fields.Char(
         string="Delivery Method",
-        compute='_compute_hroof_delivery_method',
-        store=True,
+        default="Hroof vehicle / Courier",
         readonly=False,
         copy=True,
         help="Delivery method (e.g. Hroof vehicle / Courier).",
     )
     hroof_delivery_packages = fields.Char(
         string="Packages",
-        compute='_compute_hroof_delivery_packages',
-        store=True,
+        default="1 box",
         readonly=False,
         copy=True,
-        help="Package count / packaging info (e.g. 3 boxes).",
+        help="Package count / packaging info (e.g. 1 box, 3 boxes).",
     )
     hroof_delivery_status = fields.Selection(
         selection=[
@@ -103,8 +86,7 @@ class AccountMove(models.Model):
             ('partial', 'Partial · جزئي'),
         ],
         string="Delivery Status",
-        compute='_compute_hroof_delivery_status',
-        store=True,
+        default='full',
         readonly=False,
         copy=False,
         help="Delivery status (Full or Partial).",
@@ -120,41 +102,10 @@ class AccountMove(models.Model):
         help="Name of the person delivering on behalf of Hroof.",
     )
 
-    @api.depends('invoice_line_ids.sale_line_ids.order_id.picking_ids')
-    def _compute_hroof_picking_ids(self):
-        for move in self:
-            sale_orders = move.invoice_line_ids.sale_line_ids.order_id
-            if sale_orders:
-                pickings = sale_orders.picking_ids.filtered(
-                    lambda p: p.picking_type_code == 'outgoing' and p.state != 'cancel'
-                )
-                move.hroof_picking_ids = pickings
-            else:
-                move.hroof_picking_ids = self.env['stock.picking']
-
-    @api.depends('hroof_picking_ids', 'hroof_picking_ids.state')
-    def _compute_hroof_picking_id(self):
-        for move in self:
-            if not move.hroof_picking_id or move.hroof_picking_id not in move.hroof_picking_ids:
-                done = move.hroof_picking_ids.filtered(lambda p: p.state == 'done')
-                if done:
-                    move.hroof_picking_id = done[-1]
-                elif move.hroof_picking_ids:
-                    move.hroof_picking_id = move.hroof_picking_ids[-1]
-                else:
-                    move.hroof_picking_id = False
-
-    @api.depends('hroof_picking_id', 'hroof_picking_id.partner_id', 'partner_shipping_id', 'partner_id')
+    @api.depends('partner_shipping_id', 'partner_id')
     def _compute_hroof_delivery_location(self):
         for move in self:
-            partner = False
-            if move.hroof_picking_id and move.hroof_picking_id.partner_id:
-                partner = move.hroof_picking_id.partner_id
-            elif move.partner_shipping_id:
-                partner = move.partner_shipping_id
-            elif move.partner_id:
-                partner = move.partner_id
-
+            partner = move.partner_shipping_id or move.partner_id
             if partner:
                 if hasattr(partner, 'get_hroof_address'):
                     addr = partner.get_hroof_address()
@@ -164,17 +115,10 @@ class AccountMove(models.Model):
             elif not move.hroof_delivery_location:
                 move.hroof_delivery_location = ''
 
-    @api.depends('hroof_picking_id', 'hroof_picking_id.partner_id', 'partner_shipping_id', 'partner_id')
+    @api.depends('partner_shipping_id', 'partner_id')
     def _compute_hroof_delivery_contact(self):
         for move in self:
-            partner = False
-            if move.hroof_picking_id and move.hroof_picking_id.partner_id:
-                partner = move.hroof_picking_id.partner_id
-            elif move.partner_shipping_id:
-                partner = move.partner_shipping_id
-            elif move.partner_id:
-                partner = move.partner_id
-
+            partner = move.partner_shipping_id or move.partner_id
             if partner:
                 phone = getattr(partner, 'mobile', False) or getattr(partner, 'phone', False) or ''
                 name = partner.name or ''
@@ -184,59 +128,6 @@ class AccountMove(models.Model):
                     move.hroof_delivery_contact = name or phone or ''
             elif not move.hroof_delivery_contact:
                 move.hroof_delivery_contact = ''
-
-    @api.depends('hroof_picking_id', 'hroof_picking_id.picking_type_id')
-    def _compute_hroof_delivery_method(self):
-        for move in self:
-            method = False
-            if move.hroof_picking_id:
-                if getattr(move.hroof_picking_id, 'carrier_id', False):
-                    method = move.hroof_picking_id.carrier_id.name
-                elif move.hroof_picking_id.picking_type_id:
-                    method = move.hroof_picking_id.picking_type_id.name
-            if method:
-                move.hroof_delivery_method = method
-            elif not move.hroof_delivery_method:
-                move.hroof_delivery_method = "Hroof vehicle / Courier"
-
-    @api.depends('hroof_picking_id')
-    def _compute_hroof_delivery_packages(self):
-        for move in self:
-            packages = False
-            if move.hroof_picking_id:
-                picking = move.hroof_picking_id
-                pack_ids = picking.move_line_ids.mapped('result_package_id') if hasattr(picking, 'move_line_ids') else []
-                if pack_ids:
-                    count = len(pack_ids)
-                    packages = f"{count} {'box' if count == 1 else 'boxes'}"
-                elif getattr(picking, 'carrier_tracking_ref', False):
-                    packages = f"Tracking: {picking.carrier_tracking_ref}"
-            if packages:
-                move.hroof_delivery_packages = packages
-            elif not move.hroof_delivery_packages:
-                move.hroof_delivery_packages = "1 box"
-
-    @api.depends('hroof_picking_id', 'hroof_picking_id.state', 'hroof_picking_id.backorder_ids',
-                 'invoice_line_ids.hroof_dn_delivered_qty', 'invoice_line_ids.hroof_dn_ordered_qty')
-    def _compute_hroof_delivery_status(self):
-        for move in self:
-            product_lines = move.invoice_line_ids.filtered(lambda l: l.display_type == 'product')
-            if move.hroof_picking_id:
-                if move.hroof_picking_id.backorder_ids or any(
-                    (l.hroof_dn_ordered_qty and l.hroof_dn_delivered_qty and l.hroof_dn_ordered_qty > l.hroof_dn_delivered_qty)
-                    for l in product_lines
-                ):
-                    move.hroof_delivery_status = 'partial'
-                else:
-                    move.hroof_delivery_status = 'full'
-            else:
-                if any(
-                    (l.hroof_dn_ordered_qty and l.hroof_dn_delivered_qty and l.hroof_dn_ordered_qty > l.hroof_dn_delivered_qty)
-                    for l in product_lines
-                ):
-                    move.hroof_delivery_status = 'partial'
-                else:
-                    move.hroof_delivery_status = 'full'
 
     def _hroof_next_delivery_note_number(self):
         """Return the next DN/<current year>/<00001> receipt number."""
@@ -271,15 +162,8 @@ class AccountMove(models.Model):
         ref_parts = []
         if self.invoice_origin:
             ref_parts.append(self.invoice_origin)
-        elif self.ref:
+        if self.ref and self.ref not in ref_parts:
             ref_parts.append(self.ref)
-
-        if self.hroof_picking_id and self.hroof_picking_id.name:
-            if self.hroof_picking_id.name not in ref_parts:
-                ref_parts.append(self.hroof_picking_id.name)
-        elif self.ref and self.ref not in ref_parts:
-            ref_parts.append(self.ref)
-
         if not ref_parts and self.name:
             ref_parts.append(self.name)
         joined = ' / '.join(ref_parts)
@@ -289,7 +173,7 @@ class AccountMove(models.Model):
         self.ensure_one()
         if self.hroof_delivery_contact:
             return self.hroof_delivery_contact
-        partner = (self.hroof_picking_id and self.hroof_picking_id.partner_id) or self.partner_shipping_id or self.partner_id
+        partner = self.partner_shipping_id or self.partner_id
         if not partner:
             return '—'
         phone = getattr(partner, 'mobile', False) or getattr(partner, 'phone', False) or ''
@@ -301,7 +185,7 @@ class AccountMove(models.Model):
         self.ensure_one()
         if self.hroof_delivery_location:
             return self.hroof_delivery_location
-        partner = (self.hroof_picking_id and self.hroof_picking_id.partner_id) or self.partner_shipping_id or self.partner_id
+        partner = self.partner_shipping_id or self.partner_id
         if not partner:
             return '—'
         if hasattr(partner, 'get_hroof_address'):
@@ -453,7 +337,7 @@ class AccountMoveLine(models.Model):
         store=True,
         readonly=False,
         copy=True,
-        help="Quantity delivered to customer (from linked stock picking or invoice quantity).",
+        help="Quantity delivered to customer (from invoice quantity or manual).",
     )
     hroof_dn_notes = fields.Char(
         string="Delivery Note Remarks",
@@ -472,16 +356,11 @@ class AccountMoveLine(models.Model):
             elif not line.hroof_dn_ordered_qty:
                 line.hroof_dn_ordered_qty = line.quantity
 
-    @api.depends('move_id.hroof_picking_id', 'move_id.hroof_picking_id.state', 'sale_line_ids', 'sale_line_ids.qty_delivered', 'quantity')
+    @api.depends('sale_line_ids', 'sale_line_ids.qty_delivered', 'quantity')
     def _compute_hroof_dn_delivered_qty(self):
         for line in self:
             delivered = False
-            picking = line.move_id.hroof_picking_id
-            if picking and line.product_id:
-                matching_moves = picking.move_ids.filtered(lambda m: m.product_id == line.product_id and m.state != 'cancel')
-                if matching_moves:
-                    delivered = sum(matching_moves.mapped('quantity'))
-            if delivered is False and line.sale_line_ids:
+            if line.sale_line_ids:
                 delivered = sum(line.sale_line_ids.mapped('qty_delivered'))
             if delivered is not False:
                 line.hroof_dn_delivered_qty = delivered
