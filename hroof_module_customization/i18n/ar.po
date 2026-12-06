@@ -560,6 +560,18 @@ msgstr "معتمد من حروف"
 #. module: hroof_module_customization
 #. odoo-python
 #: code:addons/hroof_module_customization/models/hroof_report_mixin.py:0
+msgid "Vendor Signature"
+msgstr "توقيع المورد"
+
+#. module: hroof_module_customization
+#. odoo-python
+#: code:addons/hroof_module_customization/models/hroof_report_mixin.py:0
+msgid "Vendor Stamp"
+msgstr "ختم المورد"
+
+#. module: hroof_module_customization
+#. odoo-python
+#: code:addons/hroof_module_customization/models/hroof_report_mixin.py:0
 msgid "Position"
 msgstr "المنصب"
 
