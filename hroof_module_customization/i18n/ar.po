@@ -1549,3 +1549,35 @@ msgstr "إشعار دائن في"
 #: code:addons/hroof_module_customization/models/hroof_report_mixin.py:0
 msgid "Amount Due"
 msgstr "المبلغ المستحق"
+
+#. module: hroof_module_customization
+#: model:ir.model.fields,field_description:hroof_module_customization.field_account_bank_statement_line__hroof_cn_reason
+#: model:ir.model.fields,field_description:hroof_module_customization.field_account_move__hroof_cn_reason
+msgid "Credit Note Reason"
+msgstr "سبب الإشعار الدائن"
+
+#. module: hroof_module_customization
+#: model:ir.model.fields,field_description:hroof_module_customization.field_account_bank_statement_line__hroof_cn_settlement_method
+#: model:ir.model.fields,field_description:hroof_module_customization.field_account_move__hroof_cn_settlement_method
+msgid "Settlement of Credit"
+msgstr "طريقة تسوية الإشعار"
+
+#. module: hroof_module_customization
+#: model:ir.model.fields.selection,name:hroof_module_customization.selection__account_move__hroof_cn_settlement_method__deduct
+msgid "Deducted from account balance"
+msgstr "خصم من رصيد الحساب"
+
+#. module: hroof_module_customization
+#: model:ir.model.fields.selection,name:hroof_module_customization.selection__account_move__hroof_cn_settlement_method__refund
+msgid "Refunded"
+msgstr "استرداد المبلغ"
+
+#. module: hroof_module_customization
+#: model_terms:ir.ui.view,arch_db:hroof_module_customization.hroof_account_move_print_buttons
+msgid "Print Credit Note (Arabic)"
+msgstr "طباعة إشعار دائن (عربي)"
+
+#. module: hroof_module_customization
+#: model_terms:ir.ui.view,arch_db:hroof_module_customization.hroof_account_move_print_buttons
+msgid "Print Credit Note (English)"
+msgstr "طباعة إشعار دائن (إنجليزي)"

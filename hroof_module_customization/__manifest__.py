@@ -48,6 +48,8 @@ Leaves the default Odoo reports untouched.
         'report/hroof_receipt_templates.xml',
         'report/hroof_delivery_note_report.xml',
         'report/hroof_delivery_note_templates.xml',
+        'report/hroof_credit_note_report.xml',
+        'report/hroof_credit_note_templates.xml',
     ],
     'assets': {
         'web.report_assets_common': [

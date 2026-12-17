@@ -1,8 +1,14 @@
 import base64
+import re
 # from base64 import b64encode
 
 from odoo import _, models, fields, api
 from odoo.exceptions import UserError
+
+try:
+    from num2words import num2words
+except ImportError:  # pragma: no cover - num2words ships with Odoo
+    num2words = None
 
 
 def generate_tlv_hex(*args):
@@ -100,6 +106,26 @@ class AccountMove(models.Model):
         string="Delivered By Signatory",
         copy=True,
         help="Name of the person delivering on behalf of Hroof.",
+    )
+
+    # ------------------------------------------------------------------
+    # Credit Note (إشعار دائن) Fields
+    # ------------------------------------------------------------------
+    hroof_cn_reason = fields.Text(
+        string="Credit Note Reason",
+        copy=False,
+        help="Editable business reason printed on the HROOF Credit Note PDF "
+             "(separate from ZATCA l10n_sa_reason).",
+    )
+    hroof_cn_settlement_method = fields.Selection(
+        selection=[
+            ('deduct', 'Deducted from account balance'),
+            ('refund', 'Refunded'),
+        ],
+        string="Settlement of Credit",
+        copy=False,
+        help="Intended settlement method displayed on the HROOF Credit Note PDF. "
+             "Does not create payments or perform reconciliation.",
     )
 
     @api.depends('partner_shipping_id', 'partner_id')
@@ -212,6 +238,94 @@ class AccountMove(models.Model):
         self.ensure_one()
         return self._hroof_print(
             'hroof_module_customization.action_hroof_tax_invoice', self.HROOF_LANG_EN)
+
+    def action_print_hroof_credit_note_ar(self):
+        self.ensure_one()
+        return self._hroof_print(
+            'hroof_module_customization.action_hroof_credit_note', self.HROOF_LANG_AR)
+
+    def action_print_hroof_credit_note_en(self):
+        self.ensure_one()
+        return self._hroof_print(
+            'hroof_module_customization.action_hroof_credit_note', self.HROOF_LANG_EN)
+
+    _HROOF_AR_CURRENCY = {
+        'SAR': ('ريال', 'ريال سعودي', 'هللة'),
+        'AED': ('درهم', 'درهم إماراتي', 'فلس'),
+        'KWD': ('دينار', 'دينار كويتي', 'فلس'),
+        'BHD': ('دينار', 'دينار بحريني', 'فلس'),
+        'OMR': ('ريال', 'ريال عماني', 'بيسة'),
+        'QAR': ('ريال', 'ريال قطري', 'درهم'),
+        'EGP': ('جنيه', 'جنيه مصري', 'قرش'),
+        'USD': ('دولار', 'دولار أمريكي', 'سنت'),
+        'EUR': ('يورو', 'يورو', 'سنت'),
+    }
+    _HROOF_EN_CURRENCY = {
+        'SAR': ('SR', 'Saudi Riyals', 'halalas'),
+        'AED': ('AED', 'UAE Dirhams', 'fils'),
+        'USD': ('USD', 'US Dollars', 'cents'),
+        'EUR': ('EUR', 'Euros', 'cents'),
+    }
+
+    def get_hroof_cn_qr_code(self):
+        """Return the ZATCA QR code payload for the Credit Note.
+
+        Prefers Odoo 19's official ``l10n_sa_qr_code_str`` when populated,
+        falling back to ``einv_sa_qr_code_str`` for consistency with existing
+        HROOF invoices. Never fabricates a QR code.
+        """
+        self.ensure_one()
+        qr_val = False
+        if 'l10n_sa_qr_code_str' in self._fields:
+            try:
+                qr_val = self.l10n_sa_qr_code_str
+            except Exception:
+                qr_val = False
+        return qr_val or self.einv_sa_qr_code_str or False
+
+    def get_hroof_cn_currency_short(self, lang='en'):
+        self.ensure_one()
+        code = self.currency_id.name
+        if (lang or '').startswith('ar'):
+            return self._HROOF_AR_CURRENCY.get(code, (self.currency_id.symbol or code,))[0]
+        return self._HROOF_EN_CURRENCY.get(code, (self.currency_id.symbol or code,))[0]
+
+    def get_hroof_cn_currency_full_ar(self):
+        self.ensure_one()
+        code = self.currency_id.name
+        return self._HROOF_AR_CURRENCY.get(code, (self.currency_id.symbol, self.currency_id.full_name or code, ''))[1]
+
+    def get_hroof_amount_in_words(self, amount=None, lang='en'):
+        """Reusable bilingual amount-in-words helper using num2words."""
+        self.ensure_one()
+        if num2words is None:
+            return ''
+        currency = self.currency_id
+        val = abs(self.amount_total if amount is None else (amount or 0.0))
+        digits = currency.decimal_places if currency else 2
+        scale = 10 ** digits
+        total_minor = int(round(val * scale))
+        integer, fraction = divmod(total_minor, scale)
+
+        if (lang or '').startswith('ar'):
+            names = self._HROOF_AR_CURRENCY.get(
+                currency.name, (currency.symbol, currency.full_name or currency.name, ''))
+            ar_int = re.sub(r'(^|\s)و\s+', r'\1و', re.sub(r'\s+', ' ', num2words(integer, lang='ar')).strip())
+            text = f'فقط {ar_int} {names[1]}'
+            if fraction:
+                ar_frac = re.sub(r'(^|\s)و\s+', r'\1و', re.sub(r'\s+', ' ', num2words(fraction, lang='ar')).strip())
+                text += f' و{ar_frac} {names[2] or ""}'
+            return re.sub(r'\s+', ' ', text + ' لا غير').strip()
+
+        names = self._HROOF_EN_CURRENCY.get(
+            currency.name, (currency.name, currency.full_name or currency.name, 'cents'))
+        en_int = re.sub(r'\s+', ' ', num2words(integer, lang='en').replace(',', '')).strip()
+        text = f'{en_int} {names[1]}'
+        if fraction:
+            en_frac = re.sub(r'\s+', ' ', num2words(fraction, lang='en').replace(',', '')).strip().lower()
+            text += f' and {en_frac} {names[2]}'
+        text += ' only'
+        return text[:1].upper() + text[1:]
 
     def get_hroof_invoice_payment_summary(self):
         """Return invoice totals, reconciled payment lines, and amount due in invoice currency.

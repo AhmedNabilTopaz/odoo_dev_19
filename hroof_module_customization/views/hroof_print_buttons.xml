@@ -9,15 +9,27 @@
             <xpath expr="//header" position="inside">
                 <button name="action_print_hroof_invoice_ar" type="object"
                         string="Print (Arabic)" class="btn-success"
-                        invisible="move_type not in ('out_invoice','out_refund')"
+                        invisible="move_type != 'out_invoice'"
                         title="Print in Arabic">
                     <i class="fa fa-file-pdf-o me-1"/>Print (Arabic)
                 </button>
                 <button name="action_print_hroof_invoice_en" type="object"
                         string="Print (English)" class="btn-warning"
-                        invisible="move_type not in ('out_invoice','out_refund')"
+                        invisible="move_type != 'out_invoice'"
                         title="Print in English">
                     <i class="fa fa-file-pdf-o me-1"/>Print (English)
+                </button>
+                <button name="action_print_hroof_credit_note_ar" type="object"
+                        string="Print Credit Note (Arabic)" class="btn-success"
+                        invisible="move_type != 'out_refund'"
+                        title="Print Credit Note in Arabic">
+                    <i class="fa fa-file-pdf-o me-1"/>Print Credit Note (Arabic)
+                </button>
+                <button name="action_print_hroof_credit_note_en" type="object"
+                        string="Print Credit Note (English)" class="btn-warning"
+                        invisible="move_type != 'out_refund'"
+                        title="Print Credit Note in English">
+                    <i class="fa fa-file-pdf-o me-1"/>Print Credit Note (English)
                 </button>
                 <button name="action_print_hroof_delivery_note_en" type="object"
                         string="Delivery Note (English)" class="btn-info"

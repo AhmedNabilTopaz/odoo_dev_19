@@ -37,6 +37,16 @@
                         </group>
                     </group>
                 </page>
+                <page id="hroof_credit_note_page" string="Credit Note" invisible="move_type != 'out_refund'">
+                    <group>
+                        <group string="Credit Note Details / بيانات الإشعار الدائن">
+                            <field name="hroof_cn_reason" placeholder="Reason for credit (Arabic / English) / سبب الإشعار الدائن"/>
+                        </group>
+                        <group string="Settlement of Credit / طريقة تسوية الإشعار">
+                            <field name="hroof_cn_settlement_method" widget="radio"/>
+                        </group>
+                    </group>
+                </page>
             </xpath>
 
             <!-- Optional ordered qty, delivered qty, and delivery notes in invoice lines list -->

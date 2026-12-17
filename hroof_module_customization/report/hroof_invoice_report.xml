@@ -12,7 +12,7 @@
             <field name="paperformat_id" ref="hroof_module_customization.paperformat_hroof_invoice"/>
             <field name="binding_model_id" ref="account.model_account_move"/>
             <field name="binding_type">report</field>
-            <field name="domain" eval="[('move_type', 'in', ('out_invoice', 'out_refund', 'out_receipt'))]"/>
+            <field name="domain" eval="[('move_type', 'in', ('out_invoice', 'out_receipt'))]"/>
         </record>
     </data>
 </odoo>
