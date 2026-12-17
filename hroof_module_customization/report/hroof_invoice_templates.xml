@@ -381,6 +381,82 @@
                     font-size: 33px;
                     }
 
+                    /* Unified Financial and Payment Summary Table */
+                    .hroof-summary-wrap {
+                    border: 2px solid #57C37A;
+                    border-radius: 10px 1px 10px 1px;
+                    overflow: hidden;
+                    margin-top: 4px;
+                    margin-bottom: 10px;
+                    direction: rtl;
+                    background: #FFFFFF;
+                    }
+                    .hroof-summary-table {
+                    width: 100%;
+                    border-collapse: collapse;
+                    }
+                    .hroof-summary-table tr {
+                    page-break-inside: avoid;
+                    break-inside: avoid;
+                    }
+                    .hroof-summary-table td {
+                    padding: 8px 14px;
+                    vertical-align: middle;
+                    border-bottom: 1px solid #D8F0E0;
+                    }
+                    .hroof-summary-table tr:last-child td {
+                    border-bottom: 0;
+                    }
+                    .hroof-summary-lbl {
+                    width: 65%;
+                    text-align: right;
+                    direction: rtl;
+                    font-size: 22px;
+                    font-weight: 400;
+                    color: #222222;
+                    }
+                    .hroof-summary-amt {
+                    width: 35%;
+                    text-align: left;
+                    direction: ltr;
+                    font-size: 22px;
+                    font-weight: 400;
+                    color: #111111;
+                    white-space: nowrap;
+                    }
+                    .hroof-summary-gross td {
+                    border-top: 2px solid #57C37A;
+                    border-bottom: 2px solid #57C37A;
+                    font-weight: 700;
+                    color: #000000;
+                    background-color: #F7FCF9;
+                    }
+                    .hroof-summary-gross .hroof-summary-lbl,
+                    .hroof-summary-gross .hroof-summary-amt {
+                    font-weight: 700;
+                    color: #000000;
+                    }
+                    .hroof-summary-pay .hroof-summary-lbl {
+                    font-style: italic;
+                    color: #444444;
+                    font-size: 20px;
+                    }
+                    .hroof-summary-pay .hroof-summary-amt {
+                    color: #333333;
+                    font-size: 20px;
+                    }
+                    .hroof-summary-due td {
+                    border-top: 2px solid #57C37A;
+                    background-color: #E8F7EE;
+                    padding: 10px 14px;
+                    }
+                    .hroof-summary-due .hroof-summary-lbl,
+                    .hroof-summary-due .hroof-summary-amt {
+                    font-size: 24px;
+                    font-weight: 700;
+                    color: #000000;
+                    }
+
                     /* ============ HROOF INVOICE OVERRIDES (language direction) ============ */
                     /* Arabic / RTL: the base layout is already RTL; restore the
                        alignment that used to live in inline styles. */
@@ -427,6 +503,17 @@
                     direction: ltr !important;
                     }
                     .hroof_invoice.hroof-ltr .hroof-total-amount-cell {
+                    text-align: right !important;
+                    direction: ltr !important;
+                    }
+                    .hroof_invoice.hroof-ltr .hroof-summary-wrap {
+                    direction: ltr !important;
+                    }
+                    .hroof_invoice.hroof-ltr .hroof-summary-lbl {
+                    text-align: left !important;
+                    direction: ltr !important;
+                    }
+                    .hroof_invoice.hroof-ltr .hroof-summary-amt {
                     text-align: right !important;
                     direction: ltr !important;
                     }
@@ -714,61 +801,136 @@
                          t-att-src="'data:image/png;base64,%s' % background_image_b64"
                          alt="Watermark"/>
 
-                    <!-- ===== PART E: TOTALS ===== -->
-                    <div class="hroof-totals">
-                        <div class="hroof-total-box">
-                            <table>
-                                <tr>
-                                    <td class="hroof-total-label-cell">
-                                        <span class="hroof-bullet">
-                                            <span class="hroof-bullet-inner"/>
-                                        </span>
-                                        <t t-out="o.hroof_label('Total')"/>
-                                    </td>
-                                    <td class="hroof-total-amount-cell">
-                                        <span t-field="o.amount_untaxed"
-                                              t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
-                                    </td>
-                                </tr>
+                    <!-- ===== PART E: TOTALS (Unified table when paid/partial, original 3 boxes when unpaid) ===== -->
+                    <t t-set="hroof_pay_summary" t-value="o.get_hroof_invoice_payment_summary()"/>
+                    <t t-if="hroof_pay_summary['payments']">
+                        <div class="hroof-summary-wrap">
+                            <table class="hroof-summary-table">
+                                <tbody>
+                                    <tr>
+                                        <td class="hroof-summary-lbl">
+                                            <span class="hroof-bullet">
+                                                <span class="hroof-bullet-inner"/>
+                                            </span>
+                                            <t t-out="o.hroof_label('Invoice Taxable Amount')"/>
+                                        </td>
+                                        <td class="hroof-summary-amt">
+                                            <span t-out="hroof_pay_summary['amount_untaxed']"
+                                                  t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="hroof-summary-lbl">
+                                            <span class="hroof-bullet">
+                                                <span class="hroof-bullet-inner"/>
+                                            </span>
+                                            <t t-out="o.hroof_label('VAT Taxes')"/>
+                                            <t t-if="hroof_first_tax"> (%<t t-esc="'%g' % hroof_first_tax.amount"/>)</t>
+                                        </td>
+                                        <td class="hroof-summary-amt">
+                                            <span t-out="hroof_pay_summary['amount_tax']"
+                                                  t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                        </td>
+                                    </tr>
+                                    <tr class="hroof-summary-gross">
+                                        <td class="hroof-summary-lbl">
+                                            <span class="hroof-bullet">
+                                                <span class="hroof-bullet-inner"/>
+                                            </span>
+                                            <t t-out="o.hroof_label('Invoice Gross Total (Inclusive of VAT)')"/>
+                                        </td>
+                                        <td class="hroof-summary-amt">
+                                            <span t-out="hroof_pay_summary['amount_total']"
+                                                  t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                        </td>
+                                    </tr>
+                                    <t t-foreach="hroof_pay_summary['payments']" t-as="hroof_pay">
+                                        <tr class="hroof-summary-pay">
+                                            <td class="hroof-summary-lbl">
+                                                <span t-out="hroof_pay['prefix']"/>
+                                                <t t-if="hroof_pay['date_str']">
+                                                    <span> </span>
+                                                    <span dir="ltr" style="display: inline-block;" t-out="hroof_pay['date_str']"/>
+                                                </t>
+                                            </td>
+                                            <td class="hroof-summary-amt">
+                                                <span t-out="hroof_pay['amount']"
+                                                      t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                    <tr class="hroof-summary-due">
+                                        <td class="hroof-summary-lbl">
+                                            <span class="hroof-bullet">
+                                                <span class="hroof-bullet-inner"/>
+                                            </span>
+                                            <t t-out="o.hroof_label('Amount Due')"/>
+                                        </td>
+                                        <td class="hroof-summary-amt">
+                                            <span t-out="hroof_pay_summary['amount_due']"
+                                                  t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                        </td>
+                                    </tr>
+                                </tbody>
                             </table>
                         </div>
-                        <div class="hroof-total-box">
-                            <table>
-                                <tr>
-                                    <td class="hroof-total-label-cell">
-                                        <span class="hroof-bullet">
-                                            <span class="hroof-bullet-inner"/>
-                                        </span>
-                                        <t t-out="o.hroof_label('VAT')"/>
-                                        <t t-if="hroof_first_tax">(%<t t-esc="'%g' % hroof_first_tax.amount"/>)
-                                        </t>
-                                    </td>
-                                    <td class="hroof-total-amount-cell">
-                                        <span t-field="o.amount_tax"
-                                              t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
-                                    </td>
-                                </tr>
-                            </table>
+                    </t>
+                    <t t-else="">
+                        <div class="hroof-totals">
+                            <div class="hroof-total-box">
+                                <table>
+                                    <tr>
+                                        <td class="hroof-total-label-cell">
+                                            <span class="hroof-bullet">
+                                                <span class="hroof-bullet-inner"/>
+                                            </span>
+                                            <t t-out="o.hroof_label('Total')"/>
+                                        </td>
+                                        <td class="hroof-total-amount-cell">
+                                            <span t-field="o.amount_untaxed"
+                                                  t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+                            <div class="hroof-total-box">
+                                <table>
+                                    <tr>
+                                        <td class="hroof-total-label-cell">
+                                            <span class="hroof-bullet">
+                                                <span class="hroof-bullet-inner"/>
+                                            </span>
+                                            <t t-out="o.hroof_label('VAT')"/>
+                                            <t t-if="hroof_first_tax">(%<t t-esc="'%g' % hroof_first_tax.amount"/>)
+                                            </t>
+                                        </td>
+                                        <td class="hroof-total-amount-cell">
+                                            <span t-field="o.amount_tax"
+                                                  t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+                            <div class="hroof-total-box hroof-total-final">
+                                <table>
+                                    <tr>
+                                        <td class="hroof-total-label-cell">
+                                            <span class="hroof-bullet">
+                                                <span class="hroof-bullet-inner"/>
+                                            </span>
+                                            <t t-out="o.hroof_label('Total with VAT')"/>
+                                            <t t-if="hroof_first_tax">(%<t t-esc="'%g' % hroof_first_tax.amount"/>)
+                                            </t>
+                                        </td>
+                                        <td class="hroof-total-amount-cell">
+                                            <span t-field="o.amount_total"
+                                                  t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
                         </div>
-                        <div class="hroof-total-box hroof-total-final">
-                            <table>
-                                <tr>
-                                    <td class="hroof-total-label-cell">
-                                        <span class="hroof-bullet">
-                                            <span class="hroof-bullet-inner"/>
-                                        </span>
-                                        <t t-out="o.hroof_label('Total with VAT')"/>
-                                        <t t-if="hroof_first_tax">(%<t t-esc="'%g' % hroof_first_tax.amount"/>)
-                                        </t>
-                                    </td>
-                                    <td class="hroof-total-amount-cell">
-                                        <span t-field="o.amount_total"
-                                              t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
-                                    </td>
-                                </tr>
-                            </table>
-                        </div>
-                    </div>
+                    </t>
 
                     <!-- ===== PART F: BANK TRANSFER INFO ===== -->
                     <div class="hroof-total-box" style="margin-top: 10px;">

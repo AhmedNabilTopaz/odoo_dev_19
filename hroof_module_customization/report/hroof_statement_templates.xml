@@ -733,7 +733,7 @@
                         <div class="hroof-total-box">
                             <table>
                                 <tr>
-                                    <td class="hroof-total-label-cell"><span class="hroof-bullet"><span class="hroof-bullet-inner"/></span> <t t-out="o.hroof_label('Total invoiced')"/></td>
+                                    <td class="hroof-total-label-cell"><span class="hroof-bullet"><span class="hroof-bullet-inner"/></span> <t t-out="o.hroof_label('Total Debit')"/></td>
                                     <td class="hroof-total-amount-cell">
                                         <span t-out="o.hroof_format_amount(o.total_invoiced, o.currency_id)"/>
                                     </td>
@@ -743,7 +743,7 @@
                         <div class="hroof-total-box">
                             <table>
                                 <tr>
-                                    <td class="hroof-total-label-cell"><span class="hroof-bullet"><span class="hroof-bullet-inner"/></span> <t t-out="o.hroof_label('Payments &amp; credit notes')"/></td>
+                                    <td class="hroof-total-label-cell"><span class="hroof-bullet"><span class="hroof-bullet-inner"/></span> <t t-out="o.hroof_label('Total Credit')"/></td>
                                     <td class="hroof-total-amount-cell">
                                         <span t-out="o.hroof_format_amount(o.total_payments, o.currency_id)"/>
                                     </td>

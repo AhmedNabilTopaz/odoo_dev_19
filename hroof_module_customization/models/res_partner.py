@@ -90,7 +90,7 @@ class ResPartner(models.Model):
             'view_mode': 'form',
             'target': 'new',
             'context': {
-                'default_partner_id': self.id,
+                'default_partner_id': self.commercial_partner_id.id,
                 'default_company_id': self.env.company.id,
             },
         }

@@ -1,7 +1,9 @@
+from collections import defaultdict
 from datetime import date
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
+from odoo.fields import Command
 from odoo.tools.misc import format_date, formatLang
 
 
@@ -25,9 +27,9 @@ class HroofStatementWizard(models.TransientModel):
     opening_balance = fields.Monetary(
         string='Opening Balance', currency_field='currency_id', readonly=True)
     total_invoiced = fields.Monetary(
-        string='Total Invoiced', currency_field='currency_id', readonly=True)
+        string='Total Debit', currency_field='currency_id', readonly=True)
     total_payments = fields.Monetary(
-        string='Payments & Credit Notes', currency_field='currency_id', readonly=True)
+        string='Total Credit', currency_field='currency_id', readonly=True)
     balance_due = fields.Monetary(
         string='Balance Due', currency_field='currency_id', readonly=True)
     aging_not_due = fields.Monetary(
@@ -59,92 +61,110 @@ class HroofStatementWizard(models.TransientModel):
     # ------------------------------------------------------------------
     # Computation
     # ------------------------------------------------------------------
-    def _get_receivable_domain(self):
+    def _get_statement_domain(self):
         self.ensure_one()
+        commercial = self.partner_id.commercial_partner_id or self.partner_id
         return [
-            ('partner_id', '=', self.partner_id.id),
+            ('partner_id.commercial_partner_id', '=', commercial.id),
             ('company_id', '=', self.company_id.id),
-            ('account_id.account_type', '=', 'asset_receivable'),
+            ('account_id.account_type', 'in', ('asset_receivable', 'liability_payable')),
             ('parent_state', '=', 'posted'),
         ]
 
+    def _get_receivable_domain(self):
+        return self._get_statement_domain()
+
     def _get_move_description(self, move):
         if move.origin_payment_id:
-            return _('Payment received')
+            if move.origin_payment_id.payment_type == 'outbound':
+                return self.env._('Payment sent')
+            return self.env._('Payment received')
         return {
-            'out_invoice': _('Customer invoice'),
-            'out_refund': _('Credit note'),
-            'out_receipt': _('Sales receipt'),
-            'in_invoice': _('Vendor bill'),
-            'in_refund': _('Vendor credit note'),
-        }.get(move.move_type, _('Journal entry'))
+            'out_invoice': self.env._('Customer invoice'),
+            'out_refund': self.env._('Credit note'),
+            'out_receipt': self.env._('Sales receipt'),
+            'in_invoice': self.env._('Vendor bill'),
+            'in_refund': self.env._('Vendor credit note'),
+            'in_receipt': self.env._('Purchase receipt'),
+        }.get(move.move_type, self.env._('Journal entry'))
 
     def _prepare_statement(self):
         """Compute the statement, its totals and the aging summary."""
         self.ensure_one()
-        self.line_ids.unlink()
         Aml = self.env['account.move.line']
-        base_domain = self._get_receivable_domain()
+        currency = self.currency_id
+        base_domain = self._get_statement_domain()
 
         opening = Aml.search(base_domain + [('date', '<', self.date_from)])
-        self.opening_balance = sum(opening.mapped('balance'))
+        self.opening_balance = currency.round(sum(opening.mapped('balance')))
 
         period = Aml.search(base_domain + [
             ('date', '>=', self.date_from),
             ('date', '<=', self.date_to),
-        ], order='date, id')
+        ], order='date, move_id, id')
 
-        rows = []
+        lines_by_move = defaultdict(list)
+        for aml in period:
+            lines_by_move[aml.move_id].append(aml)
+
+        ordered_moves = sorted(lines_by_move, key=lambda m: (m.date, m.id))
+
+        rows = [Command.clear()]
         running = self.opening_balance
         total_debit = 0.0
         total_credit = 0.0
-        seen = set()
-        for move in period.move_id:
-            if move.id in seen:
+        for move in ordered_moves:
+            move_lines = lines_by_move[move]
+            debit = sum(l.debit for l in move_lines)
+            credit = sum(l.credit for l in move_lines)
+            if currency.is_zero(debit) and currency.is_zero(credit):
                 continue
-            seen.add(move.id)
-            move_lines = period.filtered(lambda l, m=move: l.move_id.id == m.id)
-            debit = sum(move_lines.mapped('debit'))
-            credit = sum(move_lines.mapped('credit'))
-            if self.currency_id.is_zero(debit) and self.currency_id.is_zero(credit):
-                continue
-            running += debit - credit
+            running = currency.round(running + debit - credit)
             total_debit += debit
             total_credit += credit
             is_invoice = move.is_invoice(include_receipts=True)
-            rows.append((0, 0, {
+            rows.append(Command.create({
                 'date': move.date,
                 'reference': move.name if move.name and move.name != '/' else (move.ref or ''),
                 'description': self._get_move_description(move),
                 'date_maturity': (move.invoice_date_due or False) if is_invoice else False,
-                'debit': debit,
-                'credit': credit,
+                'debit': currency.round(debit),
+                'credit': currency.round(credit),
                 'balance': running,
             }))
 
         self.line_ids = rows
-        self.total_invoiced = total_debit
-        self.total_payments = total_credit
-        self.balance_due = self.opening_balance + total_debit - total_credit
+        self.total_invoiced = currency.round(total_debit)
+        self.total_payments = currency.round(total_credit)
+        self.balance_due = currency.round(self.opening_balance + total_debit - total_credit)
         self._prepare_aging()
         return True
 
     def _prepare_aging(self):
-        """Aging of the open receivable items as of date_to."""
+        """Aging of the open receivable/payable items as of date_to."""
         self.ensure_one()
         Aml = self.env['account.move.line']
-        domain = self._get_receivable_domain() + [
-            ('date', '<=', self.date_to),
-            ('reconciled', '=', False),
+        currency = self.currency_id
+        cutoff = self.date_to
+        domain = self._get_statement_domain() + [
+            ('date', '<=', cutoff),
         ]
         buckets = {'not_due': 0.0, '1_30': 0.0, '31_60': 0.0, '61_90': 0.0, 'over_90': 0.0}
         for aml in Aml.search(domain):
-            residual = aml.amount_residual
-            if self.currency_id.is_zero(residual):
+            residual = aml.balance
+            residual -= sum(
+                p.amount for p in aml.matched_credit_ids
+                if p.max_date and p.max_date <= cutoff
+            )
+            residual += sum(
+                p.amount for p in aml.matched_debit_ids
+                if p.max_date and p.max_date <= cutoff
+            )
+            if currency.is_zero(residual):
                 continue
             maturity = aml.date_maturity or aml.date
-            days = (self.date_to - maturity).days
-            if days < 0:
+            days = (cutoff - maturity).days
+            if days <= 0:
                 buckets['not_due'] += residual
             elif days <= 30:
                 buckets['1_30'] += residual
@@ -155,12 +175,12 @@ class HroofStatementWizard(models.TransientModel):
             else:
                 buckets['over_90'] += residual
 
-        self.aging_not_due = buckets['not_due']
-        self.aging_1_30 = buckets['1_30']
-        self.aging_31_60 = buckets['31_60']
-        self.aging_61_90 = buckets['61_90']
-        self.aging_over_90 = buckets['over_90']
-        self.aging_total_overdue = (
+        self.aging_not_due = currency.round(buckets['not_due'])
+        self.aging_1_30 = currency.round(buckets['1_30'])
+        self.aging_31_60 = currency.round(buckets['31_60'])
+        self.aging_61_90 = currency.round(buckets['61_90'])
+        self.aging_over_90 = currency.round(buckets['over_90'])
+        self.aging_total_overdue = currency.round(
             buckets['1_30'] + buckets['31_60'] + buckets['61_90'] + buckets['over_90'])
 
     # ------------------------------------------------------------------
@@ -243,13 +263,13 @@ class HroofStatementWizard(models.TransientModel):
 
     def action_print_hroof_statement_ar(self):
         self.ensure_one()
-        self._prepare_statement()
+        self.with_context(lang=self.HROOF_LANG_AR)._prepare_statement()
         return self._hroof_print(
             'hroof_module_customization.action_hroof_statement', self.HROOF_LANG_AR)
 
     def action_print_hroof_statement_en(self):
         self.ensure_one()
-        self._prepare_statement()
+        self.with_context(lang=self.HROOF_LANG_EN)._prepare_statement()
         return self._hroof_print(
             'hroof_module_customization.action_hroof_statement', self.HROOF_LANG_EN)
 

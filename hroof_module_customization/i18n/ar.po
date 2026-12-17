@@ -1489,3 +1489,63 @@ msgstr "البنود غير المسددة"
 #: code:addons/hroof_module_customization/models/hroof_report_mixin.py:0
 msgid "CR"
 msgstr "رقم السجل التجاري"
+
+#. module: hroof_module_customization
+#. odoo-python
+#: code:addons/hroof_module_customization/wizard/hroof_statement_wizard.py:0
+msgid "Payment sent"
+msgstr "دفعة صادرة"
+
+#. module: hroof_module_customization
+#. odoo-python
+#: code:addons/hroof_module_customization/wizard/hroof_statement_wizard.py:0
+msgid "Purchase receipt"
+msgstr "إيصال مشتريات"
+
+#. module: hroof_module_customization
+#. odoo-python
+#: code:addons/hroof_module_customization/wizard/hroof_statement_wizard.py:0
+msgid "Total Debit"
+msgstr "إجمالي المدين"
+
+#. module: hroof_module_customization
+#. odoo-python
+#: code:addons/hroof_module_customization/wizard/hroof_statement_wizard.py:0
+msgid "Total Credit"
+msgstr "إجمالي الدائن"
+
+#. module: hroof_module_customization
+#. odoo-python
+#: code:addons/hroof_module_customization/models/hroof_report_mixin.py:0
+msgid "Invoice Taxable Amount"
+msgstr "الإجمالي الخاضع للضريبة"
+
+#. module: hroof_module_customization
+#. odoo-python
+#: code:addons/hroof_module_customization/models/hroof_report_mixin.py:0
+msgid "VAT Taxes"
+msgstr "ضريبة القيمة المضافة"
+
+#. module: hroof_module_customization
+#. odoo-python
+#: code:addons/hroof_module_customization/models/hroof_report_mixin.py:0
+msgid "Invoice Gross Total (Inclusive of VAT)"
+msgstr "الإجمالي شامل الضريبة"
+
+#. module: hroof_module_customization
+#. odoo-python
+#: code:addons/hroof_module_customization/models/account_move.py:0
+msgid "Paid on"
+msgstr "مدفوع في"
+
+#. module: hroof_module_customization
+#. odoo-python
+#: code:addons/hroof_module_customization/models/account_move.py:0
+msgid "Reversed on"
+msgstr "إشعار دائن في"
+
+#. module: hroof_module_customization
+#. odoo-python
+#: code:addons/hroof_module_customization/models/hroof_report_mixin.py:0
+msgid "Amount Due"
+msgstr "المبلغ المستحق"

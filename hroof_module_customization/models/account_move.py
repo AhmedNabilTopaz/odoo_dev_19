@@ -213,6 +213,81 @@ class AccountMove(models.Model):
         return self._hroof_print(
             'hroof_module_customization.action_hroof_tax_invoice', self.HROOF_LANG_EN)
 
+    def get_hroof_invoice_payment_summary(self):
+        """Return invoice totals, reconciled payment lines, and amount due in invoice currency.
+
+        Uses Odoo's ``_get_all_reconciled_invoice_partials()`` (backed by
+        ``account.partial.reconcile``) so that:
+        - Only payments / credit notes actually reconciled with this invoice are included.
+        - A single payment split across multiple invoices contributes only the amount
+          reconciled against this specific invoice.
+        - Exchange difference journal items (``is_exchange``) are excluded.
+        - Multi-installment partials belonging to the same counterpart move and date
+          are aggregated without duplication.
+        - Draft invoices report ``amount_total`` as ``amount_due`` (since Odoo's
+          ``amount_residual`` is 0.0 prior to posting).
+        """
+        self.ensure_one()
+        currency = self.currency_id
+        amount_untaxed = currency.round(self.amount_untaxed)
+        amount_tax = currency.round(self.amount_tax)
+        amount_total = currency.round(self.amount_total)
+        amount_due = currency.round(self.amount_residual) if self.state == 'posted' else amount_total
+
+        grouped = {}
+        if (
+            self.state == 'posted'
+            and self.is_invoice(include_receipts=True)
+            and self.payment_state != 'invoicing_legacy'
+        ):
+            reconciled_partials = self.sudo()._get_all_reconciled_invoice_partials() or []
+            for partial in reconciled_partials:
+                if partial.get('is_exchange'):
+                    continue
+                amount = partial.get('amount') or 0.0
+                if currency.is_zero(amount):
+                    continue
+                counterpart_line = partial['aml']
+                counterpart_move = counterpart_line.move_id
+                is_refund = counterpart_move.move_type in ('in_refund', 'out_refund')
+                pay_date = counterpart_line.date
+                key = (counterpart_move.id, pay_date, is_refund)
+                if key not in grouped:
+                    grouped[key] = {
+                        'move_id': counterpart_move.id,
+                        'date': pay_date,
+                        'is_refund': is_refund,
+                        'amount': 0.0,
+                    }
+                grouped[key]['amount'] += amount
+
+        payments = []
+        for item in sorted(grouped.values(), key=lambda p: (p['date'] or fields.Date.today(), p['move_id'])):
+            rounded_amount = currency.round(item['amount'])
+            if currency.is_zero(rounded_amount):
+                continue
+            date_str = item['date'].strftime('%Y-%m-%d') if item['date'] else ''
+            prefix = self.env._('Reversed on') if item['is_refund'] else self.env._('Paid on')
+            label = f"{prefix} {date_str}".strip()
+            payments.append({
+                'move_id': item['move_id'],
+                'date': item['date'],
+                'date_str': date_str,
+                'is_refund': item['is_refund'],
+                'prefix': prefix,
+                'label': label,
+                'amount': rounded_amount,
+            })
+
+        return {
+            'amount_untaxed': amount_untaxed,
+            'amount_tax': amount_tax,
+            'amount_total': amount_total,
+            'payments': payments,
+            'total_settled': currency.round(sum(p['amount'] for p in payments)),
+            'amount_due': amount_due,
+        }
+
     def get_hroof_buyer_cr(self):
         """Return the Commercial Registration Number for the buyer.
         Checks Saudi localization fields (scheme == 'CRN' and identification number)
