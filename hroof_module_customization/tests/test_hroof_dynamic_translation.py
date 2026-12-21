@@ -43,7 +43,7 @@ class TestHroofDynamicTranslation(TransactionCase):
         })
 
     def _mock_google(self, mapping=None, side_effect=None):
-        """Return a patch context for _call_google_translator."""
+        """Return a patch context for _call_googletrans."""
         mapping = mapping or {}
 
         def _fake(self_svc, text, source_lang='ar', target_lang='en', timeout=4.0):
@@ -55,7 +55,7 @@ class TestHroofDynamicTranslation(TransactionCase):
             return f'EN({text})'
 
         return patch.object(
-            type(self.service), '_call_google_translator', autospec=True, side_effect=_fake,
+            type(self.service), '_call_googletrans', autospec=True, side_effect=_fake,
         )
 
     # 1. Arabic detection
@@ -158,7 +158,7 @@ class TestHroofDynamicTranslation(TransactionCase):
     def test_09_failed_translation_fallback(self):
         memo = {}
         svc = self.service.with_context(hroof_tr_memo=memo)
-        with self._mock_google(side_effect=ConnectionError('Network offline')) as mock_call:
+        with self._mock_google(side_effect=ConnectionError('googletrans unreachable')) as mock_call:
             out1 = svc.translate_text('وصف منتج غير مخزن مسبقاً 1')
             out2 = svc.translate_text('وصف منتج غير مخزن مسبقاً 2')
         self.assertEqual(out1, 'وصف منتج غير مخزن مسبقاً 1')

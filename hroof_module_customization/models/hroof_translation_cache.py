@@ -82,13 +82,13 @@ class HroofTranslationCache(models.Model):
     )
     provider = fields.Selection(
         selection=[
-            ('google_translator', 'GoogleTranslator (deep-translator)'),
+            ('googletrans', 'Google Translate (googletrans)'),
             ('glossary', 'Local Glossary'),
             ('transliterator', 'Local Transliterator'),
             ('manual', 'Manual Override'),
         ],
         string='Provider',
-        default='google_translator',
+        default='googletrans',
         required=True,
     )
     is_manual = fields.Boolean(

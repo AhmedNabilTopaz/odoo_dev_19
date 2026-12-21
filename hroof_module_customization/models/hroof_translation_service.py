@@ -1,5 +1,7 @@
+import asyncio
 from collections import Counter
-from concurrent.futures import ThreadPoolExecutor, TimeoutError as FuturesTimeoutError
+from concurrent.futures import ThreadPoolExecutor
+import inspect
 import logging
 import re
 
@@ -357,29 +359,42 @@ class HroofTranslationService(models.AbstractModel):
         return result
 
     # ------------------------------------------------------------------
-    # External Provider Wrapper (GoogleTranslator via deep-translator)
+    # External Provider Wrapper (googletrans)
     # ------------------------------------------------------------------
     @api.model
-    def _call_google_translator(self, text, source_lang='ar', target_lang='en', timeout=4.0):
-        """Invoke deep_translator.GoogleTranslator with a hard timeout.
+    def _call_googletrans(self, text, source_lang='ar', target_lang='en', timeout=4.0):
+        """Invoke googletrans.Translator (supports both async 4.x and sync versions)
+        with a hard timeout.
 
         Separated into its own method so unit tests can mock it cleanly
         without requiring live network access.
         """
-        from deep_translator import GoogleTranslator
+        import httpx
+        from googletrans import Translator
 
-        def _run():
-            return GoogleTranslator(source=source_lang, target=target_lang).translate(text)
+        if inspect.iscoroutinefunction(Translator.translate):
+            async def _run_async():
+                async with Translator(timeout=httpx.Timeout(timeout)) as tr:
+                    res = await tr.translate(text, src=source_lang, dest=target_lang)
+                    return (res.text or '').strip() if res else ''
 
-        executor = ThreadPoolExecutor(max_workers=1)
-        future = executor.submit(_run)
-        try:
-            return future.result(timeout=timeout)
-        except FuturesTimeoutError:
-            _logger.warning('HROOF GoogleTranslator timed out after %.1fs', timeout)
-            raise TimeoutError(f'GoogleTranslator timed out after {timeout}s')
-        finally:
-            executor.shutdown(wait=False, cancel_futures=True)
+            try:
+                asyncio.get_running_loop()
+            except RuntimeError:
+                return asyncio.run(_run_async())
+
+            # Active event loop detected -> execute in a dedicated worker thread
+            executor = ThreadPoolExecutor(max_workers=1)
+            future = executor.submit(asyncio.run, _run_async())
+            try:
+                return future.result(timeout=timeout + 1.0)
+            finally:
+                executor.shutdown(wait=False, cancel_futures=True)
+
+        # Fallback for synchronous googletrans versions (e.g. 4.0.0rc1)
+        tr = Translator(timeout=httpx.Timeout(timeout))
+        res = tr.translate(text, src=source_lang, dest=target_lang)
+        return (res.text or '').strip() if res else ''
 
     # ------------------------------------------------------------------
     # Cache & Glossary Persistence Helpers
@@ -519,15 +534,15 @@ class HroofTranslationService(models.AbstractModel):
                 return _remember(value)
             memo['__ext_calls__'] = memo.get('__ext_calls__', 0) + 1
 
-        # 6. Token protection + GoogleTranslator call + post-verification
+        # 6. Token protection + googletrans call + post-verification
         masked, tokens = self._protect_tokens(norm)
         timeout = self._get_timeout()
         try:
-            raw_translated = self._call_google_translator(
+            raw_translated = self._call_googletrans(
                 masked, source_lang=source_lang, target_lang=target_lang, timeout=timeout,
             )
         except Exception as exc:
-            _logger.warning('HROOF GoogleTranslator failed (%s); opening circuit for this render.', exc)
+            _logger.warning('HROOF googletrans failed (%s); opening circuit for this render.', exc)
             if isinstance(memo, dict):
                 memo['__circuit_open__'] = True
             return _remember(value)
@@ -536,7 +551,7 @@ class HroofTranslationService(models.AbstractModel):
         if not verified:
             return _remember(value)
 
-        self._store_cache(norm, verified, source_lang, target_lang, mode, 'google_translator')
+        self._store_cache(norm, verified, source_lang, target_lang, mode, 'googletrans')
         return _remember(verified)
 
     @api.model
