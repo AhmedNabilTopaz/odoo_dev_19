@@ -17,6 +17,7 @@ _DELIVERY_NOTE_REPORT_NAME = 'hroof_module_customization.hroof_delivery_note_doc
 _CREDIT_NOTE_REPORT_NAME = 'hroof_module_customization.hroof_credit_note_document'
 _WATERMARK_REPORTS = (_REPORT_NAME, _STATEMENT_REPORT_NAME, _PO_REPORT_NAME, _RECEIPT_REPORT_NAME,
                       _CONFIRMATION_REPORT_NAME, _DELIVERY_NOTE_REPORT_NAME, _CREDIT_NOTE_REPORT_NAME)
+_HROOF_REPORTS = _WATERMARK_REPORTS + (_QUOTATION_REPORT_NAME,)
 _STAMP_REPORTS = (_QUOTATION_REPORT_NAME, _STATEMENT_REPORT_NAME)
 
 
@@ -29,15 +30,17 @@ class IrActionsReport(models.Model):
             os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
             'static', 'src', 'img',
         )
-        if report.report_name in _WATERMARK_REPORTS:
-            # All three custom reports follow the language of the user who
-            # prints them: Arabic users get an RTL Arabic document, every
-            # other language falls back to English.  The context language
-            # wins (it is set when a report is triggered from a record that
-            # carries its own language), then the user's interface language.
+        if report.report_name in _HROOF_REPORTS:
+            # All custom HROOF reports follow the requested/user language:
+            # Arabic users get an RTL Arabic document, English prints get an
+            # LTR English document with cached dynamic Arabic->English translation.
             lang = self.env.context.get('lang') or self.env.user.lang or 'en_US'
-            self = self.with_context(lang=lang)
+            ctx = {'lang': lang}
+            if not lang.startswith('ar') and 'hroof_tr_memo' not in self.env.context:
+                ctx['hroof_tr_memo'] = {}
+            self = self.with_context(**ctx)
 
+        if report.report_name in _WATERMARK_REPORTS:
             if not data:
                 data = {}
 

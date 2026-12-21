@@ -71,6 +71,8 @@ class SaleOrder(models.Model):
         The template arranges them in a 2-column grid, row-wise: (1,2), (3,4), (5,6).
         """
         payment_term = self.payment_term_id.name if self.payment_term_id else "[PAYMENT TERMS, e.g. 50% advance, 50% on delivery]"
+        if self.payment_term_id:
+            payment_term = self.hroof_tr(payment_term)
         terms = [
             self.env._("1. This quotation is valid until the date shown above."),
             self.env._("2. Payment: {payment_term}").format(payment_term=payment_term),

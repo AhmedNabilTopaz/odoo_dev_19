@@ -1,0 +1,359 @@
+from datetime import date
+from unittest.mock import patch
+
+from odoo import Command
+from odoo.tests import TransactionCase, tagged
+
+
+@tagged('post_install', '-at_install', 'hroof_dynamic_translation')
+class TestHroofDynamicTranslation(TransactionCase):
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.company = cls.env.company
+        cls.service = cls.env['hroof.translation.service']
+        cls.Cache = cls.env['hroof.translation.cache']
+        cls.Glossary = cls.env['hroof.translation.glossary']
+        cls.Report = cls.env['ir.actions.report']
+
+        cls.sale_journal = cls.env['account.journal'].search([
+            ('company_id', '=', cls.company.id),
+            ('type', '=', 'sale'),
+        ], limit=1)
+        cls.income_account = cls.env['account.account'].search([
+            ('company_ids', 'in', cls.company.id),
+            ('account_type', '=', 'income'),
+        ], limit=1)
+        cls.vat_15 = cls.env['account.tax'].create({
+            'name': 'HROOF TR Test VAT 15%',
+            'amount': 15.0,
+            'amount_type': 'percent',
+            'type_tax_use': 'sale',
+            'company_id': cls.company.id,
+        })
+        cls.product = cls.env['product.product'].create({
+            'name': 'خدمة تصميم إعلاني',
+            'type': 'service',
+            'list_price': 1000.0,
+            'standard_price': 500.0,
+        })
+        cls.payment_term = cls.env['account.payment.term'].create({
+            'name': 'الدفع خلال 30 يوماً من تاريخ الفاتورة',
+        })
+
+    def _mock_google(self, mapping=None, side_effect=None):
+        """Return a patch context for _call_google_translator."""
+        mapping = mapping or {}
+
+        def _fake(self_svc, text, source_lang='ar', target_lang='en', timeout=4.0):
+            if side_effect is not None:
+                raise side_effect
+            if text in mapping:
+                return mapping[text]
+            # Deterministic synthetic English translation preserving placeholders
+            return f'EN({text})'
+
+        return patch.object(
+            type(self.service), '_call_google_translator', autospec=True, side_effect=_fake,
+        )
+
+    # 1. Arabic detection
+    def test_01_arabic_detection(self):
+        self.assertTrue(self.service.contains_arabic('القاهرة'))
+        self.assertTrue(self.service.contains_arabic('حملة Instagram Q4'))
+        self.assertFalse(self.service.contains_arabic(''))
+        self.assertFalse(self.service.contains_arabic(False))
+        self.assertFalse(self.service.contains_arabic(None))
+        self.assertFalse(self.service.contains_arabic(12345))
+        self.assertFalse(self.service.contains_arabic('Mohamed Mohsen'))
+        # Arabic-Indic digits only must NOT trigger translation
+        self.assertFalse(self.service.contains_arabic('١٢٣٤٥'))
+
+    # 2. English text bypass (zero provider calls)
+    def test_02_english_text_bypass(self):
+        with self._mock_google() as mock_call:
+            res = self.service.translate_text('Video Production Services Q4 2026')
+        self.assertEqual(res, 'Video Production Services Q4 2026')
+        mock_call.assert_not_called()
+
+    # 3. Numeric-only and structured ID bypass
+    def test_03_numeric_and_id_bypass(self):
+        with self._mock_google() as mock_call:
+            for val in ('12,500.50', '310123456700003', 'INV/2026/00142', '+20 100 555 0199', 'SA8520000002582140899940', '١٢٣٤٥'):
+                self.assertEqual(self.service.translate_text(val), val)
+        mock_call.assert_not_called()
+
+    # 4 & 5. Cache miss -> populate -> cache hit (zero second provider call)
+    def test_04_05_cache_miss_and_hit(self):
+        src = 'تصميم وتطوير الهوية البصرية للشركة'
+        with self._mock_google({src: 'Corporate Visual Identity Design'}) as mock_call:
+            out1 = self.service.translate_text(src)
+            out2 = self.service.translate_text(src)
+        self.assertEqual(out1, 'Corporate Visual Identity Design')
+        self.assertEqual(out2, 'Corporate Visual Identity Design')
+        self.assertEqual(mock_call.call_count, 1)
+
+        cached = self.Cache.search([('normalized_source', '=', src), ('translation_mode', '=', 'translate')])
+        self.assertEqual(len(cached), 1)
+        self.assertEqual(cached.translated_text, 'Corporate Visual Identity Design')
+        self.assertFalse(cached.is_manual)
+
+    # 6. Manual pinned corrections never overwritten
+    def test_06_manual_pinned_override(self):
+        src = 'إدارة الحملات الإعلانية المدفوعة'
+        rec = self.Cache.create({
+            'source_text': src,
+            'translated_text': 'Paid Media Campaign Management',
+            'translation_mode': 'translate',
+            'is_manual': True,
+        })
+        self.assertTrue(rec.is_manual)
+
+        with self._mock_google({src: 'Auto Wrong Translation'}) as mock_call:
+            out = self.service.translate_text(src)
+        self.assertEqual(out, 'Paid Media Campaign Management')
+        mock_call.assert_not_called()
+
+        # Clear automatic cache must preserve pinned manual override
+        self.Cache.action_clear_auto_cache()
+        self.assertTrue(rec.exists())
+
+    # 7. Local glossary matches take precedence without calling provider
+    def test_07_glossary_match(self):
+        src = 'مؤسسة الاختبار للتوريدات'
+        self.Glossary.create({
+            'source_text': src,
+            'target_text': 'Test Supplies Establishment',
+            'category': 'company',
+            'translation_mode': 'translate',
+        })
+        with self._mock_google() as mock_call:
+            out = self.service.translate_text(src)
+        self.assertEqual(out, 'Test Supplies Establishment')
+        mock_call.assert_not_called()
+
+    # 8. Numeric and protected-token preservation & corruption rejection
+    def test_08_numeric_preservation_and_rejection(self):
+        src = 'خصم 15% على الفاتورة رقم INV/2026/00142 بقيمة 12,500.50 ريال'
+        masked, tokens = self.service._protect_tokens(src)
+        self.assertIn('15%', tokens)
+        self.assertIn('INV/2026/00142', tokens)
+        self.assertIn('12,500.50', tokens)
+
+        # Valid translation preserving all placeholders
+        valid_out = f'Discount HROOFTOK0X on invoice HROOFTOK1X valued at HROOFTOK2X SAR'
+        with self._mock_google({masked: valid_out}):
+            res = self.service.translate_text(src)
+        self.assertEqual(res, 'Discount 15% on invoice INV/2026/00142 valued at 12,500.50 SAR')
+
+        # Corrupted translation dropping a placeholder -> MUST be rejected and return original!
+        src2 = 'تحويل بقيمة 9,750.25 ريال إلى SA8520000002582140899940'
+        masked2, _ = self.service._protect_tokens(src2)
+        with self._mock_google({masked2: 'Transfer valued at 750.25 SAR to HROOFTOK0X'}):
+            res2 = self.service.translate_text(src2)
+        self.assertEqual(res2, src2)
+
+    # 9. Failed translation fallback + circuit breaker
+    def test_09_failed_translation_fallback(self):
+        memo = {}
+        svc = self.service.with_context(hroof_tr_memo=memo)
+        with self._mock_google(side_effect=ConnectionError('Network offline')) as mock_call:
+            out1 = svc.translate_text('وصف منتج غير مخزن مسبقاً 1')
+            out2 = svc.translate_text('وصف منتج غير مخزن مسبقاً 2')
+        self.assertEqual(out1, 'وصف منتج غير مخزن مسبقاً 1')
+        self.assertEqual(out2, 'وصف منتج غير مخزن مسبقاً 2')
+        # Circuit breaker opened after first failure -> only 1 external attempt
+        self.assertEqual(mock_call.call_count, 1)
+
+    # 10. Duplicate request prevention (per-render memo + cache unique key)
+    def test_10_duplicate_request_prevention(self):
+        memo = {}
+        svc = self.service.with_context(hroof_tr_memo=memo)
+        src = 'خدمة تصوير فوتوغرافي للمنتجات'
+        with self._mock_google({src: 'Product Photography Service'}) as mock_call:
+            for _ in range(10):
+                self.assertEqual(svc.translate_text(src), 'Product Photography Service')
+        self.assertEqual(mock_call.call_count, 1)
+
+    # 11. Person-name transliteration mode (never calls Google semantic translation)
+    def test_11_person_name_transliteration(self):
+        with self._mock_google() as mock_call:
+            self.assertEqual(self.service.translate_text('محمد محسن', mode='transliterate'), 'Mohamed Mohsen')
+            self.assertEqual(self.service.translate_text('سعيد السعيد', mode='transliterate'), 'Saeed El-Saeed')
+            self.assertEqual(self.service.translate_text('عادل النجار', mode='transliterate'), 'Adel El-Naggar')
+            self.assertEqual(self.service.translate_contact('أحمد علي · 0501234567'), 'Ahmed Ali · 0501234567')
+        mock_call.assert_not_called()
+
+    # 12, 13, 14, 15. All 8 reports in Arabic (zero calls), English (translated), multi-record, zero record mutation
+    def test_12_to_15_all_eight_reports_ar_en_and_no_mutation(self):
+        ar_company_partner = self.env['res.partner'].create({
+            'name': 'شركة النور للتوريدات',
+            'is_company': True,
+            'street': 'شارع التحرير',
+            'city': 'القاهرة',
+            'vat': '310999999900003',
+        })
+        ar_person_partner = self.env['res.partner'].create({
+            'name': 'محمد محسن',
+            'is_company': False,
+            'city': 'الجيزة',
+            'vat': '310888888800003',
+        })
+
+        # Create 2 invoices (for multi-record test + Tax Invoice + Delivery Note)
+        def _make_move(partner, move_type='out_invoice', reversed_entry=None):
+            vals = {
+                'move_type': move_type,
+                'partner_id': partner.id,
+                'company_id': self.company.id,
+                'journal_id': self.sale_journal.id,
+                'invoice_date': date(2026, 12, 1),
+                'date': date(2026, 12, 1),
+                'einv_sa_delivery_date': date(2026, 12, 1),
+                'hroof_delivery_location': 'مستودع مدينة نصر',
+                'hroof_delivery_contact': 'أحمد علي · 0501234567',
+                'hroof_delivery_method': 'سيارة الشركة',
+                'hroof_delivery_damage_notes': 'لا توجد تلفيات',
+                'hroof_cn_reason': 'إلغاء بند التصوير الخارجي',
+                'invoice_line_ids': [Command.create({
+                    'name': 'إنتاج فيديو إعلاني',
+                    'account_id': self.income_account.id,
+                    'quantity': 1.0,
+                    'price_unit': 5000.0,
+                    'tax_ids': [Command.set(self.vat_15.ids)],
+                })],
+            }
+            if reversed_entry:
+                vals['reversed_entry_id'] = reversed_entry.id
+            if move_type == 'out_refund' and 'l10n_sa_reason' in self.env['account.move']._fields:
+                vals['l10n_sa_reason'] = 'BR-KSA-17-reason-1'
+            move = self.env['account.move'].with_company(self.company).create(vals)
+            move.action_post()
+            return move
+
+        inv1 = _make_move(ar_company_partner, 'out_invoice')
+        inv2 = _make_move(ar_person_partner, 'out_invoice')
+        cn = _make_move(ar_company_partner, 'out_refund', reversed_entry=inv1)
+
+        po = self.env['purchase.order'].with_company(self.company).create({
+            'partner_id': ar_company_partner.id,
+            'payment_term_id': self.payment_term.id,
+            'receipt_acceptance_notes': 'تم الاستلام بنجاح',
+            'order_line': [Command.create({
+                'product_id': self.product.id,
+                'name': 'تجهيز معرض سنوي',
+                'product_qty': 1.0,
+                'price_unit': 2000.0,
+                'receipt_line_notes': 'مكتمل بالكامل',
+            })],
+        })
+
+        so = self.env['sale.order'].with_company(self.company).create({
+            'partner_id': ar_person_partner.id,
+            'payment_term_id': self.payment_term.id,
+            'order_line': [Command.create({
+                'product_id': self.product.id,
+                'name': 'إدارة حسابات التواصل الاجتماعي',
+                'product_uom_qty': 1.0,
+                'price_unit': 3000.0,
+            })],
+        })
+
+        stmt_wiz = self.env['hroof.statement.wizard'].with_company(self.company).create({
+            'partner_id': ar_company_partner.id,
+            'company_id': self.company.id,
+            'date_from': date(2026, 1, 1),
+            'date_to': date(2026, 12, 31),
+        })
+        stmt_wiz._prepare_statement()
+
+        bc_wiz = self.env['hroof.balance.confirmation.wizard'].with_company(self.company).create({
+            'partner_id': ar_company_partner.id,
+            'company_id': self.company.id,
+            'date': date(2026, 12, 20),
+            'balance_date': date(2026, 12, 15),
+            'partner_attn': 'قسم المالية',
+            'audit_firm_name': 'مكتب المحاسبون المتحدون',
+            'audit_partner_name': 'عادل النجار',
+            'audit_address': 'شارع التحرير، القاهرة',
+            'signatory_name': 'طارق الشريف',
+        })
+        bc_wiz._prepare_confirmation()
+
+        report_specs = [
+            ('hroof_module_customization.action_hroof_tax_invoice', (inv1 + inv2).ids),
+            ('hroof_module_customization.action_hroof_credit_note', cn.ids),
+            ('hroof_module_customization.action_hroof_delivery_note', inv1.ids),
+            ('hroof_module_customization.action_hroof_po', po.ids),
+            ('hroof_module_customization.action_hroof_quotation', so.ids),
+            ('hroof_module_customization.action_hroof_work_receipt', po.ids),
+            ('hroof_module_customization.action_hroof_statement', stmt_wiz.ids),
+            ('hroof_module_customization.action_hroof_balance_confirmation', bc_wiz.ids),
+        ]
+
+        # 12. Arabic reports MUST make ZERO external translation calls
+        with self._mock_google() as mock_ar:
+            for xmlid, ids in report_specs:
+                html_ar, _ = self.Report.with_context(lang='ar_001')._render_qweb_html(xmlid, ids)
+                self.assertTrue(html_ar, f'Empty AR HTML for {xmlid}')
+        mock_ar.assert_not_called()
+
+        # 13, 14, 15. English reports translate dynamic Arabic values across all 8 templates
+        translations = {
+            'شركة النور للتوريدات': 'Al-Nour Supplies Co.',
+            'شارع التحرير، القاهرة': 'Tahrir Street, Cairo',
+            'شارع التحرير, القاهرة': 'Tahrir Street, Cairo',
+            'إنتاج فيديو إعلاني': 'Promotional Video Production',
+            'إلغاء بند التصوير الخارجي': 'External Shoot Cancelled',
+            'مستودع مدينة نصر': 'Nasr City Warehouse',
+            'سيارة الشركة': 'Company Vehicle',
+            'لا توجد تلفيات': 'No Damages',
+            'تجهيز معرض سنوي': 'Annual Exhibition Setup',
+            'مكتمل بالكامل': 'Fully Completed',
+            'تم الاستلام بنجاح': 'Received Successfully',
+            'إدارة حسابات التواصل الاجتماعي': 'Social Media Management',
+            'الدفع خلال HROOFTOK0X يوماً من تاريخ الفاتورة': 'Payment within HROOFTOK0X days of invoice date',
+            'قسم المالية': 'Finance Department',
+            'مكتب المحاسبون المتحدون': 'United Accountants Firm',
+        }
+        with self._mock_google(translations):
+            # Tax Invoice (multi-record: 1 company + 1 person)
+            html_inv, _ = self.Report.with_context(lang='en_US')._render_qweb_html(
+                'hroof_module_customization.action_hroof_tax_invoice', (inv1 + inv2).ids)
+            text_inv = html_inv.decode('utf-8')
+            self.assertIn('Al-Nour Supplies Co.', text_inv)
+            self.assertIn('Mohamed Mohsen', text_inv)
+            self.assertIn('Promotional Video Production', text_inv)
+
+            # Credit Note (dynamic fields translated, intentional bilingual labels preserved)
+            html_cn, _ = self.Report.with_context(lang='en_US')._render_qweb_html(
+                'hroof_module_customization.action_hroof_credit_note', cn.ids)
+            text_cn = html_cn.decode('utf-8')
+            self.assertIn('External Shoot Cancelled', text_cn)
+            self.assertIn('إشعار دائن', text_cn)  # intentional bilingual subtitle preserved
+
+            # Delivery Note (mixed contact transliterated + phone preserved)
+            html_dn, _ = self.Report.with_context(lang='en_US')._render_qweb_html(
+                'hroof_module_customization.action_hroof_delivery_note', inv1.ids)
+            text_dn = html_dn.decode('utf-8')
+            self.assertIn('Ahmed Ali · 0501234567', text_dn)
+            self.assertIn('Nasr City Warehouse', text_dn)
+
+            # PO, Quotation, Works Receipt, Statement, Balance Confirmation
+            for xmlid, ids in report_specs[3:]:
+                html_en, _ = self.Report.with_context(lang='en_US')._render_qweb_html(xmlid, ids)
+                self.assertTrue(html_en, f'Empty EN HTML for {xmlid}')
+
+            html_bc, _ = self.Report.with_context(lang='en_US')._render_qweb_html(
+                'hroof_module_customization.action_hroof_balance_confirmation', bc_wiz.ids)
+            text_bc = html_bc.decode('utf-8')
+            self.assertIn('Adel El-Naggar', text_bc)
+            self.assertIn('Tarek El-Sherif', text_bc)
+            self.assertIn('Finance Department', text_bc)
+
+        # Verify source records were NEVER modified
+        self.assertEqual(ar_company_partner.name, 'شركة النور للتوريدات')
+        self.assertEqual(ar_person_partner.name, 'محمد محسن')
+        self.assertEqual(inv1.invoice_line_ids[0].name, 'إنتاج فيديو إعلاني')
+        self.assertEqual(cn.hroof_cn_reason, 'إلغاء بند التصوير الخارجي')

@@ -466,7 +466,7 @@
                                      t-att-alt="o.company_id.name"
                                      class="bc-logo-img"/>
                                 <div t-else="" style="font-size: 23.4px; font-weight: 700; color: #57C37A; text-align: left !important;"
-                                     t-field="o.company_id.name"/>
+                                     t-out="o.hroof_tr(o.company_id.name)"/>
                             </td>
                             <!-- Badge and Meta Box: on the Right -->
                             <td class="bc-header-info-td" t-att-dir="'rtl' if hroof_is_ar else 'ltr'">
@@ -522,9 +522,9 @@
                                     <t t-if="hroof_is_ar">من</t>
                                     <t t-else="">From</t>
                                 </div>
-                                <div class="bc-party-name" t-field="o.company_id.name"/>
+                                <div class="bc-party-name" t-out="o.hroof_tr(o.company_id.name)"/>
                                 <div class="bc-party-sub">
-                                    <div t-out="o.bc_company_address()"/>
+                                    <div t-out="o.hroof_tr(o.bc_company_address())"/>
                                     <div>
                                         <t t-if="hroof_is_ar">
                                             <span t-if="o.company_id.company_registry">السجل التجاري <t t-out="o.company_id.company_registry"/></span>
@@ -550,9 +550,9 @@
                                         To (<t t-out="'customer' if o.partner_type == 'customer' else 'supplier'"/>)
                                     </t>
                                 </div>
-                                <div class="bc-party-name" t-field="o.partner_id.name"/>
+                                <div class="bc-party-name" t-out="o.hroof_tr_partner_name(o.partner_id)"/>
                                 <div class="bc-party-sub">
-                                    <div t-if="o.bc_partner_address()" t-out="o.bc_partner_address()"/>
+                                    <div t-if="o.bc_partner_address()" t-out="o.hroof_tr(o.bc_partner_address())"/>
                                     <div t-if="o.partner_id.vat or o.bc_partner_cr()">
                                         <t t-if="hroof_is_ar">
                                             <span t-if="o.bc_partner_cr()">السجل التجاري <t t-out="o.bc_partner_cr()"/></span>
@@ -568,7 +568,7 @@
                                     <div>
                                         <t t-if="hroof_is_ar">عناية: </t>
                                         <t t-else="">Attn: </t>
-                                        <span t-out="o.partner_attn or '------------------'"/>
+                                        <span t-out="o.hroof_tr(o.partner_attn) or '------------------'"/>
                                     </div>
                                 </div>
                             </td>
@@ -590,7 +590,7 @@
                                 يقوم مراجع حساباتنا <strong><t t-out="o.audit_firm_name or '------------------'"/></strong> بمراجعة قوائمنا المالية للسنة المنتهية في <strong><t t-out="o.bc_date(o.balance_date)"/></strong>. نرجو مطابقة الرصيد الموضح أدناه مع سجلاتكم، والمصادقة عليه بتوقيع الجزء (ب)، ثم إعادة هذا النموذج <strong>مباشرةً إلى مراجع حساباتنا</strong> على العنوان الموضح <strong><t t-out="o.audit_address or '------------------'"/></strong> خلال <strong><t t-out="o.bc_reply_days_ar()"/></strong>. وفي حال عدم المطابقة نرجو توضيح تفاصيل الفرق. <strong>هذا الخطاب ليس مطالبة بالسداد.</strong>
                             </t>
                             <t t-else="">
-                                Our auditors, <strong><t t-out="o.audit_firm_name or '------------------'"/></strong>, are auditing our financial statements for the year ended <strong><t t-out="o.bc_date(o.balance_date)"/></strong>. Please compare the balance below with your records and confirm it by signing Part B, then return this form <strong>directly to our auditors</strong> at the address shown <strong><t t-out="o.audit_address or '------------------'"/></strong>, within <strong><t t-out="o.reply_days or 10"/> days</strong>. If the balance does not agree, please give the details of the difference. <strong>This is not a request for payment.</strong>
+                                Our auditors, <strong><t t-out="o.hroof_tr(o.audit_firm_name) or '------------------'"/></strong>, are auditing our financial statements for the year ended <strong><t t-out="o.bc_date(o.balance_date)"/></strong>. Please compare the balance below with your records and confirm it by signing Part B, then return this form <strong>directly to our auditors</strong> at the address shown <strong><t t-out="o.hroof_tr(o.audit_address) or '------------------'"/></strong>, within <strong><t t-out="o.reply_days or 10"/> days</strong>. If the balance does not agree, please give the details of the difference. <strong>This is not a request for payment.</strong>
                             </t>
                         </div>
                     </div>
@@ -701,13 +701,13 @@
                                 </div>
                                 <div class="bc-box-content">
                                     <div>
-                                        <strong><t t-out="o.audit_firm_name or '------------------'"/></strong>
+                                        <strong><t t-out="o.hroof_tr(o.audit_firm_name) or '------------------'"/></strong>
                                         <span> · </span>
                                         <t t-if="hroof_is_ar">عناية: </t><t t-else="">Attn: </t>
-                                        <span t-out="o.audit_partner_name or '------------------'"/>
+                                        <span t-out="o.hroof_tr(o.audit_partner_name, mode='transliterate') or '------------------'"/>
                                     </div>
                                     <div>
-                                        <span t-out="o.audit_address or '------------------'"/>
+                                        <span t-out="o.hroof_tr(o.audit_address) or '------------------'"/>
                                         <span> · </span>
                                         <span t-out="o.audit_email or '------------------'"/>
                                         <span> · </span>
@@ -726,7 +726,7 @@
                                             </div>
                                             <div style="font-size: 15.6px; margin-top: 6px;">
                                                 <t t-if="hroof_is_ar">الاسم: </t><t t-else="">Name: </t>
-                                                <span t-out="o.signatory_name or '------------------'"/>
+                                                <span t-out="o.hroof_tr(o.signatory_name, mode='transliterate') or '------------------'"/>
                                             </div>
                                         </td>
                                         <td style="width: 78px; text-align: center; vertical-align: middle;">
@@ -746,7 +746,7 @@
                         <div class="bc-sec-title">
                             <span class="bc-bullet"/>
                             <t t-if="hroof_is_ar">الجزء (ب) – مصادقة [<span t-field="o.partner_id.name"/>]</t>
-                            <t t-else="">Part B – Confirmation by [<span t-field="o.partner_id.name"/>]</t>
+                            <t t-else="">Part B – Confirmation by [<span t-out="o.hroof_tr_partner_name(o.partner_id)"/>]</t>
                         </div>
 
                         <div class="bc-part-b-box">

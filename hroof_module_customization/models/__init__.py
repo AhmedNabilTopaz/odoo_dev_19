@@ -1,3 +1,5 @@
+from . import hroof_translation_cache
+from . import hroof_translation_service
 from . import hroof_report_mixin
 from . import account_move
 from . import ir_actions_report

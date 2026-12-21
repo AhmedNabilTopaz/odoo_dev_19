@@ -561,7 +561,7 @@
                                  t-att-src="image_data_uri(o.company_id.logo)"
                                  t-att-alt="o.company_id.display_name"
                                  style="width: auto; max-width: 100%; max-height: 125px; display: block; margin: 0; object-fit: contain; object-position: left top;"/>
-                            <div t-else="" class="hroof-company-name" t-field="o.company_id.display_name"/>
+                            <div t-else="" class="hroof-company-name" t-out="o.hroof_tr(o.company_id.display_name)"/>
                         </div>
                         <!-- RIGHT: Row1 (Badge + QR) / Row2 (Serial + Date) -->
                         <div class="hroof-header-right">
@@ -629,19 +629,19 @@
                                             <td class="hroof-field-divider" style="width: 30%;">
                                                 <div class="hroof-field-label" t-out="o.hroof_label('Name')"/>
                                                 <div class="hroof-field-value">
-                                                    <span t-field="o.company_id.display_name"/>
+                                                    <span t-out="o.hroof_tr(o.company_id.display_name)"/>
                                                 </div>
                                             </td>
                                             <td class="hroof-field-divider" style="width: 42%;">
                                                 <div class="hroof-field-label" t-out="o.hroof_label('Seller address')"/>
                                                 <div class="hroof-field-value">
-                                                    <span t-esc="', '.join(filter(None, [
+                                                    <span t-out="o.hroof_tr(', '.join(filter(None, [
         o.company_id.street,
         o.company_id.street2,
         (o.company_id.city or '') + (' ' + o.company_id.zip if o.company_id.zip else ''),
         o.company_id.state_id.name,
         o.company_id.country_id.name
-    ]))"/>
+    ])))"/>
                                                 </div>
                                             </td>
                                             <td class="hroof-field-divider" style="width: 28%;">
@@ -691,19 +691,19 @@
                                             <td class="hroof-field-divider" style="width: 30%;">
                                                 <div class="hroof-field-label" t-out="o.hroof_label('Name')"/>
                                                 <div class="hroof-field-value">
-                                                    <span t-field="o.partner_id.display_name"/>
+                                                    <span t-out="o.hroof_tr_partner_name(o.partner_id)"/>
                                                 </div>
                                             </td>
                                             <td class="hroof-field-divider" style="width: 42%;">
                                                 <div class="hroof-field-label" t-out="o.hroof_label('Buyer address')"/>
                                                 <div class="hroof-field-value">
-                                                    <span t-esc="', '.join(filter(None, [
+                                                    <span t-out="o.hroof_tr(', '.join(filter(None, [
                                 o.partner_id.street,
                                 o.partner_id.street2,
                                 (o.partner_id.city or '') + (' ' + o.partner_id.zip if o.partner_id.zip else ''),
                                 o.partner_id.state_id.name,
                                 o.partner_id.country_id.name
-                            ]))"/>
+                            ])))"/>
                                                 </div>
                                             </td>
                                             <td class="hroof-field-divider" style="width: 28%;">
@@ -760,7 +760,7 @@
                                 <t t-foreach="hroof_lines" t-as="line">
                                     <tr>
                                         <td class="hroof-td-product">
-                                            <span t-field="line.name"/>
+                                            <span t-out="o.hroof_tr(line.name)"/>
                                         </td>
                                         <td class="hroof-td-number">
                                             <span t-field="line.price_unit"

@@ -385,7 +385,7 @@
                                          t-att-src="image_data_uri(o.company_id.logo)"
                                          t-att-alt="o.company_id.display_name"
                                          class="hroof-hdr-logo-img"/>
-                                    <div t-else="" class="hroof-company-name" t-field="o.company_id.display_name"/>
+                                    <div t-else="" class="hroof-company-name" t-out="o.hroof_tr(o.company_id.display_name)"/>
                                 </td>
                                 <td class="hroof-hdr-gap"/>
                                 <td class="hroof-hdr-info">
@@ -436,13 +436,13 @@
                                             <tr>
                                                 <td class="hroof-field-divider hroof-field-first" style="width: 27%;">
                                                     <div class="hroof-field-label" t-out="o.hroof_label('Name')"/>
-                                                    <div class="hroof-field-value" t-field="o.company_id.partner_id.display_name"/>
+                                                    <div class="hroof-field-value" t-out="o.hroof_tr(o.company_id.partner_id.display_name)"/>
                                                 </td>
                                                 <td class="hroof-field-divider" style="width: 48%;">
                                                     <div class="hroof-field-label" t-out="o.hroof_label('Address')"/>
                                                     <div class="hroof-field-value">
                                                         <t t-if="o.company_id.partner_id">
-                                                            <t t-out="o.company_id.partner_id.get_hroof_address()"/>
+                                                            <t t-out="o.hroof_tr(o.company_id.partner_id.get_hroof_address())"/>
                                                         </t>
                                                     </div>
                                                 </td>
@@ -473,12 +473,12 @@
                                             <tr>
                                                 <td class="hroof-field-divider hroof-field-first" style="width: 27%;">
                                                     <div class="hroof-field-label" t-out="o.hroof_label('Name')"/>
-                                                    <div class="hroof-field-value" t-field="o.partner_id.display_name"/>
+                                                    <div class="hroof-field-value" t-out="o.hroof_tr_partner_name(o.partner_id)"/>
                                                 </td>
                                                 <td class="hroof-field-divider" style="width: 48%;">
                                                     <div class="hroof-field-label" t-out="o.hroof_label('Address')"/>
                                                     <div class="hroof-field-value">
-                                                        <t t-out="o.partner_id.get_hroof_address()"/>
+                                                        <t t-out="o.hroof_tr(o.partner_id.get_hroof_address())"/>
                                                     </div>
                                                 </td>
                                                 <td class="hroof-field-divider" style="width: 25%;">
@@ -510,7 +510,7 @@
                                                     <div class="hroof-field-label" t-out="o.hroof_label('Project')"/>
                                                     <div class="hroof-field-value">
                                                         <t t-set="hroof_so_project" t-value="o.get_hroof_project()"/>
-                                                        <t t-if="hroof_so_project" t-out="hroof_so_project"/>
+                                                        <t t-if="hroof_so_project" t-out="o.hroof_tr(hroof_so_project)"/>
                                                         <t t-else="">—</t>
                                                     </div>
                                                 </td>
@@ -522,7 +522,7 @@
                                                 </td>
                                                 <td class="hroof-field-divider" style="width: 30%;">
                                                     <div class="hroof-field-label" t-out="o.hroof_label('Prepared by')"/>
-                                                    <div class="hroof-field-value" t-field="o.user_id.name"/>
+                                                    <div class="hroof-field-value" t-out="o.hroof_tr(o.user_id.name, mode='transliterate')"/>
                                                 </td>
                                             </tr>
                                         </table>
@@ -556,7 +556,7 @@
                                             <t t-esc="line_index"/>
                                         </td>
                                         <td class="hroof-po-l">
-                                            <span t-field="line.name"/>
+                                            <span t-out="o.hroof_tr(line.name)"/>
                                         </td>
                                         <td class="hroof-po-r">
                                             <t t-set="qty_val" t-value="line.product_uom_qty"/>
@@ -568,7 +568,7 @@
                                             </t>
                                         </td>
                                         <td class="hroof-po-l">
-                                            <span t-field="line.product_uom_id.name"/>
+                                            <span t-out="o.hroof_tr(line.product_uom_id.name)"/>
                                         </td>
                                         <td class="hroof-po-r">
                                             <span t-esc="line.price_unit" t-options='{"widget": "float", "precision": o.currency_id.decimal_places}'/>

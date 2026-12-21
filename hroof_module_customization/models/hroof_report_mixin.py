@@ -16,6 +16,43 @@ class HroofReportLabelMixin(models.AbstractModel):
         """
         return self.env._(text)
 
+    def _hroof_is_arabic_lang(self):
+        lang = self.env.context.get('lang') or self.env.user.lang or 'en_US'
+        return lang.startswith('ar')
+
+    def hroof_tr(self, value, mode='translate'):
+        """Translate or transliterate dynamic Arabic values when printing English reports.
+
+        - In Arabic reports: returns ``value`` untouched with zero DB/network calls.
+        - In English reports: delegates to ``hroof.translation.service``.
+        - Never mutates source records; always falls back to ``value`` on error.
+        """
+        if not value or not isinstance(value, str) or self._hroof_is_arabic_lang():
+            return value
+        return self.env['hroof.translation.service'].translate_text(
+            value, mode=mode, source_lang='ar', target_lang='en',
+        )
+
+    def hroof_tr_partner_name(self, partner):
+        """Translate/transliterate a res.partner display_name using transliteration
+        for individuals (is_company=False) and translation for companies."""
+        if not partner:
+            return ''
+        name = partner.display_name or partner.name or ''
+        if not name or self._hroof_is_arabic_lang():
+            return name
+        mode = 'translate' if getattr(partner, 'is_company', False) else 'transliterate'
+        return self.hroof_tr(name, mode=mode)
+
+    def hroof_tr_contact(self, value):
+        """Translate mixed contact strings ('Name · Phone') by transliterating
+        only the Arabic name portion while keeping phone digits verbatim."""
+        if not value or not isinstance(value, str) or self._hroof_is_arabic_lang():
+            return value
+        return self.env['hroof.translation.service'].translate_contact(
+            value, source_lang='ar', target_lang='en',
+        )
+
 
 class HroofReportLangMixin(models.AbstractModel):
     _name = 'hroof.report.lang.mixin'

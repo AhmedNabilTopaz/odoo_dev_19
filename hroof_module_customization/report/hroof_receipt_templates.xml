@@ -1312,7 +1312,7 @@
                                         <div class="hroof-hdr-logo">
                                             <img t-if="o.company_id.logo" t-att-src="image_data_uri(o.company_id.logo)"
                                                  t-att-alt="o.company_id.display_name" class="hroof-hdr-logo-img"/>
-                                            <div t-else="" class="hroof-company-name" t-field="o.company_id.display_name"/>
+                                            <div t-else="" class="hroof-company-name" t-out="o.hroof_tr(o.company_id.display_name)"/>
                                         </div>
                                         <div class="hroof-hdr-gap"/>
                                         <div class="hroof-hdr-info" t-att-dir="'rtl' if hroof_is_ar else 'ltr'">
@@ -1356,7 +1356,7 @@
                                 <!-- Project (full width) -->
                                 <div class="hroof-field-item">
                                     <div class="hroof-item-label" t-out="o.hroof_label('Project')"/>
-                                    <div class="hroof-item-value" t-out="o.get_hroof_receipt_project()"/>
+                                    <div class="hroof-item-value" t-out="o.hroof_tr(o.get_hroof_receipt_project())"/>
                                 </div>
                                 <!-- Paired rows -->
                                 <div class="hroof-details-row">
@@ -1364,7 +1364,7 @@
                                         <div class="hroof-field-item">
                                             <div class="hroof-item-label"
                                                  t-out="o.hroof_label('First party (Client)')"/>
-                                            <div class="hroof-item-value" t-out="o.get_hroof_receipt_client_name()"/>
+                                            <div class="hroof-item-value" t-out="o.hroof_tr_partner_name(o.get_hroof_receipt_client())"/>
                                         </div>
                                         <div class="hroof-field-item">
                                             <div class="hroof-item-label"
@@ -1384,7 +1384,7 @@
                                             <div class="hroof-item-label"
                                                  t-out="o.hroof_label('Second party (Contractor)')"/>
                                             <div class="hroof-item-value">
-                                                <span t-field="o.partner_id.display_name"/>
+                                                <span t-out="o.hroof_tr_partner_name(o.partner_id)"/>
                                                 <t t-if="o.partner_id.company_registry">
                                                     <span>&#8211;</span>
                                                     <span t-out="o.hroof_label('C.R.')"/>
@@ -1435,20 +1435,20 @@
                                                 </div>
                                                 <div class="hroof-wr-td"
                                                      t-att-style="'text-align: right;' if hroof_is_ar else 'text-align: left;'">
-                                                    <t t-set="wr_desc" t-value="line.receipt_description or line.name"/>
+                                                    <t t-set="wr_desc" t-value="o.hroof_tr(line.receipt_description or line.name)"/>
                                                     <span t-out="wr_desc"
                                                           t-att-dir="('rtl' if env['res.partner']._hroof_is_arabic_text(wr_desc) else 'ltr')"/>
                                                 </div>
                                                 <div class="hroof-wr-td" style="text-align: center;">
                                                     <t t-esc="'%g' % line.product_qty"/>
                                                     <span></span>
-                                                    <span t-field="line.product_uom_id.name"/>
+                                                    <span t-out="o.hroof_tr(line.product_uom_id.name)"/>
                                                 </div>
                                                 <div class="hroof-wr-td" style="text-align: center;">
                                                     <span t-out="line.get_hroof_receipt_status_label()"/>
                                                 </div>
                                                 <div class="hroof-wr-td" style="text-align: center;">
-                                                    <span t-out="line.receipt_line_notes or ''"/>
+                                                    <span t-out="o.hroof_tr(line.receipt_line_notes or '')"/>
                                                 </div>
                                             </div>
                                         </t>
@@ -1495,7 +1495,7 @@
                                      t-out="o.hroof_label('Notes of the First party (Client), if any:')"/>
                                 <t t-if="o.receipt_acceptance_notes">
                                     <div class="hroof-item-value" style="padding: 2px 4px;"
-                                         t-out="o.receipt_acceptance_notes"/>
+                                         t-out="o.hroof_tr(o.receipt_acceptance_notes)"/>
                                 </t>
                                 <t t-else="">
                                     <div class="hroof-notes-line"/>
@@ -1518,9 +1518,10 @@
                                             <div class="hroof-sign-party-block">
                                                 <div class="hroof-sign-card-title"
                                                      t-out="o.hroof_label('First party (Client)')"/>
+                                                <t t-set="wr_client_name" t-value="o.hroof_tr_partner_name(o.get_hroof_receipt_client())"/>
                                                 <div class="hroof-sign-party-name"
-                                                     t-att-dir="('rtl' if env['res.partner']._hroof_is_arabic_text(o.get_hroof_receipt_client_name() or '') else 'ltr')"
-                                                     t-out="o.get_hroof_receipt_client_name()"/>
+                                                     t-att-dir="('rtl' if env['res.partner']._hroof_is_arabic_text(wr_client_name or '') else 'ltr')"
+                                                     t-out="wr_client_name"/>
                                             </div>
                                             <div class="hroof-sign-inner-tbl">
                                                 <div class="hroof-sign-fields-td">
@@ -1558,9 +1559,10 @@
                                             <div class="hroof-sign-party-block">
                                                 <div class="hroof-sign-card-title"
                                                      t-out="o.hroof_label('Second party (Contractor)')"/>
+                                                <t t-set="wr_contractor_name" t-value="o.hroof_tr_partner_name(o.partner_id)"/>
                                                 <div class="hroof-sign-party-name"
-                                                     t-att-dir="('rtl' if env['res.partner']._hroof_is_arabic_text(o.partner_id.display_name or '') else 'ltr')"
-                                                     t-field="o.partner_id.display_name"/>
+                                                     t-att-dir="('rtl' if env['res.partner']._hroof_is_arabic_text(wr_contractor_name or '') else 'ltr')"
+                                                     t-out="wr_contractor_name"/>
                                             </div>
                                             <div class="hroof-sign-inner-tbl">
                                                 <div class="hroof-sign-fields-td">
@@ -1642,10 +1644,10 @@
 
                     <!-- Company name (semi-bold) + address -->
                     <div>
-                        <span style="font-weight: 600;" t-field="company.name"/>
+                        <span style="font-weight: 600;" t-out="o.hroof_tr(company.name)"/>
                         <t t-if="company.partner_id">
                             &#183;
-                            <span t-esc="company.partner_id.get_hroof_address()"/>
+                            <span t-out="o.hroof_tr(company.partner_id.get_hroof_address())"/>
                         </t>
                     </div>
 

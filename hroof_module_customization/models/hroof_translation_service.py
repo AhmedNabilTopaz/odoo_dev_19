@@ -1,0 +1,555 @@
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor, TimeoutError as FuturesTimeoutError
+import logging
+import re
+
+from psycopg2 import IntegrityError
+
+from odoo import api, fields, models
+
+from .hroof_translation_cache import compute_source_hash, normalize_translation_source
+
+_logger = logging.getLogger(__name__)
+
+# Arabic letters ONLY — intentionally excludes Arabic-Indic digits (\u0660-\u0669)
+# and Extended Arabic-Indic digits (\u06F0-\u06F9) so numeric-only strings are skipped.
+_ARABIC_LETTER_RE = re.compile(
+    r'[\u0600-\u065F\u066E-\u06EF\u06FA-\u06FF'
+    r'\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]'
+)
+
+# Arabic diacritics / harakat to strip before phonetic transliteration
+_ARABIC_DIACRITICS_RE = re.compile(r'[\u064B-\u065F\u0670\u0640]')
+
+# Structured / protected tokens that MUST remain verbatim after translation.
+# Order matters: longer / more specific patterns first.
+_PROTECTED_TOKEN_PATTERNS = [
+    # Email addresses
+    r'[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}',
+    # IBANs (e.g. SA8520000002582140899940)
+    r'\b[A-Z]{2}\d{2}[A-Z0-9]{11,30}\b',
+    # Document / reference / national short codes (e.g. INV/2026/00142, PO/2026/0089, AWB-998877, RARA7438)
+    r'\b[A-Z]{2,6}(?:[-/]\d+){1,4}\b',
+    r'\b[A-Z]{4}\d{4}\b',
+    # ISO / Slash Dates (YYYY/MM/DD, DD/MM/YYYY, YYYY-MM-DD)
+    r'\b\d{4}[/-]\d{1,2}[/-]\d{1,2}\b',
+    r'\b\d{1,2}[/-]\d{1,2}[/-]\d{2,4}\b',
+    # International or local phone numbers (+20 100 555 0199, 0501234567)
+    r'(?:\+|00)\d[\d\s\-]{6,18}\d',
+    r'\b0\d{8,11}\b',
+    # VAT / CR / long numeric IDs (7+ digits)
+    r'\b\d{7,20}\b',
+    # Monetary / comma-formatted numbers / percentages / decimals / integers
+    r'\b\d{1,3}(?:,\d{3})+(?:\.\d+)?(?:%|\b)',
+    r'\b\d+(?:\.\d+)?%',
+    r'\b\d+(?:\.\d+)?\b',
+]
+_PROTECTED_TOKEN_RE = re.compile('|'.join(_PROTECTED_TOKEN_PATTERNS))
+
+# Numeric-only token extractor for post-restoration numeric integrity audit
+_NUMERIC_AUDIT_RE = re.compile(r'\d+(?:[.,]\d+)*%?')
+
+# Contact separator regex ("أحمد علي · 0501234567")
+_CONTACT_SPLIT_RE = re.compile(r'(\s*[·|•\-–—/]\s*)')
+
+# Common Arabic given & family names dictionary for accurate transliteration
+_COMMON_ARABIC_NAMES = {
+    'محمد': 'Mohamed',
+    'أحمد': 'Ahmed',
+    'احمد': 'Ahmed',
+    'محمود': 'Mahmoud',
+    'محسن': 'Mohsen',
+    'علي': 'Ali',
+    'حسن': 'Hassan',
+    'حسين': 'Hussein',
+    'إبراهيم': 'Ibrahim',
+    'ابراهيم': 'Ibrahim',
+    'مصطفى': 'Mostafa',
+    'يوسف': 'Youssef',
+    'عمر': 'Omar',
+    'عمرو': 'Amr',
+    'خالد': 'Khaled',
+    'طارق': 'Tarek',
+    'كريم': 'Karim',
+    'عادل': 'Adel',
+    'سعيد': 'Saeed',
+    'السعيد': 'El-Saeed',
+    'منصور': 'Mansour',
+    'النجار': 'El-Naggar',
+    'الشريف': 'El-Sherif',
+    'شريف': 'Sherif',
+    'العتيبي': 'Al-Otaibi',
+    'نور': 'Nour',
+    'الهدى': 'El-Hoda',
+    'جمال': 'Gamal',
+    'الدين': 'El-Din',
+    'صلاح': 'Salah',
+    'هبة': 'Heba',
+    'الله': 'Allah',
+    'عبدالله': 'Abdullah',
+    'عبد': 'Abdel',
+    'الرحمن': 'Rahman',
+    'الرحيم': 'Rahim',
+    'العزيز': 'Aziz',
+    'الكريم': 'Karim',
+    'اللطيف': 'Latif',
+    'بن': 'Bin',
+    'ياسر': 'Yasser',
+    'وليد': 'Walid',
+    'فيصل': 'Faisal',
+    'سعود': 'Saud',
+    'فهد': 'Fahad',
+    'سلمان': 'Salman',
+    'سلطان': 'Sultan',
+    'ماجد': 'Majed',
+    'مازن': 'Mazen',
+    'رامي': 'Rami',
+    'سامي': 'Sami',
+    'هاني': 'Hani',
+    'أشرف': 'Ashraf',
+    'اشرف': 'Ashraf',
+    'تامر': 'Tamer',
+    'أيمن': 'Ayman',
+    'ايمن': 'Ayman',
+    'هشام': 'Hesham',
+    'باسم': 'Bassem',
+    'زياد': 'Zeyad',
+    'أسامة': 'Osama',
+    'اسامة': 'Osama',
+    'أسامه': 'Osama',
+    'آدم': 'Adam',
+    'ادم': 'Adam',
+    'سارة': 'Sara',
+    'ساره': 'Sara',
+    'مريم': 'Mariam',
+    'فاطمة': 'Fatima',
+    'فاطمه': 'Fatima',
+    'نورا': 'Nora',
+    'منى': 'Mona',
+    'أمل': 'Amal',
+    'سلمى': 'Salma',
+    'ليلى': 'Layla',
+    'ياسمين': 'Yasmin',
+    'رانيا': 'Rania',
+    'دينا': 'Dina',
+    'مها': 'Maha',
+    'علاء': 'Alaa',
+    'حسام': 'Hossam',
+    'إسلام': 'Islam',
+    'اسلام': 'Islam',
+    'مصطفي': 'Mostafa',
+    'عزاز': 'Azaz',
+    'السيد': 'El-Sayed',
+    'سيد': 'Sayed',
+    'كمال': 'Kamal',
+    'نبيل': 'Nabil',
+    'سمير': 'Samir',
+    'فؤاد': 'Fouad',
+    'جلال': 'Galal',
+    'عصام': 'Essam',
+    'وائل': 'Wael',
+    'حاتم': 'Hatem',
+    'بدر': 'Badr',
+    'تركي': 'Turki',
+    'ناصر': 'Nasser',
+    'راشد': 'Rashed',
+    'حمد': 'Hamad',
+    'زايد': 'Zayed',
+    'منير': 'Mounir',
+    'أنور': 'Anwar',
+    'انور': 'Anwar',
+    'فارس': 'Fares',
+    'مروان': 'Marwan',
+    'يحيى': 'Yehia',
+    'يحيي': 'Yehia',
+    'زكريا': 'Zakaria',
+    'إسماعيل': 'Ismail',
+    'اسماعيل': 'Ismail',
+    'سليمان': 'Soliman',
+    'داود': 'Dawoud',
+    'موسى': 'Moussa',
+    'عيسى': 'Issa',
+}
+
+# Fallback character-level Arabic-to-Latin romanization table for unknown name tokens
+_CHAR_TRANSLIT_MAP = {
+    'ا': 'a', 'أ': 'a', 'إ': 'e', 'آ': 'aa', 'ى': 'a',
+    'ب': 'b', 'ت': 't', 'ث': 'th', 'ج': 'g', 'ح': 'h',
+    'خ': 'kh', 'د': 'd', 'ذ': 'dh', 'ر': 'r', 'ز': 'z',
+    'س': 's', 'ش': 'sh', 'ص': 's', 'ض': 'd', 'ط': 't',
+    'ظ': 'z', 'ع': 'a', 'غ': 'gh', 'ف': 'f', 'ق': 'q',
+    'ك': 'k', 'ل': 'l', 'م': 'm', 'ن': 'n', 'ه': 'h',
+    'ة': 'a', 'و': 'w', 'ؤ': 'o', 'ي': 'y', 'ئ': 'e',
+    'ء': '',
+}
+
+_VALID_TRANSLIT_RE = re.compile(r"^[A-Za-z0-9\s\-'.·,]+$")
+
+
+class HroofTranslationService(models.AbstractModel):
+    _name = 'hroof.translation.service'
+    _description = 'HROOF Centralized Arabic-to-English Translation Service'
+
+    # ------------------------------------------------------------------
+    # Detection & Filtering
+    # ------------------------------------------------------------------
+    @api.model
+    def contains_arabic(self, value):
+        """Return True iff value is a non-empty str containing at least one Arabic letter."""
+        if not value or not isinstance(value, str):
+            return False
+        return bool(_ARABIC_LETTER_RE.search(value))
+
+    @api.model
+    def is_eligible_for_translation(self, value):
+        """Return True if value is a string containing Arabic letters that should be processed."""
+        if not self.contains_arabic(value):
+            return False
+        stripped = value.strip()
+        if not stripped:
+            return False
+        # Remove protected tokens (numbers, phones, emails, IBANs, codes) and check if any Arabic remains
+        residual = _PROTECTED_TOKEN_RE.sub('', stripped)
+        return bool(_ARABIC_LETTER_RE.search(residual))
+
+    # ------------------------------------------------------------------
+    # Configuration helpers
+    # ------------------------------------------------------------------
+    @api.model
+    def _is_enabled(self):
+        val = self.env['ir.config_parameter'].sudo().get_param('hroof.translation.enabled', 'True')
+        return str(val).strip().lower() not in ('0', 'false', 'no', 'off', '')
+
+    @api.model
+    def _get_timeout(self):
+        raw = self.env['ir.config_parameter'].sudo().get_param('hroof.translation.timeout', '4.0')
+        try:
+            timeout = float(raw)
+            return max(0.5, min(timeout, 30.0))
+        except (TypeError, ValueError):
+            return 4.0
+
+    @api.model
+    def _get_max_calls_per_render(self):
+        raw = self.env['ir.config_parameter'].sudo().get_param('hroof.translation.max_calls_per_render', '50')
+        try:
+            return max(1, int(raw))
+        except (TypeError, ValueError):
+            return 50
+
+    # ------------------------------------------------------------------
+    # Numeric & Content Protection (Phase 1D)
+    # ------------------------------------------------------------------
+    @api.model
+    def _protect_tokens(self, text):
+        """Replace protected tokens with opaque placeholders and return (masked_text, token_map)."""
+        tokens = []
+
+        def _repl(match):
+            idx = len(tokens)
+            tokens.append(match.group(0))
+            return f'HROOFTOK{idx}X'
+
+        masked = _PROTECTED_TOKEN_RE.sub(_repl, text)
+        return masked, tokens
+
+    @api.model
+    def _restore_and_verify_tokens(self, original_text, translated_masked, tokens):
+        """Restore protected tokens and verify exact integrity.
+
+        Returns restored string if valid, or None if any protected token or
+        numeric value was lost, duplicated, or corrupted.
+        """
+        if not translated_masked or not isinstance(translated_masked, str):
+            return None
+
+        restored = translated_masked
+        for idx, tok in enumerate(tokens):
+            placeholder = f'HROOFTOK{idx}X'
+            # Match case-insensitively in case provider alters placeholder casing
+            pattern = re.compile(re.escape(placeholder), re.IGNORECASE)
+            matches = pattern.findall(restored)
+            if len(matches) != 1:
+                _logger.warning(
+                    'HROOF translation rejected: placeholder %s expected once, found %s (source=%r)',
+                    placeholder, len(matches), original_text,
+                )
+                return None
+            restored = pattern.sub(lambda _m, v=tok: v, restored, count=1)
+
+        # Post-restoration numeric & token audit: every numeric token in the
+        # original text must appear with identical multiplicity in the output.
+        orig_nums = Counter(_NUMERIC_AUDIT_RE.findall(original_text))
+        out_nums = Counter(_NUMERIC_AUDIT_RE.findall(restored))
+        if orig_nums != out_nums:
+            _logger.warning(
+                'HROOF translation rejected: numeric mismatch orig=%s out=%s (source=%r, out=%r)',
+                dict(orig_nums), dict(out_nums), original_text, restored,
+            )
+            return None
+
+        # Verify every protected non-numeric token (emails, IBANs, refs) still exists verbatim
+        for tok in tokens:
+            if tok not in restored:
+                _logger.warning(
+                    'HROOF translation rejected: protected token %r missing in output %r',
+                    tok, restored,
+                )
+                return None
+
+        return restored.strip()
+
+    # ------------------------------------------------------------------
+    # Person-Name Transliteration (Phase 1E)
+    # ------------------------------------------------------------------
+    @api.model
+    def _transliterate_arabic_word(self, word):
+        clean = _ARABIC_DIACRITICS_RE.sub('', word).strip()
+        if not clean:
+            return ''
+        if clean in _COMMON_ARABIC_NAMES:
+            return _COMMON_ARABIC_NAMES[clean]
+
+        # Handle definite article "ال" prefix
+        prefix = ''
+        stem = clean
+        if clean.startswith('ال') and len(clean) > 3:
+            prefix = 'Al-'
+            stem = clean[2:]
+            if stem in _COMMON_ARABIC_NAMES:
+                return prefix + _COMMON_ARABIC_NAMES[stem]
+
+        # Character-level romanization fallback
+        chars = []
+        for ch in stem:
+            if ch in _CHAR_TRANSLIT_MAP:
+                chars.append(_CHAR_TRANSLIT_MAP[ch])
+            elif ch.isascii():
+                chars.append(ch)
+        roman = ''.join(chars)
+        if not roman:
+            return ''
+        # Collapse triple repeated letters
+        roman = re.sub(r'(.)\1{2,}', r'\1\1', roman)
+        return prefix + roman.capitalize()
+
+    @api.model
+    def _transliterate_person_name(self, text):
+        """Deterministically transliterate an Arabic person name without semantic translation.
+
+        Returns None if a reliable Latin transliteration cannot be produced.
+        """
+        if not self.contains_arabic(text):
+            return text
+        words = text.split()
+        out_words = []
+        for word in words:
+            if self.contains_arabic(word):
+                translit = self._transliterate_arabic_word(word)
+                if not translit:
+                    return None
+                out_words.append(translit)
+            else:
+                out_words.append(word)
+        result = ' '.join(out_words).strip()
+        if not result or self.contains_arabic(result) or not _VALID_TRANSLIT_RE.match(result):
+            return None
+        return result
+
+    # ------------------------------------------------------------------
+    # External Provider Wrapper (GoogleTranslator via deep-translator)
+    # ------------------------------------------------------------------
+    @api.model
+    def _call_google_translator(self, text, source_lang='ar', target_lang='en', timeout=4.0):
+        """Invoke deep_translator.GoogleTranslator with a hard timeout.
+
+        Separated into its own method so unit tests can mock it cleanly
+        without requiring live network access.
+        """
+        from deep_translator import GoogleTranslator
+
+        def _run():
+            return GoogleTranslator(source=source_lang, target=target_lang).translate(text)
+
+        executor = ThreadPoolExecutor(max_workers=1)
+        future = executor.submit(_run)
+        try:
+            return future.result(timeout=timeout)
+        except FuturesTimeoutError:
+            _logger.warning('HROOF GoogleTranslator timed out after %.1fs', timeout)
+            raise TimeoutError(f'GoogleTranslator timed out after {timeout}s')
+        finally:
+            executor.shutdown(wait=False, cancel_futures=True)
+
+    # ------------------------------------------------------------------
+    # Cache & Glossary Persistence Helpers
+    # ------------------------------------------------------------------
+    @api.model
+    def _lookup_cache(self, source_hash, source_lang, target_lang, mode):
+        Cache = self.env['hroof.translation.cache'].sudo()
+        return Cache.search([
+            ('source_hash', '=', source_hash),
+            ('source_lang', '=', source_lang),
+            ('target_lang', '=', target_lang),
+            ('translation_mode', '=', mode),
+        ], limit=1)
+
+    @api.model
+    def _lookup_glossary(self, normalized_text, source_lang, target_lang, mode):
+        Glossary = self.env['hroof.translation.glossary'].sudo()
+        return Glossary.search([
+            ('normalized_source', '=', normalized_text),
+            ('source_lang', '=', source_lang),
+            ('target_lang', '=', target_lang),
+            ('translation_mode', '=', mode),
+            ('active', '=', True),
+        ], limit=1)
+
+    @api.model
+    def _store_cache(self, source_text, translated_text, source_lang, target_lang, mode, provider):
+        """Persist a new cache entry safely with duplicate/concurrency protection."""
+        Cache = self.env['hroof.translation.cache'].sudo().with_context(hroof_auto_cache=True)
+        norm = normalize_translation_source(source_text)
+        source_hash = compute_source_hash(norm)
+        try:
+            with self.env.cr.savepoint():
+                existing = self._lookup_cache(source_hash, source_lang, target_lang, mode)
+                if existing:
+                    if not existing.is_manual and existing.translated_text != translated_text:
+                        existing.with_context(hroof_auto_cache=True).write({
+                            'translated_text': translated_text,
+                            'provider': provider,
+                            'last_used_date': fields.Datetime.now(),
+                        })
+                    return existing
+                return Cache.create({
+                    'source_text': norm,
+                    'translated_text': translated_text,
+                    'source_lang': source_lang,
+                    'target_lang': target_lang,
+                    'translation_mode': mode,
+                    'provider': provider,
+                    'is_manual': False,
+                    'hit_count': 1,
+                    'last_used_date': fields.Datetime.now(),
+                })
+        except IntegrityError:
+            # Concurrent transaction inserted the same key first; reuse winner.
+            _logger.debug('HROOF cache concurrent insert for hash %s; reusing existing entry.', source_hash)
+            return self._lookup_cache(source_hash, source_lang, target_lang, mode)
+        except Exception as exc:
+            _logger.warning('HROOF cache write failed: %s', exc)
+            return Cache.browse()
+
+    # ------------------------------------------------------------------
+    # Main Entry Point
+    # ------------------------------------------------------------------
+    @api.model
+    def translate_text(self, value, mode='translate', source_lang='ar', target_lang='en'):
+        """Translate or transliterate an Arabic dynamic string into English.
+
+        Resolution priority:
+        1. Bypass if empty, non-string, no Arabic letters, Arabic target lang, or disabled.
+        2. Per-render in-memory memoization (deduplicates repeated strings in one print).
+        3. Pinned manual override in hroof.translation.cache (is_manual=True).
+        4. Exact match in local glossary (hroof.translation.glossary).
+        5. Persistent automatic cache hit in hroof.translation.cache.
+        6. Mode='transliterate': local deterministic Arabic name transliterator.
+        7. Mode='translate': token-protected GoogleTranslator call with timeout,
+           circuit breaker, numeric/token verification, and cache write.
+        8. Fallback to original value on any error or verification rejection.
+        """
+        if not value or not isinstance(value, str):
+            return value
+        if (target_lang or '').startswith('ar'):
+            return value
+        if not self._is_enabled():
+            return value
+        if not self.is_eligible_for_translation(value):
+            return value
+
+        mode = mode if mode in ('translate', 'transliterate') else 'translate'
+        norm = normalize_translation_source(value)
+        if not norm:
+            return value
+        source_hash = compute_source_hash(norm)
+
+        # Per-render in-memory memoization
+        memo = self.env.context.get('hroof_tr_memo')
+        memo_key = (source_hash, source_lang, target_lang, mode)
+        if isinstance(memo, dict) and memo_key in memo:
+            return memo[memo_key]
+
+        def _remember(result):
+            if isinstance(memo, dict):
+                memo[memo_key] = result
+            return result
+
+        # 1. Persistent cache lookup (covers both pinned manual overrides and automatic hits)
+        cached = self._lookup_cache(source_hash, source_lang, target_lang, mode)
+        if cached and cached.is_manual:
+            return _remember(cached.translated_text)
+
+        # 2. Local glossary check (takes precedence over non-manual auto cache)
+        glossary = self._lookup_glossary(norm, source_lang, target_lang, mode)
+        if glossary:
+            if not cached:
+                self._store_cache(norm, glossary.target_text, source_lang, target_lang, mode, 'glossary')
+            return _remember(glossary.target_text)
+
+        # 3. Automatic cache hit
+        if cached:
+            return _remember(cached.translated_text)
+
+        # 4. Person-name transliteration mode (never semantically translated via Google)
+        if mode == 'transliterate':
+            translit = self._transliterate_person_name(norm)
+            if not translit:
+                return _remember(value)
+            self._store_cache(norm, translit, source_lang, target_lang, mode, 'transliterator')
+            return _remember(translit)
+
+        # 5. Circuit breaker & per-render external call budget
+        if isinstance(memo, dict):
+            if memo.get('__circuit_open__'):
+                return _remember(value)
+            max_calls = self._get_max_calls_per_render()
+            if memo.get('__ext_calls__', 0) >= max_calls:
+                _logger.warning('HROOF translation per-render call limit (%s) reached; falling back.', max_calls)
+                return _remember(value)
+            memo['__ext_calls__'] = memo.get('__ext_calls__', 0) + 1
+
+        # 6. Token protection + GoogleTranslator call + post-verification
+        masked, tokens = self._protect_tokens(norm)
+        timeout = self._get_timeout()
+        try:
+            raw_translated = self._call_google_translator(
+                masked, source_lang=source_lang, target_lang=target_lang, timeout=timeout,
+            )
+        except Exception as exc:
+            _logger.warning('HROOF GoogleTranslator failed (%s); opening circuit for this render.', exc)
+            if isinstance(memo, dict):
+                memo['__circuit_open__'] = True
+            return _remember(value)
+
+        verified = self._restore_and_verify_tokens(norm, raw_translated, tokens)
+        if not verified:
+            return _remember(value)
+
+        self._store_cache(norm, verified, source_lang, target_lang, mode, 'google_translator')
+        return _remember(verified)
+
+    @api.model
+    def translate_contact(self, value, source_lang='ar', target_lang='en'):
+        """Translate mixed contact strings like 'أحمد علي · 0501234567' by
+        transliterating only Arabic name segments and preserving phone digits verbatim."""
+        if not value or not isinstance(value, str) or not self.contains_arabic(value):
+            return value
+        parts = _CONTACT_SPLIT_RE.split(value)
+        out_parts = []
+        for part in parts:
+            if self.contains_arabic(part):
+                out_parts.append(self.translate_text(part, mode='transliterate', source_lang=source_lang, target_lang=target_lang))
+            else:
+                out_parts.append(part)
+        return ''.join(out_parts)

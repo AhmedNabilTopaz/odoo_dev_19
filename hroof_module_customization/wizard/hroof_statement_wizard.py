@@ -10,7 +10,7 @@ from odoo.tools.misc import format_date, formatLang
 class HroofStatementWizard(models.TransientModel):
     _name = 'hroof.statement.wizard'
     _description = 'Statement of Account Wizard'
-    _inherit = ['hroof.report.lang.mixin']
+    _inherit = ['hroof.report.label.mixin', 'hroof.report.lang.mixin']
 
     partner_id = fields.Many2one('res.partner', string='Customer', required=True)
     company_id = fields.Many2one(

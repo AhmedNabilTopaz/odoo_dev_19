@@ -553,7 +553,7 @@
                                          t-att-src="image_data_uri(o.company_id.logo)"
                                          t-att-alt="o.company_id.display_name"
                                          class="hroof-hdr-logo-img"/>
-                                    <div t-else="" class="hroof-company-name" t-field="o.company_id.display_name"/>
+                                    <div t-else="" class="hroof-company-name" t-out="o.hroof_tr(o.company_id.display_name)"/>
                                 </td>
                                 <td class="hroof-hdr-gap"/>
                                 <td class="hroof-hdr-info">
@@ -599,19 +599,19 @@
                                             <td class="hroof-field-divider" style="width: 28%;">
                                                 <div class="hroof-field-label">Name</div>
                                                 <div class="hroof-field-value">
-                                                    <span t-field="o.company_id.display_name"/>
+                                                    <span t-out="o.hroof_tr(o.company_id.display_name)"/>
                                                 </div>
                                             </td>
                                             <td class="hroof-field-divider" style="width: 48%;">
                                                 <div class="hroof-field-label">Address</div>
                                                 <div class="hroof-field-value">
-                                                    <span t-esc="', '.join(filter(None, [
+                                                    <span t-out="o.hroof_tr(', '.join(filter(None, [
                                                         o.company_id.street,
                                                         o.company_id.street2,
                                                         (o.company_id.city or '') + (' ' + o.company_id.zip if o.company_id.zip else ''),
                                                         o.company_id.state_id.name,
                                                         o.company_id.country_id.name
-                                                    ]))"/>
+                                                    ])))"/>
                                                 </div>
                                             </td>
                                             <td class="hroof-field-divider" style="width: 24%;">
@@ -638,19 +638,19 @@
                                             <td class="hroof-field-divider" style="width: 28%;">
                                                 <div class="hroof-field-label">Name</div>
                                                 <div class="hroof-field-value">
-                                                    <span t-field="o.partner_id.display_name"/>
+                                                    <span t-out="o.hroof_tr_partner_name(o.partner_id)"/>
                                                 </div>
                                             </td>
                                             <td class="hroof-field-divider" style="width: 48%;">
                                                 <div class="hroof-field-label">Address</div>
                                                 <div class="hroof-field-value">
-                                                    <span t-esc="', '.join(filter(None, [
+                                                    <span t-out="o.hroof_tr(', '.join(filter(None, [
                                                         o.partner_id.street,
                                                         o.partner_id.street2,
                                                         (o.partner_id.city or '') + (' ' + o.partner_id.zip if o.partner_id.zip else ''),
                                                         o.partner_id.state_id.name,
                                                         o.partner_id.country_id.name
-                                                    ]))"/>
+                                                    ])))"/>
                                                 </div>
                                             </td>
                                             <td class="hroof-field-divider" style="width: 24%;">
@@ -818,7 +818,7 @@
                                 </td>
                                 <td class="hroof-field-divider" style="width: 20%;">
                                     <div class="hroof-field-label">Account name</div>
-                                    <div class="hroof-field-value">شركة حواس المعرفة للتجارة المحدودة</div>
+                                    <div class="hroof-field-value" t-out="o.hroof_label(&quot;Hawas Al Ma'rifa Trading Co. Ltd.&quot;)"/>
                                 </td>
                                 <td class="hroof-field-divider" style="width: 18%;">
                                     <div class="hroof-field-label">Account no.</div>

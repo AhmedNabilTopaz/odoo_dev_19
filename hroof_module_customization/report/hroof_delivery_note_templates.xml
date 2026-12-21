@@ -645,7 +645,7 @@
                                 <!-- Left Column: HROOF Brand Logo from res.company -->
                                 <div class="hroof-dn-hdr-left">
                                     <img t-if="company.logo" t-att-src="image_data_uri(company.logo)" t-att-alt="company.display_name" class="hroof-dn-logo-img"/>
-                                    <div t-else="" style="font-size: 30px; font-weight: 700; color: #43AA8B; font-family: 'Cairo', sans-serif;" t-field="company.display_name"/>
+                                    <div t-else="" style="font-size: 30px; font-weight: 700; color: #43AA8B; font-family: 'Cairo', sans-serif;" t-out="o.hroof_tr(company.display_name)"/>
                                 </div>
 
                                 <!-- Right Column: Title Badge & 3-Column Metadata -->
@@ -741,9 +741,9 @@
 
                                     <!-- Customer Details with vertical black bar -->
                                     <div class="hroof-dn-cust-inner">
-                                        <div style="font-size: 15.5px; font-weight: 700; color: #111111; margin-bottom: 2px;" t-field="o.partner_id.display_name"/>
+                                        <div style="font-size: 15.5px; font-weight: 700; color: #111111; margin-bottom: 2px;" t-out="o.hroof_tr_partner_name(o.partner_id)"/>
                                         <div style="font-size: 13.5px; color: #111111; margin-bottom: 2px; line-height: 1.25;">
-                                            <t t-out="(o.partner_id and o.partner_id.get_hroof_address()) or (o.partner_id and o.partner_id.city) or ''"/>
+                                            <t t-out="o.hroof_tr((o.partner_id and o.partner_id.get_hroof_address()) or (o.partner_id and o.partner_id.city) or '')"/>
                                         </div>
                                         <div style="font-size: 13.5px; color: #111111;">
                                             <span style="font-weight: 700;">VAT No. </span>
@@ -786,7 +786,7 @@
                                                 </t>
                                             </div>
                                             <div class="hroof-dn-grid-val">
-                                                <t t-out="o.hroof_delivery_location or (o.partner_id and o.partner_id.get_hroof_address()) or (o.partner_id and o.partner_id.city) or '—'"/>
+                                                <t t-out="o.hroof_tr(o.hroof_delivery_location or (o.partner_id and o.partner_id.get_hroof_address()) or (o.partner_id and o.partner_id.city) or '') or '—'"/>
                                             </div>
                                         </div>
 
@@ -801,7 +801,7 @@
                                                 </t>
                                             </div>
                                             <div class="hroof-dn-grid-val">
-                                                <t t-out="o.hroof_delivery_contact or o.partner_id.name or '—'"/>
+                                                <t t-out="o.hroof_tr_contact(o.hroof_delivery_contact or o.partner_id.name or '') or '—'"/>
                                             </div>
                                         </div>
                                     </div>
@@ -818,7 +818,7 @@
                                                 </t>
                                             </div>
                                             <div class="hroof-dn-grid-val">
-                                                <t t-out="o.hroof_delivery_method or 'Hroof vehicle / Courier'"/>
+                                                <t t-out="o.hroof_tr(o.hroof_delivery_method) or 'Hroof vehicle / Courier'"/>
                                             </div>
                                         </div>
 
@@ -833,7 +833,7 @@
                                                 </t>
                                             </div>
                                             <div class="hroof-dn-grid-val">
-                                                <t t-out="o.hroof_delivery_packages or '1 box'"/>
+                                                <t t-out="o.hroof_tr(o.hroof_delivery_packages) or '1 box'"/>
                                             </div>
                                         </div>
                                     </div>
@@ -912,12 +912,12 @@
 
                                                 <!-- Description -->
                                                 <td t-att-style="'text-align: right; direction: rtl;' if hroof_is_ar else 'text-align: left;'">
-                                                    <div style="font-weight: 700; color: #111111;" t-field="line.name"/>
+                                                    <div style="font-weight: 700; color: #111111;" t-out="o.hroof_tr(line.name)"/>
                                                 </td>
 
                                                 <!-- Unit -->
                                                 <td style="text-align: center; font-weight: 700; font-size: 14.5px;">
-                                                    <t t-out="line.get_hroof_dn_uom_label()"/>
+                                                    <t t-out="o.hroof_tr(line.get_hroof_dn_uom_label())"/>
                                                 </td>
 
                                                 <!-- Ordered -->
@@ -948,13 +948,13 @@
                                                     <t t-set="ord_val" t-value="line.hroof_dn_ordered_qty if line.hroof_dn_ordered_qty else line.quantity"/>
                                                     <t t-if="line.hroof_dn_notes">
                                                         <t t-if="not hroof_is_ar and ' / ' in line.hroof_dn_notes">
-                                                            <t t-esc="line.hroof_dn_notes.split(' / ')[0]"/>
+                                                            <t t-out="o.hroof_tr(line.hroof_dn_notes.split(' / ')[0])"/>
                                                         </t>
                                                         <t t-elif="hroof_is_ar and ' / ' in line.hroof_dn_notes">
                                                             <t t-esc="line.hroof_dn_notes.split(' / ')[1]"/>
                                                         </t>
                                                         <t t-else="">
-                                                            <t t-out="line.hroof_dn_notes"/>
+                                                            <t t-out="o.hroof_tr(line.hroof_dn_notes)"/>
                                                         </t>
                                                     </t>
                                                     <t t-elif="deliv_val &lt; ord_val">
@@ -1041,7 +1041,7 @@
                                 </div>
 
                                 <!-- Stored Damage / Shortage Notes (if any) -->
-                                <div t-if="o.hroof_delivery_damage_notes" style="font-size: 13.5px; color: #111111; padding: 2px 0;" t-field="o.hroof_delivery_damage_notes"/>
+                                <div t-if="o.hroof_delivery_damage_notes" style="font-size: 13.5px; color: #111111; padding: 2px 0;" t-out="o.hroof_tr(o.hroof_delivery_damage_notes)"/>
 
                                 <!-- Dotted Blank Lines for Manual Notes -->
                                 <div class="hroof-dn-dotted-line"/>
@@ -1233,11 +1233,11 @@
                         </t>
                         <t t-else="">
                             <div style="direction: ltr; text-align: center; font-family: 'Plus Jakarta Sans', Arial, sans-serif; font-size: 13.5px; line-height: 1.4; margin-bottom: 2px; color: #111111;">
-                                <span style="font-weight: 700;" t-field="company.name"/>
-                                <t t-set="comp_addr_en" t-value="company.partner_id.contact_address or company.street or ''"/>
+                                <span style="font-weight: 700;" t-out="o.hroof_tr(company.name)"/>
+                                <t t-set="comp_addr_en" t-value="o.hroof_tr((company.partner_id.contact_address or company.street or '').replace(chr(10), ', '))"/>
                                 <t t-if="comp_addr_en">
                                     &#183;
-                                    <span t-esc="comp_addr_en.replace(chr(10), ', ')"/>
+                                    <span t-out="comp_addr_en"/>
                                 </t>
                             </div>
                         </t>

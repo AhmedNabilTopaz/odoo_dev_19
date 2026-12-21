@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Company / Brand terms -->
+        <record id="glossary_hroof_company" model="hroof.translation.glossary">
+            <field name="source_text">شركة حواس المعرفة للتجارة المحدودة</field>
+            <field name="target_text">Hawas Al Ma'rifa Trading Co. Ltd.</field>
+            <field name="category">company</field>
+            <field name="translation_mode">translate</field>
+        </record>
+
+        <!-- Accounting / Financial terminology -->
+        <record id="glossary_vat" model="hroof.translation.glossary">
+            <field name="source_text">ضريبة القيمة المضافة</field>
+            <field name="target_text">Value Added Tax (VAT)</field>
+            <field name="category">accounting</field>
+            <field name="translation_mode">translate</field>
+        </record>
+        <record id="glossary_credit_note" model="hroof.translation.glossary">
+            <field name="source_text">إشعار دائن</field>
+            <field name="target_text">Credit Note</field>
+            <field name="category">accounting</field>
+            <field name="translation_mode">translate</field>
+        </record>
+        <record id="glossary_balance_confirmation" model="hroof.translation.glossary">
+            <field name="source_text">مصادقة رصيد</field>
+            <field name="target_text">Balance Confirmation</field>
+            <field name="category">accounting</field>
+            <field name="translation_mode">translate</field>
+        </record>
+        <record id="glossary_work_receipt" model="hroof.translation.glossary">
+            <field name="source_text">سند استلام أعمال</field>
+            <field name="target_text">Works Receipt &amp; Acceptance Voucher</field>
+            <field name="category">accounting</field>
+            <field name="translation_mode">translate</field>
+        </record>
+        <record id="glossary_advance_payment" model="hroof.translation.glossary">
+            <field name="source_text">دفعة مقدمة تحت الحساب</field>
+            <field name="target_text">Advance Payment on Account</field>
+            <field name="category">accounting</field>
+            <field name="translation_mode">translate</field>
+        </record>
+
+        <!-- Common Saudi & Egyptian Cities / Districts -->
+        <record id="glossary_cairo" model="hroof.translation.glossary">
+            <field name="source_text">القاهرة</field>
+            <field name="target_text">Cairo</field>
+            <field name="category">location</field>
+            <field name="translation_mode">translate</field>
+        </record>
+        <record id="glossary_giza" model="hroof.translation.glossary">
+            <field name="source_text">الجيزة</field>
+            <field name="target_text">Giza</field>
+            <field name="category">location</field>
+            <field name="translation_mode">translate</field>
+        </record>
+        <record id="glossary_maadi" model="hroof.translation.glossary">
+            <field name="source_text">المعادي</field>
+            <field name="target_text">Maadi</field>
+            <field name="category">location</field>
+            <field name="translation_mode">translate</field>
+        </record>
+        <record id="glossary_heliopolis" model="hroof.translation.glossary">
+            <field name="source_text">مصر الجديدة</field>
+            <field name="target_text">Heliopolis</field>
+            <field name="category">location</field>
+            <field name="translation_mode">translate</field>
+        </record>
+        <record id="glossary_fifth_settlement" model="hroof.translation.glossary">
+            <field name="source_text">التجمع الخامس</field>
+            <field name="target_text">Fifth Settlement</field>
+            <field name="category">location</field>
+            <field name="translation_mode">translate</field>
+        </record>
+        <record id="glossary_riyadh" model="hroof.translation.glossary">
+            <field name="source_text">الرياض</field>
+            <field name="target_text">Riyadh</field>
+            <field name="category">location</field>
+            <field name="translation_mode">translate</field>
+        </record>
+        <record id="glossary_jeddah" model="hroof.translation.glossary">
+            <field name="source_text">جدة</field>
+            <field name="target_text">Jeddah</field>
+            <field name="category">location</field>
+            <field name="translation_mode">translate</field>
+        </record>
+    </data>
+</odoo>

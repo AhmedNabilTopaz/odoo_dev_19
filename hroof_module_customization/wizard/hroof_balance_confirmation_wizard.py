@@ -21,7 +21,7 @@ class HroofBalanceConfirmationWizard(models.TransientModel):
     """
     _name = 'hroof.balance.confirmation.wizard'
     _description = 'Balance Confirmation Wizard'
-    _inherit = ['hroof.report.lang.mixin']
+    _inherit = ['hroof.report.label.mixin', 'hroof.report.lang.mixin']
 
     # ------------------------------------------------------------------
     # Fields

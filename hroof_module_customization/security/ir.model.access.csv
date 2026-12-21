@@ -7,3 +7,10 @@ access_hroof_bc_wizard_invoice,access.hroof.balance.confirmation.wizard.invoice,
 access_hroof_bc_wizard_readonly,access.hroof.balance.confirmation.wizard.readonly,model_hroof_balance_confirmation_wizard,account.group_account_readonly,1,1,1,1
 access_hroof_bc_line_invoice,access.hroof.balance.confirmation.line.invoice,model_hroof_balance_confirmation_line,account.group_account_invoice,1,1,1,1
 access_hroof_bc_line_readonly,access.hroof.balance.confirmation.line.readonly,model_hroof_balance_confirmation_line,account.group_account_readonly,1,1,1,1
+
+access_hroof_translation_cache_user,access.hroof.translation.cache.user,model_hroof_translation_cache,base.group_user,1,0,0,0
+access_hroof_translation_cache_manager,access.hroof.translation.cache.manager,model_hroof_translation_cache,account.group_account_manager,1,1,1,1
+access_hroof_translation_cache_system,access.hroof.translation.cache.system,model_hroof_translation_cache,base.group_system,1,1,1,1
+access_hroof_translation_glossary_user,access.hroof.translation.glossary.user,model_hroof_translation_glossary,base.group_user,1,0,0,0
+access_hroof_translation_glossary_manager,access.hroof.translation.glossary.manager,model_hroof_translation_glossary,account.group_account_manager,1,1,1,1
+access_hroof_translation_glossary_system,access.hroof.translation.glossary.system,model_hroof_translation_glossary,base.group_system,1,1,1,1

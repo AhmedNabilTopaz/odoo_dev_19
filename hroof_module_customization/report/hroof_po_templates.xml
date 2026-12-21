@@ -447,7 +447,7 @@
                                          t-att-src="image_data_uri(o.company_id.logo)"
                                          t-att-alt="o.company_id.display_name"
                                          class="hroof-hdr-logo-img"/>
-                                    <div t-else="" class="hroof-company-name" t-field="o.company_id.display_name"/>
+                                    <div t-else="" class="hroof-company-name" t-out="o.hroof_tr(o.company_id.display_name)"/>
                                 </td>
                                 <td class="hroof-hdr-gap"/>
                                 <td class="hroof-hdr-info">
@@ -493,15 +493,16 @@
                                             <tr>
                                                 <td class="hroof-field-divider hroof-field-first" style="width: 27%;">
                                                     <div class="hroof-field-label" t-out="o.hroof_label('Name')"/>
+                                                    <t t-set="po_buyer_name" t-value="o.hroof_tr(o.company_id.partner_id.display_name)"/>
                                                     <div class="hroof-field-value"
-                                                         t-att-dir="o.company_id.partner_id.get_hroof_name_dir()">
-                                                        <span t-field="o.company_id.partner_id.display_name"/>
+                                                         t-att-dir="('rtl' if env['res.partner']._hroof_is_arabic_text(po_buyer_name) else 'ltr')">
+                                                        <span t-out="po_buyer_name"/>
                                                     </div>
                                                 </td>
                                                 <td class="hroof-field-divider" style="width: 40%;">
                                                     <div class="hroof-field-label" t-out="o.hroof_label('Address')"/>
                                                     <div class="hroof-field-value">
-                                                        <span t-esc="o.company_id.partner_id.get_hroof_address()"/>
+                                                        <span t-out="o.hroof_tr(o.company_id.partner_id.get_hroof_address())"/>
                                                     </div>
                                                 </td>
                                                 <td class="hroof-field-divider" style="width: 33%;">
@@ -533,15 +534,16 @@
                                             <tr>
                                                 <td class="hroof-field-divider hroof-field-first" style="width: 27%;">
                                                     <div class="hroof-field-label" t-out="o.hroof_label('Name')"/>
+                                                    <t t-set="po_supplier_name" t-value="o.hroof_tr_partner_name(o.partner_id)"/>
                                                     <div class="hroof-field-value"
-                                                         t-att-dir="o.partner_id.get_hroof_name_dir()">
-                                                        <span t-field="o.partner_id.display_name"/>
+                                                         t-att-dir="('rtl' if env['res.partner']._hroof_is_arabic_text(po_supplier_name) else 'ltr')">
+                                                        <span t-out="po_supplier_name"/>
                                                     </div>
                                                 </td>
                                                 <td class="hroof-field-divider" style="width: 40%;">
                                                     <div class="hroof-field-label" t-out="o.hroof_label('Address')"/>
                                                     <div class="hroof-field-value">
-                                                        <span t-esc="o.partner_id.get_hroof_address()"/>
+                                                        <span t-out="o.hroof_tr(o.partner_id.get_hroof_address())"/>
                                                     </div>
                                                 </td>
                                                 <td class="hroof-field-divider" style="width: 33%;">
@@ -586,7 +588,7 @@
                                                                    t-value="[int(k.strip()) for k in str(first_key).split(',') if k.strip().isdigit()]"/>
                                                                 <t t-set="analytic_accounts"
                                                                    t-value="env['account.analytic.account'].browse(analytic_ids)"/>
-                                                                <span t-esc="', '.join(analytic_accounts.mapped('display_name'))"/>
+                                                                <span t-out="o.hroof_tr(', '.join(analytic_accounts.mapped('display_name')))"/>
                                                             </t>
                                                         </t>
                                                     </div>
@@ -601,7 +603,7 @@
                                                     <div class="hroof-field-label" t-out="o.hroof_label('Payment terms')"/>
                                                     <div class="hroof-field-value">
                                                         <span t-if="o.payment_term_id"
-                                                              t-field="o.payment_term_id.name"/>
+                                                              t-out="o.hroof_tr(o.payment_term_id.name)"/>
                                                     </div>
                                                 </td>
                                                 <td class="hroof-field-divider" style="width: 25%;">
@@ -639,8 +641,9 @@
                                             <t t-esc="line_index + 1"/>
                                         </td>
                                         <td class="hroof-po-desc">
-                                            <span t-field="line.name"
-                                                  t-att-dir="('rtl' if env['res.partner']._hroof_is_arabic_text(line.name) else 'ltr')"/>
+                                            <t t-set="po_line_desc" t-value="o.hroof_tr(line.name)"/>
+                                            <span t-out="po_line_desc"
+                                                  t-att-dir="('rtl' if env['res.partner']._hroof_is_arabic_text(po_line_desc) else 'ltr')"/>
                                         </td>
                                         <td class="hroof-po-r">
                                             <t t-esc="'%g' % line.product_qty"/>
@@ -763,7 +766,7 @@
                                              t-att-src="image_data_uri(o.company_id.logo)"
                                              t-att-alt="o.company_id.display_name"
                                              class="hroof-hdr-logo-img"/>
-                                        <div t-else="" class="hroof-company-name" t-field="o.company_id.display_name"/>
+                                        <div t-else="" class="hroof-company-name" t-out="o.hroof_tr(o.company_id.display_name)"/>
                                     </td>
                                     <td class="hroof-hdr-gap"/>
                                     <td class="hroof-hdr-info">

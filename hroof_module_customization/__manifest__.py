@@ -25,6 +25,8 @@ Leaves the default Odoo reports untouched.
     'data': [
         'security/ir.model.access.csv',
         'data/hroof_sequence.xml',
+        'data/hroof_translation_glossary.xml',
+        'views/hroof_translation_views.xml',
         'views/account_move.xml',
         'views/purchase_order.xml',
         'views/sale_order.xml',

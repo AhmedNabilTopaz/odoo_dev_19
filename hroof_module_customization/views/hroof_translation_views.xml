@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ============================================================
+         Translation Cache Views & Actions
+         ============================================================ -->
+    <record id="view_hroof_translation_cache_list" model="ir.ui.view">
+        <field name="name">hroof.translation.cache.list</field>
+        <field name="model">hroof.translation.cache</field>
+        <field name="arch" type="xml">
+            <list string="Dynamic Translation Cache" editable="bottom">
+                <field name="source_text"/>
+                <field name="translated_text"/>
+                <field name="translation_mode"/>
+                <field name="source_lang" optional="hide"/>
+                <field name="target_lang" optional="hide"/>
+                <field name="provider" readonly="1"/>
+                <field name="is_manual" widget="boolean_toggle"/>
+                <field name="hit_count" optional="show"/>
+                <field name="last_used_date" optional="show"/>
+                <field name="write_date" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_hroof_translation_cache_form" model="ir.ui.view">
+        <field name="name">hroof.translation.cache.form</field>
+        <field name="model">hroof.translation.cache</field>
+        <field name="arch" type="xml">
+            <form string="Translation Cache Entry">
+                <header>
+                    <button name="action_pin_manual" type="object" string="Pin as Manual Override"
+                            class="btn-primary" invisible="is_manual"/>
+                    <button name="action_unpin_manual" type="object" string="Unpin Manual Override"
+                            class="btn-secondary" invisible="not is_manual"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="source_lang"/>
+                            <field name="target_lang"/>
+                            <field name="translation_mode"/>
+                            <field name="provider" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="is_manual"/>
+                            <field name="hit_count"/>
+                            <field name="last_used_date"/>
+                            <field name="source_hash" readonly="1"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="source_text"/>
+                        <field name="translated_text"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_hroof_translation_cache_search" model="ir.ui.view">
+        <field name="name">hroof.translation.cache.search</field>
+        <field name="model">hroof.translation.cache</field>
+        <field name="arch" type="xml">
+            <search string="Search Translation Cache">
+                <field name="source_text"/>
+                <field name="translated_text"/>
+                <filter string="Pinned (Manual)" name="filter_manual" domain="[('is_manual', '=', True)]"/>
+                <filter string="Automatic" name="filter_auto" domain="[('is_manual', '=', False)]"/>
+                <separator/>
+                <filter string="Translate Mode" name="filter_translate" domain="[('translation_mode', '=', 'translate')]"/>
+                <filter string="Transliterate Mode" name="filter_transliterate" domain="[('translation_mode', '=', 'transliterate')]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_hroof_translation_cache" model="ir.actions.act_window">
+        <field name="name">Report Translation Cache</field>
+        <field name="res_model">hroof.translation.cache</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_hroof_translation_cache_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No cached dynamic translations yet.
+            </p>
+            <p>
+                Arabic dynamic report values translated during English PDF generation are cached here.
+                Editing any Translated Text automatically pins it as a Manual Override so it is never overwritten.
+            </p>
+        </field>
+    </record>
+
+    <record id="action_server_clear_auto_translation_cache" model="ir.actions.server">
+        <field name="name">Clear Automatic Translation Cache</field>
+        <field name="model_id" ref="model_hroof_translation_cache"/>
+        <field name="state">code</field>
+        <field name="code">action = env['hroof.translation.cache'].action_clear_auto_cache()</field>
+    </record>
+
+    <!-- ============================================================
+         Local Glossary Views & Actions
+         ============================================================ -->
+    <record id="view_hroof_translation_glossary_list" model="ir.ui.view">
+        <field name="name">hroof.translation.glossary.list</field>
+        <field name="model">hroof.translation.glossary</field>
+        <field name="arch" type="xml">
+            <list string="Local Translation Glossary" editable="bottom">
+                <field name="source_text"/>
+                <field name="target_text"/>
+                <field name="category"/>
+                <field name="translation_mode"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_hroof_translation_glossary_search" model="ir.ui.view">
+        <field name="name">hroof.translation.glossary.search</field>
+        <field name="model">hroof.translation.glossary</field>
+        <field name="arch" type="xml">
+            <search string="Search Translation Glossary">
+                <field name="source_text"/>
+                <field name="target_text"/>
+                <field name="category"/>
+                <filter string="Archived" name="filter_inactive" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_hroof_translation_glossary" model="ir.actions.act_window">
+        <field name="name">Report Translation Glossary</field>
+        <field name="res_model">hroof.translation.glossary</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_hroof_translation_glossary_search"/>
+    </record>
+
+    <!-- ============================================================
+         Menus under Technical / Accounting Configuration
+         ============================================================ -->
+    <menuitem id="menu_hroof_translation_root"
+              name="HROOF Report Translations"
+              parent="account.menu_finance_configuration"
+              sequence="95"
+              groups="account.group_account_manager,base.group_system"/>
+
+    <menuitem id="menu_hroof_translation_cache"
+              name="Translation Cache"
+              parent="menu_hroof_translation_root"
+              action="action_hroof_translation_cache"
+              sequence="10"/>
+
+    <menuitem id="menu_hroof_translation_glossary"
+              name="Local Glossary"
+              parent="menu_hroof_translation_root"
+              action="action_hroof_translation_glossary"
+              sequence="20"/>
+
+    <menuitem id="menu_hroof_translation_clear_auto"
+              name="Clear Automatic Cache"
+              parent="menu_hroof_translation_root"
+              action="action_server_clear_auto_translation_cache"
+              sequence="30"/>
+</odoo>

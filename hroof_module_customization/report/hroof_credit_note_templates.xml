@@ -526,7 +526,7 @@
                                 <div class="cn-hdr-left">
                                     <img t-if="company.logo" t-att-src="image_data_uri(company.logo)"
                                          t-att-alt="company.display_name" class="cn-logo-img"/>
-                                    <div t-else="" style="font-size: 28px; font-weight: 700; color: #57C37A;" t-field="company.display_name"/>
+                                    <div t-else="" style="font-size: 28px; font-weight: 700; color: #57C37A;" t-out="o.hroof_tr(company.display_name)"/>
                                 </div>
                                 <div class="cn-hdr-right">
                                     <div class="cn-title-box">
@@ -601,13 +601,13 @@
                                         </t>
                                     </div>
                                     <div t-att-class="'cn-party-body-ar' if hroof_is_ar else 'cn-party-body-en'">
-                                        <div style="font-weight: 700;" t-field="company.display_name"/>
+                                        <div style="font-weight: 700;" t-out="o.hroof_tr(company.display_name)"/>
                                         <div>
                                             <t t-if="hroof_is_ar">
                                                 <t t-out="company.hroof_address_ar or (company.partner_id and company.partner_id.get_hroof_address()) or company.street or ''"/>
                                             </t>
                                             <t t-else="">
-                                                <t t-out="(company.partner_id and company.partner_id.get_hroof_address()) or company.street or ''"/>
+                                                <t t-out="o.hroof_tr((company.partner_id and company.partner_id.get_hroof_address()) or company.street or '')"/>
                                             </t>
                                         </div>
                                         <div>
@@ -639,9 +639,9 @@
                                         </t>
                                     </div>
                                     <div t-att-class="'cn-party-body-ar' if hroof_is_ar else 'cn-party-body-en'">
-                                        <div style="font-weight: 700;" t-field="o.partner_id.display_name"/>
+                                        <div style="font-weight: 700;" t-out="o.hroof_tr_partner_name(o.partner_id)"/>
                                         <div>
-                                            <t t-out="(o.partner_id and o.partner_id.get_hroof_address()) or (o.partner_id and o.partner_id.contact_address) or ''"/>
+                                            <t t-out="o.hroof_tr((o.partner_id and o.partner_id.get_hroof_address()) or (o.partner_id and o.partner_id.contact_address) or '')"/>
                                         </div>
                                         <div>
                                             <t t-if="hroof_is_ar">
@@ -711,7 +711,7 @@
                                                 <span class="cn-meta-lbl-en">Reason for credit</span>
                                                 <span class="cn-meta-lbl-ar">سبب الإشعار</span>
                                             </div>
-                                            <div style="font-size: 15.5px; white-space: pre-line;" t-out="o.hroof_cn_reason or '—'"/>
+                                            <div style="font-size: 15.5px; white-space: pre-line;" t-out="o.hroof_tr(o.hroof_cn_reason) or '—'"/>
                                         </div>
                                     </t>
                                 </div>
@@ -748,7 +748,7 @@
                                             <tr>
                                                 <td style="text-align: center; font-weight: 600;" t-esc="line_index + 1"/>
                                                 <td t-att-style="'text-align: right; direction: rtl;' if hroof_is_ar else 'text-align: left;'">
-                                                    <span t-field="line.name"/>
+                                                    <span t-out="o.hroof_tr(line.name)"/>
                                                 </td>
                                                 <td style="text-align: center; direction: ltr;">
                                                     <t t-esc="'%g' % line.quantity"/>
@@ -946,11 +946,20 @@
                 <!-- ================= 9. FOOTER ================= -->
                 <div t-attf-class="footer o_company_#{company.id}_layout">
                     <div style="border-top: 2px solid #57C37A; padding-top: 6px; text-align: center;">
-                        <div style="direction: rtl; font-family: 'Cairo', Tahoma, sans-serif; font-size: 15.5px; color: #111111; margin-bottom: 2px;">
-                            <span style="font-weight: 700;" t-field="company.name"/>
-                            <t t-set="cn_comp_addr" t-value="company.hroof_address_ar or (company.partner_id and company.partner_id.get_hroof_address()) or company.street or ''"/>
-                            <t t-if="cn_comp_addr"> · <span t-out="cn_comp_addr"/></t>
-                        </div>
+                        <t t-if="hroof_is_ar">
+                            <div style="direction: rtl; font-family: 'Cairo', Tahoma, sans-serif; font-size: 15.5px; color: #111111; margin-bottom: 2px;">
+                                <span style="font-weight: 700;" t-field="company.name"/>
+                                <t t-set="cn_comp_addr" t-value="company.hroof_address_ar or (company.partner_id and company.partner_id.get_hroof_address()) or company.street or ''"/>
+                                <t t-if="cn_comp_addr"> · <span t-out="cn_comp_addr"/></t>
+                            </div>
+                        </t>
+                        <t t-else="">
+                            <div style="direction: ltr; font-family: 'Plus Jakarta Sans', Arial, sans-serif; font-size: 14.5px; color: #111111; margin-bottom: 2px;">
+                                <span style="font-weight: 700;" t-out="o.hroof_tr(company.name)"/>
+                                <t t-set="cn_comp_addr_en" t-value="o.hroof_tr((company.partner_id and company.partner_id.get_hroof_address()) or company.street or '')"/>
+                                <t t-if="cn_comp_addr_en"> · <span t-out="cn_comp_addr_en"/></t>
+                            </div>
+                        </t>
                         <t t-if="hroof_is_ar">
                             <div style="direction: rtl; font-family: 'Cairo', Tahoma, sans-serif; font-size: 14px; color: #333333;">
                                 <t t-if="orig_inv">يُعدّل هذا الإشعار الفاتورة رقم <span dir="ltr" t-out="orig_inv.name"/> · </t>

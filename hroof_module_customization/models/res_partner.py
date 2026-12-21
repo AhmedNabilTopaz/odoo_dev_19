@@ -53,13 +53,14 @@ class ResPartner(models.Model):
         state = (self.state_id.name or '').strip()
         country = (self.country_id.name or '').strip()
 
-        # some buyers store the company name (Arabic) in the street field; keep
-        # only English address lines and never leak Arabic text into the address.
-        address_lines = [self.street, self.street2]
+        # Prefer English street lines when present; if only Arabic street lines
+        # exist, retain them so English report rendering can translate them.
+        address_lines = [ln for ln in (self.street, self.street2) if ln]
         english_lines = [ln for ln in address_lines
-                         if ln and not self._hroof_is_arabic_text(ln)]
-        street = (english_lines[0] if english_lines else '').strip()
-        street2 = (english_lines[1] if len(english_lines) > 1 else '').strip()
+                         if not self._hroof_is_arabic_text(ln)]
+        selected_lines = english_lines or address_lines
+        street = (selected_lines[0] if selected_lines else '').strip()
+        street2 = (selected_lines[1] if len(selected_lines) > 1 else '').strip()
 
         # postcode often repeated at the start of the street ("13315 thumama street")
         if zip_ and street.startswith(zip_):
