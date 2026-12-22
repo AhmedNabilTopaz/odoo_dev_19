@@ -1,0 +1,25 @@
+<templates xml:space="preserve">
+<t t-name="kpis_dashboard.Overview">
+<main class="hroof-overview" dir="rtl">
+<t t-set="d" t-value="state.data"/>
+<h1>الصفحة المختصرة <small>Executive Overview</small></h1>
+<section class="hroof-panel">
+<header><strong>لوحة المتابعة المالية</strong><span>Financial Dashboard</span>
+<label>الشركة
+<select t-on-change="ev => this.load(d.month, Number(ev.target.value))">
+<option t-if="d.combined and d.companies.length > 1" value="0" t-att-selected="!d.company">كل الشركات · All companies</option>
+<option t-foreach="d.companies" t-as="c" t-key="c.id" t-att-value="c.id" t-att-selected="d.company === c.id" t-esc="c.name"/>
+</select></label>
+<label>الفترة <input type="month" required="required" t-att-value="d.month" t-att-max="d.latest" t-on-change="ev => ev.target.validity.valid and this.load(ev.target.value, d.company)"/></label></header>
+<div class="hroof-cards"><article t-foreach="cards" t-as="card" t-key="card[1]">
+<strong t-esc="card[0]"/><small t-esc="card[1]"/><b dir="auto" t-esc="card[2]"/><small dir="auto" t-esc="card[3]"/>
+</article></div>
+<div class="hroof-charts"><article t-foreach="charts" t-as="c" t-key="c.en">
+<div class="hroof-caption"><strong t-esc="c.ar"/><span dir="ltr"><t t-esc="c.en"/> (K <t t-esc="d.currency"/>)</span></div>
+<svg viewBox="0 0 425 170" dir="ltr" role="img" t-att-aria-label="c.en">
+<g t-foreach="c.ticks" t-as="tick" t-key="tick.y"><line x1="48" x2="418" t-att-y1="tick.y" t-att-y2="tick.y" stroke="#dbe8df"/><text x="44" t-att-y="tick.y+3" text-anchor="end" t-esc="tick.label"/></g>
+<g t-foreach="c.groups" t-as="g" t-key="g.month"><rect t-foreach="g.bars" t-as="b" t-key="b.title" t-att-x="b.x" t-att-y="b.y" t-att-height="b.height" t-att-width="b.width" t-att-fill="b.color"><title t-esc="b.title"/></rect>
+<text t-att-x="g.x" y="149" text-anchor="middle" t-esc="g.ar"/><text t-att-x="g.x" y="163" text-anchor="middle" t-esc="g.en"/></g></svg>
+<footer><span t-foreach="c.series" t-as="s" t-key="s[0]"><i t-att-style="'background:'+s[2]"/><t t-esc="s[1]"/></span></footer>
+</article></div></section></main>
+</t></templates>

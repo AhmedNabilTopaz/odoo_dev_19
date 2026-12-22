@@ -1,0 +1,7 @@
+<odoo>
+    <record id="action_overview" model="ir.actions.client">
+        <field name="name">Executive Overview</field>
+        <field name="tag">kpis_dashboard.overview</field>
+    </record>
+    <menuitem id="menu_hroof" name="Hroof KPIs" action="action_overview" groups="account.group_account_readonly,account.group_account_invoice" sequence="65"/>
+</odoo>
