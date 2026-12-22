@@ -6,6 +6,7 @@ import logging
 import re
 
 from psycopg2 import IntegrityError
+import requests
 
 from odoo import api, fields, models
 
@@ -396,6 +397,37 @@ class HroofTranslationService(models.AbstractModel):
         res = tr.translate(text, src=source_lang, dest=target_lang)
         return (res.text or '').strip() if res else ''
 
+    @api.model
+    def _call_mymemory_api(self, text, source_lang='ar', target_lang='en', timeout=4.0):
+        """Zero-dependency MyMemory REST API (uses Odoo's built-in requests).
+
+        Works reliably on Odoo.sh / cloud IPs without API keys or extra packages.
+        """
+        lang_map = {'ar': 'ar-SA', 'en': 'en-US'}
+        src = lang_map.get(source_lang, source_lang)
+        tgt = lang_map.get(target_lang, target_lang)
+        params = {'q': text, 'langpair': f'{src}|{tgt}'}
+        email = (self.env['ir.config_parameter'].sudo().get_param(
+            'hroof.translation.mymemory_email', '',
+        ) or '').strip()
+        if email:
+            params['de'] = email
+
+        response = requests.get(
+            'https://api.mymemory.translated.net/get',
+            params=params,
+            headers={'Accept': 'application/json'},
+            timeout=timeout,
+        )
+        response.raise_for_status()
+        data = response.json()
+        if int(data.get('responseStatus') or 0) != 200:
+            raise ValueError(f"MyMemory API error: {data.get('responseDetails') or data}")
+        translated = ((data.get('responseData') or {}).get('translatedText') or '').strip()
+        if not translated or 'MYMEMORY WARNING' in translated.upper():
+            raise ValueError(f'MyMemory returned invalid/quota response: {translated!r}')
+        return translated
+
     # ------------------------------------------------------------------
     # Cache & Glossary Persistence Helpers
     # ------------------------------------------------------------------
@@ -534,24 +566,50 @@ class HroofTranslationService(models.AbstractModel):
                 return _remember(value)
             memo['__ext_calls__'] = memo.get('__ext_calls__', 0) + 1
 
-        # 6. Token protection + googletrans call + post-verification
+        # 6. Token protection + MyMemory REST API (primary, works on Odoo.sh) + googletrans fallback
         masked, tokens = self._protect_tokens(norm)
         timeout = self._get_timeout()
-        try:
-            raw_translated = self._call_googletrans(
-                masked, source_lang=source_lang, target_lang=target_lang, timeout=timeout,
-            )
-        except Exception as exc:
-            _logger.warning('HROOF googletrans failed (%s); opening circuit for this render.', exc)
-            if isinstance(memo, dict):
-                memo['__circuit_open__'] = True
+        raw_translated = None
+        used_provider = 'mymemory'
+
+        mm_blocked = isinstance(memo, dict) and memo.get('__mymemory_blocked__')
+        if not mm_blocked:
+            try:
+                candidate = self._call_mymemory_api(
+                    masked, source_lang=source_lang, target_lang=target_lang, timeout=timeout,
+                )
+                if candidate and candidate.strip() != masked.strip():
+                    raw_translated = candidate
+            except Exception as exc:
+                _logger.warning(
+                    'HROOF MyMemory failed (%s); switching to googletrans fallback for this render.',
+                    exc,
+                )
+                if isinstance(memo, dict):
+                    memo['__mymemory_blocked__'] = True
+
+        if not raw_translated:
+            try:
+                candidate = self._call_googletrans(
+                    masked, source_lang=source_lang, target_lang=target_lang, timeout=timeout,
+                )
+                if candidate and candidate.strip() != masked.strip():
+                    raw_translated = candidate
+                    used_provider = 'googletrans'
+            except Exception as exc:
+                _logger.warning('HROOF googletrans fallback failed (%s); opening circuit for this render.', exc)
+                if isinstance(memo, dict):
+                    memo['__circuit_open__'] = True
+                return _remember(value)
+
+        if not raw_translated:
             return _remember(value)
 
         verified = self._restore_and_verify_tokens(norm, raw_translated, tokens)
-        if not verified:
+        if not verified or verified == norm:
             return _remember(value)
 
-        self._store_cache(norm, verified, source_lang, target_lang, mode, 'googletrans')
+        self._store_cache(norm, verified, source_lang, target_lang, mode, used_provider)
         return _remember(verified)
 
     @api.model

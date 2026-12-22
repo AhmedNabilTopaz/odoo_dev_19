@@ -43,7 +43,7 @@ class TestHroofDynamicTranslation(TransactionCase):
         })
 
     def _mock_google(self, mapping=None, side_effect=None):
-        """Return a patch context for _call_googletrans."""
+        """Return a patch context for primary provider (_call_mymemory_api)."""
         mapping = mapping or {}
 
         def _fake(self_svc, text, source_lang='ar', target_lang='en', timeout=4.0):
@@ -55,7 +55,7 @@ class TestHroofDynamicTranslation(TransactionCase):
             return f'EN({text})'
 
         return patch.object(
-            type(self.service), '_call_googletrans', autospec=True, side_effect=_fake,
+            type(self.service), '_call_mymemory_api', autospec=True, side_effect=_fake,
         )
 
     # 1. Arabic detection
@@ -154,17 +154,29 @@ class TestHroofDynamicTranslation(TransactionCase):
             res2 = self.service.translate_text(src2)
         self.assertEqual(res2, src2)
 
-    # 9. Failed translation fallback + circuit breaker
+    # 9. Failed translation fallback + googletrans fallback + circuit breaker
     def test_09_failed_translation_fallback(self):
         memo = {}
         svc = self.service.with_context(hroof_tr_memo=memo)
-        with self._mock_google(side_effect=ConnectionError('googletrans unreachable')) as mock_call:
-            out1 = svc.translate_text('وصف منتج غير مخزن مسبقاً 1')
-            out2 = svc.translate_text('وصف منتج غير مخزن مسبقاً 2')
+        # 9a. MyMemory fails -> googletrans fallback succeeds
+        with self._mock_google(side_effect=RuntimeError('MyMemory quota exceeded')), \
+             patch.object(type(self.service), '_call_googletrans', return_value='Google Fallback Description') as mock_g:
+            out_g = svc.translate_text('وصف منتج عبر جوجل احتياطي')
+        self.assertEqual(out_g, 'Google Fallback Description')
+        self.assertEqual(mock_g.call_count, 1)
+
+        # 9b. Both providers unreachable -> circuit breaker opens and original Arabic is returned
+        memo2 = {}
+        svc2 = self.service.with_context(hroof_tr_memo=memo2)
+        with self._mock_google(side_effect=ConnectionError('MyMemory unreachable')) as mock_mm, \
+             patch.object(type(self.service), '_call_googletrans', side_effect=ConnectionError('googletrans unreachable')) as mock_g2:
+            out1 = svc2.translate_text('وصف منتج غير مخزن مسبقاً 1')
+            out2 = svc2.translate_text('وصف منتج غير مخزن مسبقاً 2')
         self.assertEqual(out1, 'وصف منتج غير مخزن مسبقاً 1')
         self.assertEqual(out2, 'وصف منتج غير مخزن مسبقاً 2')
-        # Circuit breaker opened after first failure -> only 1 external attempt
-        self.assertEqual(mock_call.call_count, 1)
+        # Circuit breaker opened after first failure -> only 1 external attempt each
+        self.assertEqual(mock_mm.call_count, 1)
+        self.assertEqual(mock_g2.call_count, 1)
 
     # 10. Duplicate request prevention (per-render memo + cache unique key)
     def test_10_duplicate_request_prevention(self):

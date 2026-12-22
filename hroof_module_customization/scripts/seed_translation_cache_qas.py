@@ -17,7 +17,7 @@ from odoo.addons.hroof_module_customization.models.hroof_translation_cache impor
 SEED_ENTRIES = [
   [
     "stc السعودية",
-    "stc Al-Sawdya",
+    "stc Al-Saudia",
     "transliterate",
     "transliterator"
   ],
@@ -155,7 +155,7 @@ SEED_ENTRIES = [
   ],
   [
     "احمد حلمي",
-    "Ahmed Hlmy",
+    "Ahmed Helmy",
     "transliterate",
     "transliterator"
   ],
@@ -167,7 +167,7 @@ SEED_ENTRIES = [
   ],
   [
     "احمد عبدالفتاح",
-    "Ahmed Abdalftah",
+    "Ahmed Abdalfattah",
     "transliterate",
     "transliterator"
   ],
@@ -11621,13 +11621,13 @@ SEED_ENTRIES = [
   ],
   [
     "نبض",
-    "to throb",
+    "nabd",
     "translate",
     "googletrans"
   ],
   [
     "نجد",
-    "We find",
+    "nagd",
     "translate",
     "googletrans"
   ],
