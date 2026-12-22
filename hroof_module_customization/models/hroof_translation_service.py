@@ -567,31 +567,58 @@ class HroofTranslationService(models.AbstractModel):
         """Zero-dependency MyMemory REST API (uses Odoo's built-in requests).
 
         Works reliably on Odoo.sh / cloud IPs without API keys or extra packages.
+        Automatically splits strings longer than 450 chars to stay under MyMemory's
+        500-char per-request limit.
         """
         lang_map = {'ar': 'ar-SA', 'en': 'en-US'}
         src = lang_map.get(source_lang, source_lang)
         tgt = lang_map.get(target_lang, target_lang)
-        params = {'q': text, 'langpair': f'{src}|{tgt}'}
         email = (self.env['ir.config_parameter'].sudo().get_param(
             'hroof.translation.mymemory_email', '',
         ) or '').strip()
-        if email:
-            params['de'] = email
 
-        response = requests.get(
-            'https://api.mymemory.translated.net/get',
-            params=params,
-            headers={'Accept': 'application/json'},
-            timeout=timeout,
-        )
-        response.raise_for_status()
-        data = response.json()
-        if int(data.get('responseStatus') or 0) != 200:
-            raise ValueError(f"MyMemory API error: {data.get('responseDetails') or data}")
-        translated = ((data.get('responseData') or {}).get('translatedText') or '').strip()
-        if not translated or 'MYMEMORY WARNING' in translated.upper():
-            raise ValueError(f'MyMemory returned invalid/quota response: {translated!r}')
-        return translated
+        def _fetch_chunk(chunk):
+            params = {'q': chunk, 'langpair': f'{src}|{tgt}'}
+            if email:
+                params['de'] = email
+            response = requests.get(
+                'https://api.mymemory.translated.net/get',
+                params=params,
+                headers={'Accept': 'application/json'},
+                timeout=timeout,
+            )
+            response.raise_for_status()
+            data = response.json()
+            if int(data.get('responseStatus') or 0) != 200:
+                raise ValueError(f"MyMemory API error: {data.get('responseDetails') or data}")
+            translated = ((data.get('responseData') or {}).get('translatedText') or '').strip()
+            if not translated or 'MYMEMORY WARNING' in translated.upper():
+                raise ValueError(f'MyMemory returned invalid/quota response: {translated!r}')
+            return translated
+
+        if len(text) <= 450:
+            return _fetch_chunk(text)
+
+        # Split long descriptions into <=450-char chunks preserving newlines
+        chunks = []
+        buf = ''
+        for line in text.splitlines(keepends=True):
+            if len(buf) + len(line) <= 450:
+                buf += line
+            else:
+                if buf:
+                    chunks.append(buf)
+                while len(line) > 450:
+                    cut = line.rfind(' ', 0, 450)
+                    if cut <= 0:
+                        cut = 450
+                    chunks.append(line[:cut])
+                    line = line[cut:].lstrip()
+                buf = line
+        if buf:
+            chunks.append(buf)
+
+        return '\n'.join(_fetch_chunk(c.strip()) for c in chunks if c.strip())
 
     # ------------------------------------------------------------------
     # Cache & Glossary Persistence Helpers
