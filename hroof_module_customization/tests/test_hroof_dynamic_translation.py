@@ -304,12 +304,18 @@ class TestHroofDynamicTranslation(TransactionCase):
             ('hroof_module_customization.action_hroof_balance_confirmation', bc_wiz.ids),
         ]
 
-        # 12. Arabic reports MUST make ZERO external translation calls
+        # 12. Arabic reports render cleanly and NEVER send pure-Arabic values for translation
         with self._mock_google() as mock_ar:
             for xmlid, ids in report_specs:
                 html_ar, _ = self.Report.with_context(lang='ar_001')._render_qweb_html(xmlid, ids)
                 self.assertTrue(html_ar, f'Empty AR HTML for {xmlid}')
-        mock_ar.assert_not_called()
+            # Confirm no pure-Arabic string was ever passed to the external provider on AR render
+            for call in mock_ar.call_args_list:
+                sent_text = call.args[1] if len(call.args) > 1 else call.kwargs.get('text', '')
+                self.assertTrue(
+                    self.service.contains_latin(sent_text),
+                    f'Non-Latin text unexpectedly sent during AR render: {sent_text!r}',
+                )
 
         # 13, 14, 15. English reports translate dynamic Arabic values across all 8 templates
         translations = {
@@ -369,3 +375,73 @@ class TestHroofDynamicTranslation(TransactionCase):
         self.assertEqual(ar_person_partner.name, 'محمد محسن')
         self.assertEqual(inv1.invoice_line_ids[0].name, 'إنتاج فيديو إعلاني')
         self.assertEqual(cn.hroof_cn_reason, 'إلغاء بند التصوير الخارجي')
+
+    # 16. Bidirectional English -> Arabic translation for Arabic reports
+    def test_16_english_to_arabic_direction(self):
+        # Latin detection & Arabic-only / acronym / numeric bypass
+        self.assertTrue(self.service.is_eligible_for_translation('Video Production Service', source_lang='en'))
+        self.assertFalse(self.service.is_eligible_for_translation('إنتاج فيديو إعلاني', source_lang='en'))
+        self.assertFalse(self.service.is_eligible_for_translation('INV/2026/00142', source_lang='en'))
+        self.assertFalse(self.service.is_eligible_for_translation('SAR', source_lang='en'))
+        self.assertFalse(self.service.is_eligible_for_translation('310123456700003', source_lang='en'))
+
+        # EN -> AR person-name transliteration (local, zero external calls)
+        with self._mock_google() as mock_tr:
+            self.assertEqual(
+                self.service.translate_text('Mohamed Mohsen', mode='transliterate', source_lang='en', target_lang='ar'),
+                'محمد محسن',
+            )
+            self.assertEqual(
+                self.service.translate_contact('Ahmed Ali · 0501234567', source_lang='en', target_lang='ar'),
+                'أحمد علي · 0501234567',
+            )
+        mock_tr.assert_not_called()
+
+        # EN -> AR token protection + cache hit
+        src_en = 'Discount 15% on invoice INV/2026/00142 valued at 12,500.50 SAR'
+        masked, _ = self.service._protect_tokens(src_en)
+        with self._mock_google({masked: 'خصم HROOFTOK0X على الفاتورة HROOFTOK1X بقيمة HROOFTOK2X ريال'}) as mock_en_ar:
+            ar1 = self.service.translate_text(src_en, source_lang='en', target_lang='ar')
+            ar2 = self.service.translate_text(src_en, source_lang='en', target_lang='ar')
+        self.assertEqual(ar1, 'خصم 15% على الفاتورة INV/2026/00142 بقيمة 12,500.50 ريال')
+        self.assertEqual(ar2, ar1)
+        self.assertEqual(mock_en_ar.call_count, 1)
+
+        # Render an English-data Tax Invoice in Arabic (ar_001) and verify EN fields translate to AR
+        en_partner = self.env['res.partner'].create({
+            'name': 'Horizon Creative Agency',
+            'is_company': True,
+            'city': 'Riyadh',
+            'vat': '310777777700003',
+        })
+        en_inv = self.env['account.move'].with_company(self.company).create({
+            'move_type': 'out_invoice',
+            'partner_id': en_partner.id,
+            'company_id': self.company.id,
+            'journal_id': self.sale_journal.id,
+            'invoice_date': date(2026, 12, 1),
+            'date': date(2026, 12, 1),
+            'einv_sa_delivery_date': date(2026, 12, 1),
+            'invoice_line_ids': [Command.create({
+                'name': 'Social Media Campaign Management',
+                'account_id': self.income_account.id,
+                'quantity': 1.0,
+                'price_unit': 4000.0,
+                'tax_ids': [Command.set(self.vat_15.ids)],
+            })],
+        })
+        en_inv.action_post()
+
+        with self._mock_google({
+            'Horizon Creative Agency': 'وكالة الأفق الإبداعية',
+            'Social Media Campaign Management': 'إدارة حملات التواصل الاجتماعي',
+        }):
+            html_ar, _ = self.Report.with_context(lang='ar_001')._render_qweb_html(
+                'hroof_module_customization.action_hroof_tax_invoice', en_inv.ids,
+            )
+        text_ar = html_ar.decode('utf-8')
+        self.assertIn('وكالة الأفق الإبداعية', text_ar)
+        self.assertIn('إدارة حملات التواصل الاجتماعي', text_ar)
+        # Source English records remain completely unchanged
+        self.assertEqual(en_partner.name, 'Horizon Creative Agency')
+        self.assertEqual(en_inv.invoice_line_ids[0].name, 'Social Media Campaign Management')

@@ -84,5 +84,79 @@
             <field name="category">location</field>
             <field name="translation_mode">translate</field>
         </record>
+
+        <!-- Reverse EN -> AR Glossary Entries (for Arabic reports with English source records) -->
+        <record id="glossary_en_ar_hroof_company" model="hroof.translation.glossary">
+            <field name="source_text">Hawas Al Ma'rifa Trading Co. Ltd.</field>
+            <field name="target_text">شركة حواس المعرفة للتجارة المحدودة</field>
+            <field name="source_lang">en</field>
+            <field name="target_lang">ar</field>
+            <field name="category">company</field>
+            <field name="translation_mode">translate</field>
+        </record>
+        <record id="glossary_en_ar_riyadh" model="hroof.translation.glossary">
+            <field name="source_text">Riyadh</field>
+            <field name="target_text">الرياض</field>
+            <field name="source_lang">en</field>
+            <field name="target_lang">ar</field>
+            <field name="category">location</field>
+            <field name="translation_mode">translate</field>
+        </record>
+        <record id="glossary_en_ar_jeddah" model="hroof.translation.glossary">
+            <field name="source_text">Jeddah</field>
+            <field name="target_text">جدة</field>
+            <field name="source_lang">en</field>
+            <field name="target_lang">ar</field>
+            <field name="category">location</field>
+            <field name="translation_mode">translate</field>
+        </record>
+        <record id="glossary_en_ar_dammam" model="hroof.translation.glossary">
+            <field name="source_text">Dammam</field>
+            <field name="target_text">الدمام</field>
+            <field name="source_lang">en</field>
+            <field name="target_lang">ar</field>
+            <field name="category">location</field>
+            <field name="translation_mode">translate</field>
+        </record>
+        <record id="glossary_en_ar_cairo" model="hroof.translation.glossary">
+            <field name="source_text">Cairo</field>
+            <field name="target_text">القاهرة</field>
+            <field name="source_lang">en</field>
+            <field name="target_lang">ar</field>
+            <field name="category">location</field>
+            <field name="translation_mode">translate</field>
+        </record>
+        <record id="glossary_en_ar_giza" model="hroof.translation.glossary">
+            <field name="source_text">Giza</field>
+            <field name="target_text">الجيزة</field>
+            <field name="source_lang">en</field>
+            <field name="target_lang">ar</field>
+            <field name="category">location</field>
+            <field name="translation_mode">translate</field>
+        </record>
+        <record id="glossary_en_ar_saudi_arabia" model="hroof.translation.glossary">
+            <field name="source_text">Saudi Arabia</field>
+            <field name="target_text">المملكة العربية السعودية</field>
+            <field name="source_lang">en</field>
+            <field name="target_lang">ar</field>
+            <field name="category">location</field>
+            <field name="translation_mode">translate</field>
+        </record>
+        <record id="glossary_en_ar_egypt" model="hroof.translation.glossary">
+            <field name="source_text">Egypt</field>
+            <field name="target_text">مصر</field>
+            <field name="source_lang">en</field>
+            <field name="target_lang">ar</field>
+            <field name="category">location</field>
+            <field name="translation_mode">translate</field>
+        </record>
+        <record id="glossary_en_ar_delivery_method" model="hroof.translation.glossary">
+            <field name="source_text">Hroof vehicle / Courier</field>
+            <field name="target_text">سيارة حروف / شركة شحن</field>
+            <field name="source_lang">en</field>
+            <field name="target_lang">ar</field>
+            <field name="category">general</field>
+            <field name="translation_mode">translate</field>
+        </record>
     </data>
 </odoo>

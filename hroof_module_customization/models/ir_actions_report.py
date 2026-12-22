@@ -36,7 +36,7 @@ class IrActionsReport(models.Model):
             # LTR English document with cached dynamic Arabic->English translation.
             lang = self.env.context.get('lang') or self.env.user.lang or 'en_US'
             ctx = {'lang': lang}
-            if not lang.startswith('ar') and 'hroof_tr_memo' not in self.env.context:
+            if 'hroof_tr_memo' not in self.env.context:
                 ctx['hroof_tr_memo'] = {}
             self = self.with_context(**ctx)
 

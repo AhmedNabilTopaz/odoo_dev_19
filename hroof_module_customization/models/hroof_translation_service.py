@@ -21,6 +21,19 @@ _ARABIC_LETTER_RE = re.compile(
     r'\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]'
 )
 
+# Latin letters for English -> Arabic detection
+_LATIN_LETTER_RE = re.compile(r'[A-Za-z]')
+
+# Short technical codes / currency symbols / unit abbreviations that must NOT be
+# translated when printing Arabic reports (unless explicitly in glossary).
+_NON_TRANSLATABLE_EN_TOKENS = {
+    'SAR', 'SR', 'USD', 'EUR', 'EGP', 'AED', 'GBP', 'KSA', 'UAE', 'VAT', 'CR',
+    'PO', 'SO', 'DN', 'INV', 'RINV', 'BC', 'WR', 'ID', 'N/A', 'NA', 'OK', 'PDF',
+    'URL', 'QR', 'IBAN', 'SWIFT', 'A3', 'A4', 'A5', '4K', 'HD', 'FHD', '2D', '3D',
+    'UI', 'UX', 'SEO', 'CRM', 'ERP', 'HR', 'IT', 'PR', 'KPI', 'ROI', 'B2B', 'B2C',
+    'KG', 'G', 'CM', 'MM', 'M', 'M2', 'M3', 'PC', 'PCS', 'QTY', 'NO', 'REF',
+}
+
 # Arabic diacritics / harakat to strip before phonetic transliteration
 _ARABIC_DIACRITICS_RE = re.compile(r'[\u064B-\u065F\u0670\u0640]')
 
@@ -188,10 +201,76 @@ _CHAR_TRANSLIT_MAP = {
 
 _VALID_TRANSLIT_RE = re.compile(r"^[A-Za-z0-9\s\-'.·,]+$")
 
+# Common English -> Arabic person name dictionary (for EN -> AR transliteration)
+_COMMON_ENGLISH_NAMES_AR = {
+    'mohamed': 'محمد', 'mohammed': 'محمد', 'muhammad': 'محمد', 'mohammad': 'محمد',
+    'ahmed': 'أحمد', 'ahmad': 'أحمد',
+    'mahmoud': 'محمود', 'mohsen': 'محسن',
+    'ali': 'علي', 'hassan': 'حسن', 'hasan': 'حسن', 'hussein': 'حسين', 'hussain': 'حسين',
+    'ibrahim': 'إبراهيم', 'ebrahim': 'إبراهيم',
+    'khaled': 'خالد', 'khalid': 'خالد',
+    'tarek': 'طارق', 'tariq': 'طارق',
+    'adel': 'عادل', 'saeed': 'سعيد', 'said': 'سعيد',
+    'omar': 'عمر', 'umar': 'عمر', 'amr': 'عمرو',
+    'youssef': 'يوسف', 'yusuf': 'يوسف', 'yousef': 'يوسف',
+    'mustafa': 'مصطفى', 'mostafa': 'مصطفى',
+    'abdullah': 'عبدالله', 'abdallah': 'عبدالله',
+    'abdelrahman': 'عبدالرحمن', 'abdulrahman': 'عبدالرحمن',
+    'abdulaziz': 'عبدالعزيز', 'abdelaziz': 'عبدالعزيز',
+    'osama': 'أسامة', 'oussama': 'أسامة',
+    'faisal': 'فيصل', 'fahad': 'فهد', 'fahd': 'فهد',
+    'saad': 'سعد', 'salman': 'سلمان', 'sultan': 'سلطان',
+    'nasser': 'ناصر', 'nasr': 'نصر',
+    'walid': 'وليد', 'waleed': 'وليد',
+    'karim': 'كريم', 'kareem': 'كريم',
+    'zeyad': 'زياد', 'ziad': 'زياد', 'zyad': 'زياد',
+    'hossam': 'حسام', 'husam': 'حسام',
+    'sherif': 'شريف', 'sharif': 'شريف',
+    'hany': 'هاني', 'hani': 'هاني',
+    'ayman': 'أيمن', 'ehab': 'إيهاب', 'ihab': 'إيهاب',
+    'sameh': 'سامح', 'wael': 'وائل',
+    'rami': 'رامي', 'ramy': 'رامي',
+    'sami': 'سامي', 'samy': 'سامي',
+    'nabil': 'نبيل', 'adnan': 'عدنان', 'mansour': 'منصور',
+    'yasser': 'ياسر', 'yasir': 'ياسر',
+    'hisham': 'هشام', 'hesham': 'هشام',
+    'ashraf': 'أشرف', 'essam': 'عصام', 'issam': 'عصام',
+    'tamer': 'تامر', 'hatem': 'حاتم', 'hazem': 'حازم',
+    'majed': 'ماجد', 'majid': 'ماجد', 'maged': 'ماجد',
+    'turki': 'تركي', 'bandar': 'بندر', 'nawaf': 'نواف',
+    'mishari': 'مشاري', 'meshari': 'مشاري', 'saud': 'سعود',
+    'saleh': 'صالح', 'salih': 'صالح', 'salah': 'صلاح',
+    'gamal': 'جمال', 'jamal': 'جمال', 'kamal': 'كمال',
+    'noor': 'نور', 'nour': 'نور', 'sara': 'سارة', 'sarah': 'سارة',
+    'fatima': 'فاطمة', 'fatma': 'فاطمة', 'mariam': 'مريم', 'maryam': 'مريم',
+    'mona': 'منى', 'maha': 'مها', 'reem': 'ريم', 'lama': 'لمى',
+    'amal': 'أمل', 'hend': 'هند', 'hind': 'هند', 'nada': 'ندى',
+    'salma': 'سلمى', 'yasmine': 'ياسمين', 'yasmin': 'ياسمين',
+    'naggar': 'النجار', 'najjar': 'النجار', 'otaibi': 'العتيبي',
+    'qahtani': 'القحطاني', 'ghamdi': 'الغامدي', 'zahrani': 'الزهراني',
+    'harbi': 'الحربي', 'dosari': 'الدوسري', 'shammari': 'الشمري',
+    'shehri': 'الشهري', 'mutairi': 'المطيري', 'subai': 'السبيعي',
+}
+
+# Fallback digraph + character Latin-to-Arabic phonetic map for unknown EN person names
+_LATIN_DIGRAPHS_AR = [
+    ('sh', 'ش'), ('ch', 'تش'), ('kh', 'خ'), ('gh', 'غ'),
+    ('th', 'ث'), ('ph', 'ف'), ('dh', 'ذ'), ('oo', 'و'),
+    ('ou', 'و'), ('ee', 'ي'), ('aa', 'ا'),
+]
+_LATIN_CHARS_AR = {
+    'a': 'ا', 'b': 'ب', 'c': 'ك', 'd': 'د', 'e': 'ي',
+    'f': 'ف', 'g': 'ج', 'h': 'ه', 'i': 'ي', 'j': 'ج',
+    'k': 'ك', 'l': 'ل', 'm': 'م', 'n': 'ن', 'o': 'و',
+    'p': 'ب', 'q': 'ق', 'r': 'ر', 's': 'س', 't': 'ت',
+    'u': 'و', 'v': 'ف', 'w': 'و', 'x': 'كس', 'y': 'ي',
+    'z': 'ز',
+}
+
 
 class HroofTranslationService(models.AbstractModel):
     _name = 'hroof.translation.service'
-    _description = 'HROOF Centralized Arabic-to-English Translation Service'
+    _description = 'HROOF Centralized Bidirectional Arabic/English Translation Service'
 
     # ------------------------------------------------------------------
     # Detection & Filtering
@@ -204,15 +283,34 @@ class HroofTranslationService(models.AbstractModel):
         return bool(_ARABIC_LETTER_RE.search(value))
 
     @api.model
-    def is_eligible_for_translation(self, value):
-        """Return True if value is a string containing Arabic letters that should be processed."""
-        if not self.contains_arabic(value):
+    def contains_latin(self, value):
+        """Return True iff value is a non-empty str containing at least one Latin letter."""
+        if not value or not isinstance(value, str):
+            return False
+        return bool(_LATIN_LETTER_RE.search(value))
+
+    @api.model
+    def is_eligible_for_translation(self, value, source_lang='ar'):
+        """Return True if value contains translatable letters for ``source_lang``."""
+        if not value or not isinstance(value, str):
             return False
         stripped = value.strip()
         if not stripped:
             return False
-        # Remove protected tokens (numbers, phones, emails, IBANs, codes) and check if any Arabic remains
-        residual = _PROTECTED_TOKEN_RE.sub('', stripped)
+        # Remove protected tokens (numbers, phones, emails, IBANs, codes)
+        residual = _PROTECTED_TOKEN_RE.sub('', stripped).strip()
+        if not residual:
+            return False
+        if (source_lang or 'ar').startswith('en'):
+            if not _LATIN_LETTER_RE.search(residual):
+                return False
+            # Skip standalone short technical codes / currency / unit abbreviations
+            words = [w.strip(".,:;()[]{}-_/\\") for w in residual.split() if w.strip(".,:;()[]{}-_/\\")]
+            if not words:
+                return False
+            if all(w.upper() in _NON_TRANSLATABLE_EN_TOKENS or len(w) <= 1 for w in words):
+                return False
+            return True
         return bool(_ARABIC_LETTER_RE.search(residual))
 
     # ------------------------------------------------------------------
@@ -356,6 +454,73 @@ class HroofTranslationService(models.AbstractModel):
                 out_words.append(word)
         result = ' '.join(out_words).strip()
         if not result or self.contains_arabic(result) or not _VALID_TRANSLIT_RE.match(result):
+            return None
+        return result
+
+    @api.model
+    def _transliterate_english_word_to_arabic(self, word):
+        """Deterministic phonetic transliteration of an English/Latin name token to Arabic."""
+        raw = word.strip()
+        if not raw:
+            return ''
+        low = raw.lower()
+        # Handle Al- / El- prefix
+        prefix = ''
+        if low.startswith(('al-', 'el-')) and len(low) > 3:
+            prefix = 'ال'
+            low = low[3:]
+        elif low in ('al', 'el'):
+            return 'ال'
+
+        if low in _COMMON_ENGLISH_NAMES_AR:
+            mapped = _COMMON_ENGLISH_NAMES_AR[low]
+            if prefix and not mapped.startswith('ال'):
+                return prefix + mapped
+            return mapped
+
+        # Phonetic digraph + character fallback
+        out = []
+        i = 0
+        n = len(low)
+        while i < n:
+            matched = False
+            if i + 1 < n:
+                pair = low[i:i + 2]
+                for dg, ar_ch in _LATIN_DIGRAPHS_AR:
+                    if pair == dg:
+                        out.append(ar_ch)
+                        i += 2
+                        matched = True
+                        break
+            if not matched:
+                ch = low[i]
+                if ch in _LATIN_CHARS_AR:
+                    # Skip silent trailing 'e'
+                    if not (ch == 'e' and i == n - 1 and n > 2):
+                        out.append(_LATIN_CHARS_AR[ch])
+                i += 1
+        res = ''.join(out)
+        if not res:
+            return None
+        return prefix + res
+
+    @api.model
+    def _transliterate_english_name_to_arabic(self, text):
+        """Transliterate an English person name into Arabic without semantic translation."""
+        words = text.strip().split()
+        if not words:
+            return None
+        out_words = []
+        for word in words:
+            if self.contains_latin(word):
+                tr = self._transliterate_english_word_to_arabic(word)
+                if not tr:
+                    return None
+                out_words.append(tr)
+            else:
+                out_words.append(word)
+        result = ' '.join(out_words).strip()
+        if not result or not self.contains_arabic(result):
             return None
         return result
 
@@ -508,11 +673,13 @@ class HroofTranslationService(models.AbstractModel):
         """
         if not value or not isinstance(value, str):
             return value
-        if (target_lang or '').startswith('ar'):
+        source_lang = (source_lang or 'ar').split('_')[0].lower()
+        target_lang = (target_lang or 'en').split('_')[0].lower()
+        if source_lang == target_lang:
             return value
         if not self._is_enabled():
             return value
-        if not self.is_eligible_for_translation(value):
+        if not self.is_eligible_for_translation(value, source_lang=source_lang):
             return value
 
         mode = mode if mode in ('translate', 'transliterate') else 'translate'
@@ -548,9 +715,12 @@ class HroofTranslationService(models.AbstractModel):
         if cached:
             return _remember(cached.translated_text)
 
-        # 4. Person-name transliteration mode (never semantically translated via Google)
+        # 4. Person-name transliteration mode (never semantically translated externally)
         if mode == 'transliterate':
-            translit = self._transliterate_person_name(norm)
+            if source_lang == 'en' and target_lang == 'ar':
+                translit = self._transliterate_english_name_to_arabic(norm)
+            else:
+                translit = self._transliterate_person_name(norm)
             if not translit:
                 return _remember(value)
             self._store_cache(norm, translit, source_lang, target_lang, mode, 'transliterator')
@@ -614,14 +784,20 @@ class HroofTranslationService(models.AbstractModel):
 
     @api.model
     def translate_contact(self, value, source_lang='ar', target_lang='en'):
-        """Translate mixed contact strings like 'أحمد علي · 0501234567' by
-        transliterating only Arabic name segments and preserving phone digits verbatim."""
-        if not value or not isinstance(value, str) or not self.contains_arabic(value):
+        """Translate mixed contact strings like 'أحمد علي · 0501234567' or
+        'Ahmed Ali · 0501234567' by transliterating only the name segments and
+        preserving phone digits verbatim."""
+        if not value or not isinstance(value, str):
+            return value
+        src = (source_lang or 'ar').split('_')[0].lower()
+        has_src = self.contains_latin(value) if src == 'en' else self.contains_arabic(value)
+        if not has_src:
             return value
         parts = _CONTACT_SPLIT_RE.split(value)
         out_parts = []
         for part in parts:
-            if self.contains_arabic(part):
+            part_has_src = self.contains_latin(part) if src == 'en' else self.contains_arabic(part)
+            if part_has_src:
                 out_parts.append(self.translate_text(part, mode='transliterate', source_lang=source_lang, target_lang=target_lang))
             else:
                 out_parts.append(part)

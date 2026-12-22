@@ -21,16 +21,20 @@ class HroofReportLabelMixin(models.AbstractModel):
         return lang.startswith('ar')
 
     def hroof_tr(self, value, mode='translate'):
-        """Translate or transliterate dynamic Arabic values when printing English reports.
+        """Translate or transliterate dynamic values to match the report language.
 
-        - In Arabic reports: returns ``value`` untouched with zero DB/network calls.
-        - In English reports: delegates to ``hroof.translation.service``.
+        - In English reports: translates Arabic dynamic values -> English.
+        - In Arabic reports: translates English dynamic values -> Arabic.
         - Never mutates source records; always falls back to ``value`` on error.
         """
-        if not value or not isinstance(value, str) or self._hroof_is_arabic_lang():
+        if not value or not isinstance(value, str):
             return value
+        if self._hroof_is_arabic_lang():
+            source_lang, target_lang = 'en', 'ar'
+        else:
+            source_lang, target_lang = 'ar', 'en'
         return self.env['hroof.translation.service'].translate_text(
-            value, mode=mode, source_lang='ar', target_lang='en',
+            value, mode=mode, source_lang=source_lang, target_lang=target_lang,
         )
 
     def hroof_tr_partner_name(self, partner):
@@ -39,18 +43,22 @@ class HroofReportLabelMixin(models.AbstractModel):
         if not partner:
             return ''
         name = partner.display_name or partner.name or ''
-        if not name or self._hroof_is_arabic_lang():
+        if not name:
             return name
         mode = 'translate' if getattr(partner, 'is_company', False) else 'transliterate'
         return self.hroof_tr(name, mode=mode)
 
     def hroof_tr_contact(self, value):
         """Translate mixed contact strings ('Name · Phone') by transliterating
-        only the Arabic name portion while keeping phone digits verbatim."""
-        if not value or not isinstance(value, str) or self._hroof_is_arabic_lang():
+        only the name portion while keeping phone digits verbatim."""
+        if not value or not isinstance(value, str):
             return value
+        if self._hroof_is_arabic_lang():
+            source_lang, target_lang = 'en', 'ar'
+        else:
+            source_lang, target_lang = 'ar', 'en'
         return self.env['hroof.translation.service'].translate_contact(
-            value, source_lang='ar', target_lang='en',
+            value, source_lang=source_lang, target_lang=target_lang,
         )
 
 
