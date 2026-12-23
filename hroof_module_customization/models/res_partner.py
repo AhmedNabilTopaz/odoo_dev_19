@@ -1,12 +1,52 @@
 import re
 
-from odoo import api, models
+from odoo import api, fields, models
 
 _ARABIC_RE = re.compile(u'[\u0600-\u08ff\ufb50-\ufdff\ufe70-\ufeff]')
 
 
 class ResPartner(models.Model):
     _inherit = 'res.partner'
+
+    hroof_translated_name = fields.Char(
+        string='Translated Name (Reports)',
+        translate=True,
+        help='Optional Arabic/English translation of the partner name used first in HROOF PDF reports before cache/API.',
+    )
+    hroof_translated_address = fields.Char(
+        string='Translated Address (Reports)',
+        translate=True,
+        help='Optional Arabic/English translation of the partner address used first in HROOF PDF reports before cache/API.',
+    )
+    hroof_translated_street = fields.Char(
+        string='Translated Street (Reports)',
+        translate=True,
+    )
+    hroof_translated_street2 = fields.Char(
+        string='Translated Street 2 (Reports)',
+        translate=True,
+    )
+    hroof_translated_city = fields.Char(
+        string='Translated City (Reports)',
+        translate=True,
+    )
+
+    def get_field_translations(self, field_name, langs=None):
+        """Auto-prefill translation backing fields from the partner's current
+        values when the Translate dialog is opened for the first time."""
+        self.ensure_one()
+        field_fallbacks = {
+            'hroof_translated_name': lambda: self.name,
+            'hroof_translated_street': lambda: self.street,
+            'hroof_translated_street2': lambda: self.street2,
+            'hroof_translated_city': lambda: self.city,
+            'hroof_translated_address': lambda: self.get_hroof_address(),
+        }
+        if field_name in field_fallbacks and not self[field_name]:
+            val = field_fallbacks[field_name]()
+            if val:
+                self.sudo()[field_name] = val
+        return super().get_field_translations(field_name, langs=langs)
 
     @api.model
     def _hroof_is_arabic_text(self, text):
@@ -40,25 +80,45 @@ class ResPartner(models.Model):
         return 'rtl' if self._hroof_is_arabic_text(self.display_name) else 'ltr'
 
     def get_hroof_address(self):
-        """Single-line English address for the PO cards.
+        """Single-line address for HROOF report cards.
 
-        Produces e.g. "Thumama Street, Riyadh 13315, Saudi Arabia" from the
-        stored partner fields, tolerating common data quirks (a postcode stub
-        at the start of the street, a city spelling variant of the state, or a
-        city already embedded in the street) without writing to the database.
+        Priority 1: Native ``hroof_translated_address`` (translate=True) when
+        populated in the requested report language.
+        Priority 2: Assembled address from standard partner fields (which QWeb
+        subsequently passes through ``hroof_tr`` -> Cache -> API -> Fallback).
         """
         self.ensure_one()
-        city = (self.city or '').strip()
-        zip_ = (self.zip or '').strip()
-        state = (self.state_id.name or '').strip()
-        country = (self.country_id.name or '').strip()
+        lang = self.env.context.get('lang') or self.env.user.lang or 'en_US'
+        is_ar = lang.startswith('ar')
 
-        # Prefer English street lines when present; if only Arabic street lines
-        # exist, retain them so English report rendering can translate them.
-        address_lines = [ln for ln in (self.street, self.street2) if ln]
-        english_lines = [ln for ln in address_lines
-                         if not self._hroof_is_arabic_text(ln)]
-        selected_lines = english_lines or address_lines
+        def _pick_native(tr_field, fallback_val):
+            tr_val = (self.with_context(lang=lang)[tr_field] or '').strip()
+            if tr_val:
+                has_ar = self._hroof_is_arabic_text(tr_val)
+                if (is_ar and has_ar) or (not is_ar and not has_ar):
+                    return tr_val
+            return (fallback_val or '').strip()
+
+        tr_addr = (self.with_context(lang=lang).hroof_translated_address or '').strip()
+        if tr_addr:
+            has_ar = self._hroof_is_arabic_text(tr_addr)
+            if (is_ar and has_ar) or (not is_ar and not has_ar):
+                return tr_addr
+
+        city = _pick_native('hroof_translated_city', self.city)
+        zip_ = (self.zip or '').strip()
+        state = (self.state_id.with_context(lang=lang).name or '').strip()
+        country = (self.country_id.with_context(lang=lang).name or '').strip()
+
+        raw_street = _pick_native('hroof_translated_street', self.street)
+        raw_street2 = _pick_native('hroof_translated_street2', self.street2)
+        address_lines = [ln for ln in (raw_street, raw_street2) if ln]
+        if not is_ar:
+            english_lines = [ln for ln in address_lines
+                             if not self._hroof_is_arabic_text(ln)]
+            selected_lines = english_lines or address_lines
+        else:
+            selected_lines = address_lines
         street = (selected_lines[0] if selected_lines else '').strip()
         street2 = (selected_lines[1] if len(selected_lines) > 1 else '').strip()
 
@@ -109,3 +169,30 @@ class ResPartner(models.Model):
                 'default_company_id': self.env.company.id,
             },
         }
+
+
+class AccountAnalyticAccount(models.Model):
+    _inherit = 'account.analytic.account'
+
+    hroof_translated_name = fields.Char(
+        string='Translated Name (Reports)',
+        translate=True,
+        help='Optional Arabic/English translation of the project/analytic account name used first in HROOF PDF reports before cache/API.',
+    )
+
+    def get_field_translations(self, field_name, langs=None):
+        self.ensure_one()
+        if field_name == 'hroof_translated_name' and not self.hroof_translated_name and self.name:
+            self.sudo().hroof_translated_name = self.name
+        return super().get_field_translations(field_name, langs=langs)
+
+    def get_hroof_translated_name(self):
+        self.ensure_one()
+        lang = self.env.context.get('lang') or self.env.user.lang or 'en_US'
+        is_ar = lang.startswith('ar')
+        tr_name = (self.with_context(lang=lang).hroof_translated_name or '').strip()
+        if tr_name:
+            has_ar = bool(_ARABIC_RE.search(tr_name))
+            if (is_ar and has_ar) or (not is_ar and not has_ar):
+                return tr_name
+        return self.display_name or self.name or ''

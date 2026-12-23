@@ -112,7 +112,7 @@ class SaleOrder(models.Model):
             client_accounts = accounts.filtered('partner_id')
             if client_accounts:
                 accounts = client_accounts
-            return ', '.join(accounts.mapped('display_name'))
+            return ', '.join(acc.get_hroof_translated_name() for acc in accounts)
         if 'project_id' in self._fields and self.project_id:
             return self.project_id.display_name
         return ''

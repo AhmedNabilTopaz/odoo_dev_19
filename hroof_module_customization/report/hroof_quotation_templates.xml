@@ -556,7 +556,7 @@
                                             <t t-esc="line_index"/>
                                         </td>
                                         <td class="hroof-po-l">
-                                            <span t-out="o.hroof_tr(line.name)"/>
+                                            <span t-out="o.hroof_tr_line_name(line)"/>
                                         </td>
                                         <td class="hroof-po-r">
                                             <t t-set="qty_val" t-value="line.product_uom_qty"/>

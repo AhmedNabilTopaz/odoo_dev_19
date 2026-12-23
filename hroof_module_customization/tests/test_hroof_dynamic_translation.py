@@ -445,3 +445,67 @@ class TestHroofDynamicTranslation(TransactionCase):
         # Source English records remain completely unchanged
         self.assertEqual(en_partner.name, 'Horizon Creative Agency')
         self.assertEqual(en_inv.invoice_line_ids[0].name, 'Social Media Campaign Management')
+
+    # 17. Priority 1: Native translate=True fields (partner name, partner address, product, project)
+    def test_17_native_translate_fields_priority(self):
+        partner = self.env['res.partner'].create({
+            'name': 'شركة الأفق',
+            'is_company': True,
+            'city': 'الرياض',
+        })
+        partner.with_context(lang='en_US').write({
+            'hroof_translated_name': 'Al-Ofoq Official Ltd.',
+            'hroof_translated_address': 'Olaya Street, Riyadh 12211, Saudi Arabia',
+        })
+        partner.with_context(lang='ar_001').write({
+            'hroof_translated_name': 'شركة الأفق الرسمية المحدودة',
+            'hroof_translated_address': 'شارع العليا، الرياض 12211، المملكة العربية السعودية',
+        })
+
+        prod = self.env['product.product'].create({
+            'name': 'Annual Branding Retainer',
+            'type': 'service',
+            'list_price': 10000.0,
+        })
+        prod.product_tmpl_id.with_context(lang='ar_001').write({
+            'name': 'عقد إدارة الهوية التجارية السنوي',
+        })
+
+        inv = self.env['account.move'].with_company(self.company).create({
+            'move_type': 'out_invoice',
+            'partner_id': partner.id,
+            'company_id': self.company.id,
+            'journal_id': self.sale_journal.id,
+            'invoice_date': date(2026, 12, 1),
+            'date': date(2026, 12, 1),
+            'einv_sa_delivery_date': date(2026, 12, 1),
+            'invoice_line_ids': [Command.create({
+                'product_id': prod.id,
+                'name': 'Annual Branding Retainer',
+                'account_id': self.income_account.id,
+                'quantity': 1.0,
+                'price_unit': 10000.0,
+                'tax_ids': [Command.set(self.vat_15.ids)],
+            })],
+        })
+
+        # Native translate=True fields MUST take priority with ZERO external API calls
+        with self._mock_google() as mock_api:
+            # English print -> uses native EN partner name, EN partner address, EN product name
+            inv_en = inv.with_context(lang='en_US')
+            self.assertEqual(inv_en.hroof_tr_partner_name(partner), 'Al-Ofoq Official Ltd.')
+            self.assertEqual(partner.with_context(lang='en_US').get_hroof_address(), 'Olaya Street, Riyadh 12211, Saudi Arabia')
+            self.assertEqual(inv_en.hroof_tr_line_name(inv.invoice_line_ids[0]), 'Annual Branding Retainer')
+
+            # Arabic print -> uses native AR partner name, AR partner address, AR product name
+            inv_ar = inv.with_context(lang='ar_001')
+            self.assertEqual(inv_ar.hroof_tr_partner_name(partner), 'شركة الأفق الرسمية المحدودة')
+            self.assertEqual(partner.with_context(lang='ar_001').get_hroof_address(), 'شارع العليا، الرياض 12211، المملكة العربية السعودية')
+            self.assertEqual(inv_ar.hroof_tr_line_name(inv.invoice_line_ids[0]), 'عقد إدارة الهوية التجارية السنوي')
+
+            # Product renamed/translated AFTER invoice creation (old line.name differs) -> still uses Fanta / اخبار 24
+            prod.product_tmpl_id.with_context(lang='en_US').write({'name': 'Fanta'})
+            prod.product_tmpl_id.with_context(lang='ar_001').write({'name': 'اخبار 24'})
+            self.assertEqual(inv_en.hroof_tr_line_name(inv.invoice_line_ids[0]), 'Fanta')
+            self.assertEqual(inv_ar.hroof_tr_line_name(inv.invoice_line_ids[0]), 'اخبار 24')
+        mock_api.assert_not_called()

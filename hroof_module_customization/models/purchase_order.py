@@ -100,7 +100,7 @@ class PurchaseOrder(models.Model):
         client_accounts = accounts.filtered('partner_id')
         if client_accounts:
             accounts = client_accounts
-        return ', '.join(accounts.mapped('display_name'))
+        return ', '.join(acc.get_hroof_translated_name() for acc in accounts)
 
     def get_hroof_receipt_client(self):
         """Customer recorded on the analytic account (the voucher's first party)."""

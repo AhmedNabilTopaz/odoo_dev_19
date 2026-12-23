@@ -1,6 +1,6 @@
 {
     'name': 'HROOF Module Customization',
-    'version': '19.0.1.1.0',
+    'version': '19.0.1.2.0',
     'author': 'Mohamed Azaz | Senior Odoo Developer',
     'category': 'Accounting/Reporting',
     'summary': 'Custom HROOF Tax Invoice, Purchase Order, Quotation, Delivery Note, Statement and Works Receipt printable reports',
@@ -54,6 +54,10 @@ Leaves the default Odoo reports untouched.
         'report/hroof_credit_note_templates.xml',
     ],
     'assets': {
+        'web.assets_backend': [
+            'hroof_module_customization/static/src/js/hroof_translation_button_patch.js',
+            'hroof_module_customization/static/src/xml/hroof_translation_button_patch.xml',
+        ],
         'web.report_assets_common': [
             'hroof_module_customization/static/src/img/background.png',
             'hroof_module_customization/static/src/css/hroof_quotation.css',

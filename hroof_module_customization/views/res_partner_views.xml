@@ -27,6 +27,24 @@
                     </div>
                 </button>
             </div>
+            <xpath expr="//field[@name='website']" position="after">
+                <field name="hroof_translated_name" invisible="1"/>
+                <field name="hroof_translated_address" invisible="1"/>
+                <field name="hroof_translated_street" invisible="1"/>
+                <field name="hroof_translated_street2" invisible="1"/>
+                <field name="hroof_translated_city" invisible="1"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_account_analytic_account_form_hroof_tr" model="ir.ui.view">
+        <field name="name">account.analytic.account.form.hroof.tr</field>
+        <field name="model">account.analytic.account</field>
+        <field name="inherit_id" ref="analytic.view_account_analytic_account_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='code']" position="after">
+                <field name="hroof_translated_name" invisible="1"/>
+            </xpath>
         </field>
     </record>
 </odoo>

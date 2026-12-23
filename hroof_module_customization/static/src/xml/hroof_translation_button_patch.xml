@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-inherit="partner_autocomplete.PartnerAutoCompleteCharField" t-inherit-mode="extension">
+        <xpath expr="//PartnerAutoComplete" position="replace">
+            <div class="position-relative w-100">
+                <PartnerAutoComplete
+                    value="props.record.data[props.name] || ''"
+                    sources="sources"
+                    input="inputRef"
+                    placeholder="props.placeholder || ''"
+                >
+                    <t t-set-slot="partnerOption" t-slot-scope="partnerOptionScope">
+                        <t t-call="partner_autocomplete.DropdownOption">
+                            <t t-set="option" t-value="partnerOptionScope"/>
+                        </t>
+                    </t>
+                </PartnerAutoComplete>
+                <div class="o_field_input_buttons" t-if="isTranslatable" style="position: absolute; right: 0; top: 50%; transform: translateY(-50%); z-index: 2;">
+                    <TranslationButton
+                        fieldName="props.name"
+                        record="props.record"
+                    />
+                </div>
+            </div>
+        </xpath>
+    </t>
+</templates>

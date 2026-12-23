@@ -641,7 +641,7 @@
                                             <t t-esc="line_index + 1"/>
                                         </td>
                                         <td class="hroof-po-desc">
-                                            <t t-set="po_line_desc" t-value="o.hroof_tr(line.name)"/>
+                                            <t t-set="po_line_desc" t-value="o.hroof_tr_line_name(line)"/>
                                             <span t-out="po_line_desc"
                                                   t-att-dir="('rtl' if env['res.partner']._hroof_is_arabic_text(po_line_desc) else 'ltr')"/>
                                         </td>

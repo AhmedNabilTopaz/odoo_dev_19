@@ -748,7 +748,7 @@
                                             <tr>
                                                 <td style="text-align: center; font-weight: 600;" t-esc="line_index + 1"/>
                                                 <td t-att-style="'text-align: right; direction: rtl;' if hroof_is_ar else 'text-align: left;'">
-                                                    <span t-out="o.hroof_tr(line.name)"/>
+                                                    <span t-out="o.hroof_tr_line_name(line)"/>
                                                 </td>
                                                 <td style="text-align: center; direction: ltr;">
                                                     <t t-esc="'%g' % line.quantity"/>

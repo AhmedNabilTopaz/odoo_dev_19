@@ -912,7 +912,7 @@
 
                                                 <!-- Description -->
                                                 <td t-att-style="'text-align: right; direction: rtl;' if hroof_is_ar else 'text-align: left;'">
-                                                    <div style="font-weight: 700; color: #111111;" t-out="o.hroof_tr(line.name)"/>
+                                                    <div style="font-weight: 700; color: #111111;" t-out="o.hroof_tr_line_name(line)"/>
                                                 </td>
 
                                                 <!-- Unit -->
