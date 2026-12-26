@@ -31,22 +31,32 @@ class ResPartner(models.Model):
         translate=True,
     )
 
-    def get_field_translations(self, field_name, langs=None):
-        """Auto-prefill translation backing fields from the partner's current
-        values when the Translate dialog is opened for the first time."""
-        self.ensure_one()
-        field_fallbacks = {
-            'hroof_translated_name': lambda: self.name,
-            'hroof_translated_street': lambda: self.street,
-            'hroof_translated_street2': lambda: self.street2,
-            'hroof_translated_city': lambda: self.city,
-            'hroof_translated_address': lambda: self.get_hroof_address(),
-        }
-        if field_name in field_fallbacks and not self[field_name]:
-            val = field_fallbacks[field_name]()
-            if val:
-                self.sudo()[field_name] = val
-        return super().get_field_translations(field_name, langs=langs)
+    _HROOF_TRANSLATION_FIELDS = (
+        'hroof_translated_name',
+        'hroof_translated_address',
+        'hroof_translated_street',
+        'hroof_translated_street2',
+        'hroof_translated_city',
+    )
+
+    def update_field_translations(self, field_name, translations, source_lang=''):
+        """Keep each translation language isolated for HROOF backing fields.
+
+        Odoo's core ``update_field_translations`` injects the saved language
+        value into the ``en_US`` base slot when that slot is still empty.  For
+        these backup translation fields the source text lives in ``name`` /
+        ``street`` / etc., so an empty ``en_US`` slot must stay empty instead
+        of being filled with a translation typed for another language.
+        """
+        if field_name in self._HROOF_TRANSLATION_FIELDS and isinstance(translations, dict):
+            translations = dict(translations)
+            if 'en_US' not in translations:
+                svc = self.env['hroof.translation.service']
+                stored = svc.get_record_translations(self, field_name)
+                base = stored.get('en_US')
+                if not (isinstance(base, str) and base.strip()):
+                    translations['en_US'] = ''
+        return super().update_field_translations(field_name, translations, source_lang=source_lang)
 
     @api.model
     def _hroof_is_arabic_text(self, text):
@@ -90,20 +100,19 @@ class ResPartner(models.Model):
         self.ensure_one()
         lang = self.env.context.get('lang') or self.env.user.lang or 'en_US'
         is_ar = lang.startswith('ar')
+        svc = self.env['hroof.translation.service']
 
         def _pick_native(tr_field, fallback_val):
-            tr_val = (self.with_context(lang=lang)[tr_field] or '').strip()
+            # Explicit typed translation for this language wins verbatim;
+            # otherwise fall back to the standard partner field.
+            tr_val = svc.get_native_translation(self, tr_field, lang)
             if tr_val:
-                has_ar = self._hroof_is_arabic_text(tr_val)
-                if (is_ar and has_ar) or (not is_ar and not has_ar):
-                    return tr_val
+                return tr_val
             return (fallback_val or '').strip()
 
-        tr_addr = (self.with_context(lang=lang).hroof_translated_address or '').strip()
+        tr_addr = svc.get_native_translation(self, 'hroof_translated_address', lang)
         if tr_addr:
-            has_ar = self._hroof_is_arabic_text(tr_addr)
-            if (is_ar and has_ar) or (not is_ar and not has_ar):
-                return tr_addr
+            return tr_addr
 
         city = _pick_native('hroof_translated_city', self.city)
         zip_ = (self.zip or '').strip()
@@ -180,19 +189,23 @@ class AccountAnalyticAccount(models.Model):
         help='Optional Arabic/English translation of the project/analytic account name used first in HROOF PDF reports before cache/API.',
     )
 
-    def get_field_translations(self, field_name, langs=None):
-        self.ensure_one()
-        if field_name == 'hroof_translated_name' and not self.hroof_translated_name and self.name:
-            self.sudo().hroof_translated_name = self.name
-        return super().get_field_translations(field_name, langs=langs)
+    def update_field_translations(self, field_name, translations, source_lang=''):
+        if field_name == 'hroof_translated_name' and isinstance(translations, dict):
+            translations = dict(translations)
+            if 'en_US' not in translations:
+                svc = self.env['hroof.translation.service']
+                stored = svc.get_record_translations(self, field_name)
+                base = stored.get('en_US')
+                if not (isinstance(base, str) and base.strip()):
+                    translations['en_US'] = ''
+        return super().update_field_translations(field_name, translations, source_lang=source_lang)
 
     def get_hroof_translated_name(self):
         self.ensure_one()
         lang = self.env.context.get('lang') or self.env.user.lang or 'en_US'
-        is_ar = lang.startswith('ar')
-        tr_name = (self.with_context(lang=lang).hroof_translated_name or '').strip()
+        tr_name = self.env['hroof.translation.service'].get_native_translation(
+            self, 'hroof_translated_name', lang,
+        )
         if tr_name:
-            has_ar = bool(_ARABIC_RE.search(tr_name))
-            if (is_ar and has_ar) or (not is_ar and not has_ar):
-                return tr_name
+            return tr_name
         return self.display_name or self.name or ''

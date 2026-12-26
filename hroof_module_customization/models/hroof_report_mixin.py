@@ -48,14 +48,11 @@ class HroofReportLabelMixin(models.AbstractModel):
         if not partner:
             return ''
         lang = self.env.context.get('lang') or self.env.user.lang or 'en_US'
-        is_ar = lang.startswith('ar')
         svc = self.env['hroof.translation.service']
         if 'hroof_translated_name' in partner._fields:
-            tr_name = (partner.with_context(lang=lang).hroof_translated_name or '').strip()
+            tr_name = svc.get_native_translation(partner, 'hroof_translated_name', lang)
             if tr_name:
-                has_ar = svc.contains_arabic(tr_name)
-                if (is_ar and has_ar) or (not is_ar and not has_ar):
-                    return tr_name
+                return tr_name
 
         name = partner.display_name or partner.name or ''
         if not name:
@@ -79,49 +76,54 @@ class HroofReportLabelMixin(models.AbstractModel):
         product = getattr(line, 'product_id', False)
         if product:
             lang = self.env.context.get('lang') or self.env.user.lang or 'en_US'
-            is_ar = lang.startswith('ar')
             svc = self.env['hroof.translation.service']
             tmpl = product.product_tmpl_id
-            prod_target = (tmpl.with_context(lang=lang).name or '').strip()
+            stored = svc.get_record_translations(tmpl, 'name')
+
+            # Native translation explicitly stored (through the Translate dialog
+            # or write) for the report language is authoritative and returned
+            # verbatim.  Pure-Arabic content in the en_US base slot is treated as
+            # untranslated source so English reports still use cache/API.
+            prod_target = svc.get_native_translation(tmpl, 'name', lang)
             if prod_target:
+                has_explicit_translation = any(
+                    key != 'en_US' and isinstance(val, str) and val.strip()
+                    for key, val in stored.items()
+                )
                 active_langs = self.env['res.lang'].sudo().search([('active', '=', True)]).mapped('code')
                 if not active_langs:
                     active_langs = ['en_US', 'ar_001']
-                all_tmpl_names = set()
-                all_display_names = set()
+                known = set()
                 for lcode in active_langs:
                     tname = (tmpl.with_context(lang=lcode).name or '').strip()
                     dname = (product.with_context(lang=lcode).display_name or '').strip()
                     if tname:
-                        all_tmpl_names.add(tname)
+                        known.add(tname)
                     if dname:
-                        all_display_names.add(dname)
+                        known.add(dname)
+                for value in stored.values():
+                    if isinstance(value, str) and value.strip():
+                        known.add(value.strip())
 
-                # Accept native translation when the user explicitly entered a
-                # distinct translation for this language (len > 1) OR when it
-                # matches the target script.
-                has_ar = svc.contains_arabic(prod_target)
-                has_explicit_translation = len(all_tmpl_names) > 1
-                target_script_ok = (
-                    has_explicit_translation
-                    or (is_ar and has_ar)
-                    or (not is_ar and not has_ar and svc.contains_latin(prod_target))
-                )
-                if target_script_ok:
-                    known = all_tmpl_names | all_display_names
-                    code = (product.default_code or '').strip()
+                code = (product.default_code or '').strip()
+                code_prefix = f'[{code}] ' if code else ''
 
-                    # Multi-line "Product Name\nExtra description..."
-                    if '\n' in raw_name:
-                        first_line, rest = raw_name.split('\n', 1)
-                        first_clean = first_line.strip()
-                        if has_explicit_translation or first_clean in known:
-                            prefix = f'[{code}] {prod_target}' if (code and first_clean.startswith(f'[{code}] ')) else prod_target
-                            return f'{prefix}\n{self.hroof_tr(rest)}' if rest.strip() else prefix
-                    elif has_explicit_translation or not raw_name or raw_name in known:
-                        if code and raw_name.startswith(f'[{code}] '):
-                            return f'[{code}] {prod_target}'
-                        return prod_target
+                def _strip_code(text):
+                    if code_prefix and text.startswith(code_prefix):
+                        return text[len(code_prefix):].strip()
+                    return text.strip()
+
+                # Multi-line "Product Name\nExtra description..."
+                if '\n' in raw_name:
+                    first_line, rest = raw_name.split('\n', 1)
+                    first_clean = first_line.strip()
+                    if has_explicit_translation or _strip_code(first_clean) in known:
+                        prefix = f'{code_prefix}{prod_target}' if (code_prefix and first_clean.startswith(code_prefix)) else prod_target
+                        return f'{prefix}\n{self.hroof_tr(rest)}' if rest.strip() else prefix
+                elif has_explicit_translation or not raw_name or _strip_code(raw_name) in known:
+                    if code_prefix and raw_name.startswith(code_prefix):
+                        return f'{code_prefix}{prod_target}'
+                    return prod_target
         return self.hroof_tr(line.name or '')
 
     def hroof_tr_contact(self, value):

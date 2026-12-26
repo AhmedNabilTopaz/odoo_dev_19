@@ -509,3 +509,90 @@ class TestHroofDynamicTranslation(TransactionCase):
             self.assertEqual(inv_en.hroof_tr_line_name(inv.invoice_line_ids[0]), 'Fanta')
             self.assertEqual(inv_ar.hroof_tr_line_name(inv.invoice_line_ids[0]), 'اخبار 24')
         mock_api.assert_not_called()
+
+    # 18. Typed translations are immutable: no read-time writes, no language bleed,
+    # no automatic overwrite of manual cache rows, verbatim native values.
+    def test_18_typed_translations_are_immutable(self):
+        partner = self.env['res.partner'].create({
+            'name': 'شركة ثابتة',
+            'is_company': True,
+        })
+
+        # Opening/reading the translation dialog MUST NOT write to the database.
+        before = self.service.get_record_translations(partner, 'hroof_translated_name')
+        partner.get_field_translations('hroof_translated_name')
+        after = self.service.get_record_translations(partner, 'hroof_translated_name')
+        self.assertEqual(before, after)
+        self.assertFalse((after or {}).get('en_US'))
+
+        # Saving a translation for Arabic only must not copy it into en_US.
+        partner.with_context(lang='ar_001').update_field_translations(
+            'hroof_translated_name', {'ar_001': 'اسم ثابت'},
+        )
+        stored = self.service.get_record_translations(partner, 'hroof_translated_name')
+        self.assertEqual(stored.get('ar_001'), 'اسم ثابت')
+        self.assertEqual((stored.get('en_US') or ''), '')
+
+        # Typed Arabic-row value is returned verbatim (even if Latin-only brand).
+        partner.with_context(lang='ar_001').update_field_translations(
+            'hroof_translated_name', {'ar_001': 'Fanta'},
+        )
+        move_ar = self.env['account.move'].with_context(lang='ar_001')
+        self.assertEqual(move_ar.hroof_tr_partner_name(partner), 'Fanta')
+        stored = self.service.get_record_translations(partner, 'hroof_translated_name')
+        self.assertEqual((stored.get('en_US') or ''), '')
+
+        # English report does not mistake the Arabic-only typed row for English;
+        # it falls back to cache/API translation of the partner's real name.
+        move_en = self.env['account.move'].with_context(lang='en_US')
+        with self._mock_google({'شركة ثابتة': 'Fixed Company'}) as mock_api:
+            self.assertEqual(move_en.hroof_tr_partner_name(partner), 'Fixed Company')
+        mock_api.assert_called_once()
+
+        # Typed/native product translation for ar_001 is authoritative verbatim
+        # (no API call) even when the value has no Arabic letters.
+        prod = self.env['product.product'].create({
+            'name': 'Immutable Product',
+            'type': 'service',
+        })
+        prod.product_tmpl_id.with_context(lang='ar_001').write({'name': 'Fanta'})
+        line = self.env['account.move.line'].new({
+            'name': 'Immutable Product',
+            'product_id': prod.id,
+        })
+        with self._mock_google() as mock_api:
+            self.assertEqual(move_ar.hroof_tr_line_name(line), 'Fanta')
+        mock_api.assert_not_called()
+
+        # Explicit typed address override is used verbatim too.
+        partner.with_context(lang='ar_001').update_field_translations(
+            'hroof_translated_address', {'ar_001': 'Riyadh HQ'},
+        )
+        self.assertEqual(
+            partner.with_context(lang='ar_001').get_hroof_address(), 'Riyadh HQ',
+        )
+
+        # First automatic cache translation is never overwritten by later writes.
+        src = 'نص مخزن تلقائيا ثابت للاختبار'
+        with self._mock_google({src: 'First Automatic Translation'}):
+            self.assertEqual(self.service.translate_text(src), 'First Automatic Translation')
+        self.service._store_cache(
+            src, 'Overwriting Attempt', 'ar', 'en', 'translate', 'mymemory',
+        )
+        self.assertEqual(self.service.translate_text(src), 'First Automatic Translation')
+
+        # Editing an automatic row in the UI pins it as manual and protects it.
+        auto = self.Cache.with_context(hroof_auto_cache=True).create({
+            'source_text': 'نص تلقائي قابل للتثبيت',
+            'translated_text': 'Old Automatic',
+            'translation_mode': 'translate',
+            'is_manual': False,
+        })
+        user_ctx_auto = self.env['hroof.translation.cache'].browse(auto.id)
+        user_ctx_auto.write({'translated_text': 'Typed Manual Value'})
+        self.assertTrue(user_ctx_auto.is_manual)
+        self.assertEqual(user_ctx_auto.provider, 'manual')
+        user_ctx_auto.with_context(hroof_auto_cache=True).write(
+            {'translated_text': 'Attempted Auto Change'},
+        )
+        self.assertEqual(user_ctx_auto.translated_text, 'Typed Manual Value')

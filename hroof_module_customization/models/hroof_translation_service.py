@@ -290,6 +290,59 @@ class HroofTranslationService(models.AbstractModel):
         return bool(_LATIN_LETTER_RE.search(value))
 
     @api.model
+    def get_record_translations(self, record, field_name):
+        """Return the raw stored JSONB translations of a translate=True field.
+
+        Reading a translated field through the ORM falls back to ``en_US`` when
+        the requested language is missing, so it cannot tell an explicit
+        translation apart from a fallback.  This helper returns only the keys
+        explicitly stored in the database for that record/field.
+        """
+        if not record or len(record) != 1:
+            return {}
+        field = record._fields.get(field_name)
+        if field is None or not getattr(field, 'translate', False) or not getattr(field, 'store', False):
+            return {}
+        try:
+            raw = field._get_stored_translations(record)
+        except Exception as exc:  # pragma: no cover - defensive
+            _logger.debug(
+                'HROOF could not read stored translations for %s.%s: %s',
+                record._name, field_name, exc,
+            )
+            return {}
+        return raw if isinstance(raw, dict) else {}
+
+    @api.model
+    def get_native_translation(self, record, field_name, lang):
+        """Return the user-stored native translation of ``field_name`` for ``lang``.
+
+        Priority rules:
+        1. A value explicitly stored for ``lang`` is authoritative and returned
+           verbatim (typed values never get replaced by API/automatic results).
+        2. In the base ``en_US`` slot, pure Arabic text is treated as
+           untranslated source content (legacy/migrated data), not as an
+           English translation.
+        3. For a non-base language without an explicit value, an Arabic base
+           value is accepted as-is for Arabic reports (it is already Arabic).
+        """
+        raw = self.get_record_translations(record, field_name)
+        if not raw:
+            return ''
+        lang = lang or 'en_US'
+        explicit = raw.get(lang)
+        if isinstance(explicit, str) and explicit.strip():
+            value = explicit.strip()
+            if lang == 'en_US' and self.contains_arabic(value) and not self.contains_latin(value):
+                return ''
+            return value
+        if lang != 'en_US':
+            base = raw.get('en_US')
+            if isinstance(base, str) and base.strip() and self.contains_arabic(base):
+                return base.strip()
+        return ''
+
+    @api.model
     def is_eligible_for_translation(self, value, source_lang='ar'):
         """Return True if value contains translatable letters for ``source_lang``."""
         if not value or not isinstance(value, str):
@@ -654,12 +707,9 @@ class HroofTranslationService(models.AbstractModel):
             with self.env.cr.savepoint():
                 existing = self._lookup_cache(source_hash, source_lang, target_lang, mode)
                 if existing:
-                    if not existing.is_manual and existing.translated_text != translated_text:
-                        existing.with_context(hroof_auto_cache=True).write({
-                            'translated_text': translated_text,
-                            'provider': provider,
-                            'last_used_date': fields.Datetime.now(),
-                        })
+                    # Never overwrite an existing cache entry (manual or automatic):
+                    # keeping the first stored translation guarantees that printed
+                    # values stay stable between renders and across API responses.
                     return existing
                 return Cache.create({
                     'source_text': norm,
